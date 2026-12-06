@@ -14,7 +14,7 @@ Vigência: [DATA]. Versão 0.1 (rascunho).
 | Dados | Origem | Finalidade | Base legal (LGPD, art. 7º) — ⚖️ confirmar |
 |---|---|---|---|
 | E-mail, senha (armazenada apenas como *hash* pelo serviço de autenticação), nome | você, no cadastro | criar e proteger sua conta, entrar, recuperar senha | execução de contrato |
-| Preferências (tema, tamanho do texto, tempo e dias de estudo), objetivos e respostas do onboarding | você | personalizar plano e interface | execução de contrato |
+| Preferências (tema, tamanho do texto, tempo e dias de estudo, lembretes ligados/desligados e horário), objetivos e respostas do onboarding | você | personalizar plano e interface | execução de contrato |
 | Progresso: matrículas, aulas, tentativas de exercícios e avaliações, competências, conquistas, revisão espaçada, diagnóstico | gerado pelo uso | ensinar, corrigir, mostrar evolução | execução de contrato |
 | Planejamento: metas, tarefas, sessões de estudo; hábitos e check-ins; diário; projetos de portfólio; respostas do laboratório de prática | você | funcionalidades que você usa | execução de contrato |
 | Concursos: concursos-alvo, disciplinas, respostas e caderno de erros | você | treino e estatísticas | execução de contrato |
@@ -24,7 +24,7 @@ Vigência: [DATA]. Versão 0.1 (rascunho).
 | Registros de limitação de taxa (identificador da conta, ação, horário) | gerado pelo uso | segurança e prevenção de abuso | legítimo interesse |
 
 O app **não** usa publicidade, não vende dados, não inclui SDKs de rastreamento/analytics de terceiros nem solicita localização,
-contatos, câmera ou microfone. Para a foto de perfil o app abre o seletor de fotos do próprio sistema, em que você escolhe uma imagem; o app não recebe acesso à sua galeria. No Android o app declara apenas permissões de rede (acesso à internet e ao estado da conexão), que não exigem autorização do usuário em tempo de uso. [⚖️ confirmar com a lista de permissões do APK final antes de publicar]
+contatos, câmera ou microfone. Para a foto de perfil o app abre o seletor de fotos do próprio sistema, em que você escolhe uma imagem; o app não recebe acesso à sua galeria. No Android o app declara apenas: acesso à internet e ao estado da conexão (não exigem autorização em tempo de uso), **notificações** (o Android 13+ pergunta só quando você liga os lembretes de estudo; recusar não impede o uso do app) e receber o aviso de reinício do aparelho (para recolocar seus lembretes no horário). Os lembretes são notificações **locais**, criadas no próprio aparelho: não usam servidor de envio, não identificam você e nada sai do aparelho para isso. [⚖️ confirmar com a lista de permissões do APK final antes de publicar]
 
 ## 3. Com quem compartilhamos
 * **Supabase** (hospedagem do banco, autenticação e funções) — região do projeto: [REGIÃO]. Operador de dados.

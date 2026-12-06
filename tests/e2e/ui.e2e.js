@@ -207,6 +207,7 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
     await flow('configurações: links de privacidade e termos', async () => {
       await go('/settings', 1800);
       log('política e termos aparecem quando as URLs estão configuradas', (await T('open-privacy').count()) === 1 && (await T('open-terms').count()) === 1);
+      log('lembretes: na web avisa que funcionam só no app (sem botão morto)', (await T('reminders-unsupported').count()) === 1 && (await T('reminders-on').count()) === 0);
     });
 
     await flow('foto de perfil (Storage privado + RLS)', async () => {

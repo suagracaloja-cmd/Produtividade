@@ -13,6 +13,7 @@ import { Loading } from '@/components/ui';
 import { env } from '@/lib/env';
 import { createQueryClient } from '@/lib/query-client';
 import { useAuthBootstrap } from '@/features/auth/hooks';
+import { cancelReminders } from '@/features/reminders/notifications';
 import { useSession } from '@/stores/session';
 import { usePrefs } from '@/stores/prefs';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
@@ -35,6 +36,10 @@ function Gate() {
   useEffect(() => {
     if (!initializing) void SplashScreen.hideAsync().catch(() => undefined);
   }, [initializing]);
+  // Sem sessão (saiu, excluiu a conta ou a sessão expirou): nenhum lembrete pode continuar chegando.
+  useEffect(() => {
+    if (!initializing && !signedIn) void cancelReminders().catch(() => undefined);
+  }, [initializing, signedIn]);
   if (initializing) return <Loading label="Abrindo o OLVE…" />;
   return (
     <>
