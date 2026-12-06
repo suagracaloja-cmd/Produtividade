@@ -1,7 +1,9 @@
 /** Tipos das linhas/retornos usados pelo app (espelham as migrations em supabase/migrations). */
 export type AcademySlug = 'corporate' | 'backend' | 'english' | 'communication' | 'intellectual' | 'politics' | 'concurso' | 'personal-development';
 
-export interface Profile { id: string; full_name: string | null; avatar_url: string | null; onboarding_completed_at: string | null }
+export interface Profile {
+  id: string; full_name: string | null; avatar_url: string | null; avatar_path: string | null; avatar_updated_at: string | null; onboarding_completed_at: string | null;
+}
 export interface Preferences {
   user_id: string; theme: 'system' | 'light' | 'dark'; text_size: 'normal' | 'large' | 'xlarge'; language: string;
   daily_available_minutes: number; preferred_study_days: number[]; notifications_enabled: boolean; reminder_minutes: number; priorities_json: Record<string, number>;

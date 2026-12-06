@@ -4,10 +4,10 @@ import type { Goal, Preferences, Profile } from '@/types/db';
 
 export const profileService = {
   async getProfile(userId: string): Promise<Profile> {
-    return unwrap(await supabase.from('profiles').select('id, full_name, avatar_url, onboarding_completed_at').eq('id', userId).single());
+    return unwrap(await supabase.from('profiles').select('id, full_name, avatar_url, avatar_path, avatar_updated_at, onboarding_completed_at').eq('id', userId).single());
   },
   async updateProfile(userId: string, patch: Partial<Pick<Profile, 'full_name' | 'onboarding_completed_at'>>): Promise<Profile> {
-    return unwrap(await supabase.from('profiles').update(patch).eq('id', userId).select('id, full_name, avatar_url, onboarding_completed_at').single());
+    return unwrap(await supabase.from('profiles').update(patch).eq('id', userId).select('id, full_name, avatar_url, avatar_path, avatar_updated_at, onboarding_completed_at').single());
   },
   async getPreferences(userId: string): Promise<Preferences> {
     return unwrap(await supabase.from('user_preferences').select('user_id, theme, text_size, language, daily_available_minutes, preferred_study_days, notifications_enabled, reminder_minutes, priorities_json').eq('user_id', userId).single());

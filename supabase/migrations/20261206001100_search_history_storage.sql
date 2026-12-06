@@ -140,6 +140,14 @@ alter table public.user_preferences
 grant update (reminder_minutes) on public.user_preferences to authenticated;
 
 -- ---------------------------------------------------------------- 5) Storage: avatar do perfil
+-- profiles.avatar_path = caminho do objeto no bucket (sempre "<uid>/avatar"; o CHECK impede apontar para o arquivo de outro usuário).
+-- avatar_updated_at serve de versão (o app renova a URL assinada quando muda). avatar_url (https) segue sem uso.
+alter table public.profiles
+  add column avatar_path text,
+  add column avatar_updated_at timestamptz,
+  add constraint profiles_avatar_path_own check (avatar_path is null or avatar_path = id::text || '/avatar');
+grant update (avatar_path, avatar_updated_at) on public.profiles to authenticated;
+
 -- Bucket PRIVADO (o app usa URL assinada de curta duração), 1 arquivo por usuário em "<uid>/avatar", máx. 2 MB, só imagem.
 -- O cliente só enxerga/grava a própria pasta; storage.objects já vem com RLS ligado no Supabase.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

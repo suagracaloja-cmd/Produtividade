@@ -135,6 +135,22 @@ describe('migration 0011: busca, histórico, lembrete e avatar', () => {
     });
   });
 
+  describe('profiles.avatar_path', () => {
+    it('o dono marca o próprio avatar e só o caminho <uid>/avatar é aceito', async () => {
+      await t.as('authenticated', alice, (q) => q(`update public.profiles set avatar_path = $1, avatar_updated_at = now() where id = $2`, [`${alice}/avatar`, alice]));
+      const r = await t.as('authenticated', alice, (q) => q(`select avatar_path from public.profiles where id = $1`, [alice]));
+      expect(r.rows).toEqual([{ avatar_path: `${alice}/avatar` }]);
+      for (const bad of [`${bob}/avatar`, `${alice}/outro`, 'avatar', `${alice}/avatar/../x`]) {
+        expect(await t.rejects('authenticated', alice, `update public.profiles set avatar_path = $1 where id = $2`, [bad, alice])).toMatch(/profiles_avatar_path_own|check constraint/i);
+      }
+      await t.as('authenticated', alice, (q) => q(`update public.profiles set avatar_path = null, avatar_updated_at = null where id = $1`, [alice]));
+    });
+    it('não altera o avatar de outro usuário', async () => {
+      const r = await t.as('authenticated', alice, (q) => q(`update public.profiles set avatar_path = $1 where id = $2`, [`${bob}/avatar`, bob]));
+      expect(r.affectedRows).toBe(0);
+    });
+  });
+
   describe('Storage: bucket avatars', () => {
     it('bucket privado, 2 MB, só imagens', async () => {
       const b = (await t.db.query<any>(`select * from storage.buckets where id = 'avatars'`)).rows[0];

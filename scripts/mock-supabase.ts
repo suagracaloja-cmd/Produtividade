@@ -25,7 +25,7 @@ const refreshTokens = new Map<string, string>(); // refresh_token -> user id
 let chain: Promise<unknown> = Promise.resolve();
 const serial = <T>(fn: () => Promise<T>): Promise<T> => { const p = chain.then(fn, fn); chain = p.catch(() => undefined); return p; };
 
-type Out = { status: number; body: unknown; headers?: Record<string, string> };
+type Out = { status: number; body: unknown; headers?: Record<string, string>; bytes?: Buffer; type?: string };
 class HttpError extends Error { constructor(public status: number, public body: unknown) { super(typeof body === 'string' ? body : JSON.stringify(body)); } }
 const pgrst = (status: number, code: string, message: string, details: string | null = null) => new HttpError(status, { code, message, details, hint: null });
 
@@ -59,12 +59,15 @@ function who(req: IncomingMessage): { role: Role; userId: string | null } {
   return { role: 'anon', userId: null };
 }
 
-async function readBody(req: IncomingMessage): Promise<any> {
+async function readRaw(req: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const c of req) chunks.push(c as Buffer);
-  const raw = Buffer.concat(chunks).toString('utf8');
-  if (!raw) return undefined;
-  try { return JSON.parse(raw); } catch { return raw; }
+  return Buffer.concat(chunks);
+}
+function parseBody(raw: Buffer): any {
+  const text = raw.toString('utf8');
+  if (!text) return undefined;
+  try { return JSON.parse(text); } catch { return text; }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -272,6 +275,64 @@ async function handleAuth(req: IncomingMessage, url: URL, path: string, body: an
 }
 
 // ---------------------------------------------------------------------------------------------
+// Storage (API do Supabase Storage sobre as tabelas storage.* do PGlite: as POLÍTICAS RLS são as reais das migrations;
+// o conteúdo dos arquivos fica em memória). Cobre o que o app usa: upload (upsert), URL assinada, leitura e remoção.
+// ---------------------------------------------------------------------------------------------
+const blobs = new Map<string, { bytes: Buffer; type: string }>();
+const storageErr = (status: number, error: string, message: string) => new HttpError(status, { statusCode: String(status), error, message });
+
+async function handleStorage(req: IncomingMessage, url: URL, raw: Buffer, db: TestDb): Promise<Out> {
+  const { role, userId } = who(req);
+  const rest = url.pathname.slice('/storage/v1/'.length);
+  const wrap = (e: unknown): never => {
+    const m = String((e as any)?.message ?? e);
+    if (/row-level security|permission denied/i.test(m)) throw storageErr(403, 'Unauthorized', 'new row violates row-level security policy');
+    throw e;
+  };
+
+  // GET /object/sign/<bucket>/<nome>?token=… → bytes (a assinatura é a "capacidade"; aqui só confere que o arquivo existe)
+  let m = /^object\/sign\/([^/]+)\/(.+)$/.exec(rest);
+  if (m && req.method === 'GET') {
+    const blob = blobs.get(`${m[1]}/${decodeURIComponent(m[2]!)}`);
+    if (!blob) throw storageErr(404, 'not_found', 'Object not found');
+    return { status: 200, body: undefined, bytes: blob.bytes, type: blob.type };
+  }
+  // POST /object/sign/<bucket>/<nome> → { signedURL }
+  if (m && req.method === 'POST') {
+    const name = decodeURIComponent(m[2]!);
+    const seen = await db.as(role, userId, (q) => q(`select 1 from storage.objects where bucket_id = $1 and name = $2`, [m![1], name])).catch(wrap);
+    if (seen.rows.length === 0) throw storageErr(400, 'not_found', 'Object not found');
+    return { status: 200, body: { signedURL: `/object/sign/${m[1]}/${m[2]}?token=mock-token` } };
+  }
+  // POST|PUT /object/<bucket>/<nome> → upload
+  m = /^object\/([^/]+)\/(.+)$/.exec(rest);
+  if (m && (req.method === 'POST' || req.method === 'PUT')) {
+    const bucket = m[1]!; const name = decodeURIComponent(m[2]!);
+    const type = String(req.headers['content-type'] ?? 'application/octet-stream').split(';')[0]!;
+    const upsert = String(req.headers['x-upsert'] ?? '') === 'true';
+    const b = (await db.db.query<any>(`select file_size_limit, allowed_mime_types from storage.buckets where id = $1`, [bucket])).rows[0];
+    if (!b) throw storageErr(404, 'Bucket not found', 'Bucket not found');
+    if (b.file_size_limit && raw.length > Number(b.file_size_limit)) throw storageErr(413, 'Payload too large', 'The object exceeded the maximum allowed size');
+    if (b.allowed_mime_types && !b.allowed_mime_types.includes(type)) throw storageErr(415, 'invalid_mime_type', `mime type ${type} is not supported`);
+    await db.as(role, userId, (q) => upsert
+      ? q(`insert into storage.objects (bucket_id, name, metadata) values ($1, $2, $3::jsonb)
+           on conflict (bucket_id, name) do update set metadata = excluded.metadata`, [bucket, name, JSON.stringify({ size: raw.length, mimetype: type })])
+      : q(`insert into storage.objects (bucket_id, name, metadata) values ($1, $2, $3::jsonb)`, [bucket, name, JSON.stringify({ size: raw.length, mimetype: type })])).catch(wrap);
+    blobs.set(`${bucket}/${name}`, { bytes: raw, type });
+    return { status: 200, body: { Id: randomUUID(), Key: `${bucket}/${name}` } };
+  }
+  // DELETE /object/<bucket> { prefixes: [...] } → lista removida
+  m = /^object\/([^/]+)$/.exec(rest);
+  if (m && req.method === 'DELETE') {
+    const prefixes: string[] = (parseBody(raw)?.prefixes ?? []).map(String);
+    const gone = await db.as(role, userId, (q) => q(`delete from storage.objects where bucket_id = $1 and name = any($2::text[]) returning name`, [m![1], pgArray(prefixes)])).catch(wrap);
+    for (const r of gone.rows as any[]) blobs.delete(`${m[1]}/${r.name}`);
+    return { status: 200, body: (gone.rows as any[]).map((r) => ({ name: r.name, bucket_id: m![1] })) };
+  }
+  throw storageErr(404, 'not_found', 'rota de storage não implementada no backend local');
+}
+
+// ---------------------------------------------------------------------------------------------
 async function main() {
   console.log('Aplicando migrations e seed no PGlite…');
   // PostgREST devolve `date` como 'YYYY-MM-DD' (o PGlite converteria para Date/ISO): mantém o texto original.
@@ -286,14 +347,17 @@ async function main() {
     if (req.method === 'OPTIONS') { res.writeHead(204, cors).end(); return; }
     const url = new URL(req.url ?? '/', `http://127.0.0.1:${PORT}`);
     try {
-      const body = await readBody(req);
+      const raw = await readRaw(req);
+      const body = parseBody(raw);
       const out = await serial<Out>(async () => {
+        if (url.pathname.startsWith('/storage/v1/')) return handleStorage(req, url, raw, db);
         if (url.pathname.startsWith('/rest/v1/rpc/')) return handleRpc(req, url.pathname.slice('/rest/v1/rpc/'.length), body, db);
         if (url.pathname.startsWith('/rest/v1/')) return handleTable(req, url, url.pathname.slice('/rest/v1/'.length), body, db);
         if (url.pathname.startsWith('/auth/v1/')) return handleAuth(req, url, url.pathname, body, db);
         if (url.pathname.startsWith('/functions/v1/')) throw new HttpError(501, { code: 'ai_not_configured', message: 'Nenhum provedor de IA configurado.' });
         throw new HttpError(404, { message: 'não encontrado' });
       });
+      if (out.bytes) { res.writeHead(out.status, { ...cors, 'content-type': out.type ?? 'application/octet-stream' }); res.end(out.bytes); return; }
       const json = out.body === undefined ? undefined : JSON.stringify(out.body);
       res.writeHead(out.status, { ...cors, ...(out.headers ?? {}), ...(json ? { 'content-type': 'application/json' } : {}) });
       res.end(req.method === 'HEAD' ? undefined : json);

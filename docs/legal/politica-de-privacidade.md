@@ -20,10 +20,11 @@ Vigência: [DATA]. Versão 0.1 (rascunho).
 | Concursos: concursos-alvo, disciplinas, respostas e caderno de erros | você | treino e estatísticas | execução de contrato |
 | Notícias: favoritos, histórico de leitura e assuntos de interesse que você cadastra | gerado pelo uso | personalização e retomada | execução de contrato / legítimo interesse |
 | Conversas com o Professor IA (suas mensagens e as respostas) e contagem de uso diário | você | responder, aplicar limite diário e prevenir abuso | execução de contrato |
+| Foto de perfil (opcional): a imagem que você escolhe, reduzida no aparelho para 512 px, e a data da última troca | você | mostrar sua foto no app; guardada em armazenamento **privado**, visível só para você (acesso por link temporário) | execução de contrato / consentimento |
 | Registros de limitação de taxa (identificador da conta, ação, horário) | gerado pelo uso | segurança e prevenção de abuso | legítimo interesse |
 
 O app **não** usa publicidade, não vende dados, não inclui SDKs de rastreamento/analytics de terceiros nem solicita localização,
-contatos, câmera, microfone ou arquivos. No Android o app declara apenas permissões de rede (acesso à internet e ao estado da conexão), que não exigem autorização do usuário em tempo de uso. [⚖️ confirmar com a lista de permissões do APK final antes de publicar]
+contatos, câmera ou microfone. Para a foto de perfil o app abre o seletor de fotos do próprio sistema, em que você escolhe uma imagem; o app não recebe acesso à sua galeria. No Android o app declara apenas permissões de rede (acesso à internet e ao estado da conexão), que não exigem autorização do usuário em tempo de uso. [⚖️ confirmar com a lista de permissões do APK final antes de publicar]
 
 ## 3. Com quem compartilhamos
 * **Supabase** (hospedagem do banco, autenticação e funções) — região do projeto: [REGIÃO]. Operador de dados.

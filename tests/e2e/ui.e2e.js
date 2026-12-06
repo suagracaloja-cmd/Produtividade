@@ -209,6 +209,26 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
       log('política e termos aparecem quando as URLs estão configuradas', (await T('open-privacy').count()) === 1 && (await T('open-terms').count()) === 1);
     });
 
+    await flow('foto de perfil (Storage privado + RLS)', async () => {
+      await go('/settings', 1800);
+      log('sem foto: oferece "Escolher foto" e não mostra imagem', (await T('avatar-image').count()) === 0 && (await T('avatar-pick').count()) === 1 && (await T('avatar-remove').count()) === 0);
+      // PNG 8×8 válido (o seletor da web abre um <input type=file>; no Android é o Photo Picker do sistema)
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGPgs9bDihiGlgQAmG0dwWwAlagAAAAASUVORK5CYII=', 'base64');
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), T('avatar-pick').click()]);
+      await chooser.setFiles({ name: 'foto.png', mimeType: 'image/png', buffer: png });
+      await page.waitForTimeout(3000);
+      log('foto enviada: aviso de salvo, imagem e botão "Remover foto"', /Alterações salvas/.test(await text()) && (await T('avatar-image').count()) >= 1 && (await T('avatar-remove').count()) === 1, (await text()).slice(0, 120));
+      await go('/settings', 2200);
+      log('a foto persiste depois de recarregar (URL assinada nova)', (await T('avatar-image').count()) >= 1 && (await T('avatar-remove').count()) === 1);
+      await go('/profile', 2000);
+      log('a foto aparece no perfil', (await T('avatar-image').count()) >= 1);
+      await go('/settings', 1800);
+      await T('avatar-remove').click(); await page.waitForTimeout(2200);
+      log('foto removida: voltam as iniciais', (await T('avatar-image').count()) === 0 && (await T('avatar-remove').count()) === 0 && /Alterações salvas/.test(await text()));
+      await go('/settings', 2000);
+      log('a remoção persiste depois de recarregar', (await T('avatar-image').count()) === 0 && (await T('avatar-pick').count()) === 1);
+    });
+
     for (const [route, must] of [['/news', /Evolve News/], ['/politics', /apartidária/], ['/review', /Revis/], ['/settings', /Configurações/], ['/profile', /Ferramentas de estudo/]]) {
       await flow(`tela ${route}`, async () => { await go(route, 1800); log(`tela ${route} renderiza`, must.test(await text())); });
     }

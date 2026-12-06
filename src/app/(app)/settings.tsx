@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
 import {View} from 'react-native';
 import { Stack } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Avatar } from '@/components/Avatar';
 import { Banner, Button, Card, Chip, ErrorState, Loading, Screen, SectionHeader, Text, TextField } from '@/components/ui';
+import { useAvatarUrl, useRemoveAvatar, useUploadAvatar } from '@/features/avatar/hooks';
 import { usePreferences, useProfile } from '@/features/auth/hooks';
 import { env } from '@/lib/env';
 import { WEEKDAY_SHORT } from '@/lib/format';
 import { toAppError } from '@/lib/errors';
 import { qk } from '@/lib/query-client';
 import { authService } from '@/services/auth';
+import { avatarService } from '@/services/avatar';
 import { profileService } from '@/services/profile';
 import { useUserId } from '@/stores/session';
 import type { Preferences } from '@/types/db';
@@ -41,6 +45,10 @@ export default function Settings() {
     onError: (e) => setError(toAppError(e).message),
   });
 
+  const avatarUrl = useAvatarUrl(profile.data);
+  const uploadAvatar = useUploadAvatar();
+  const removeAvatar = useRemoveAvatar();
+
   if (prefs.isLoading || profile.isLoading) return <Loading />;
   if (prefs.isError) return <ErrorState error={prefs.error} onRetry={() => void prefs.refetch()} />;
   const p = prefs.data!;
@@ -49,9 +57,21 @@ export default function Settings() {
     if (next.length > 0) save.mutate({ preferred_study_days: next });
   };
 
+  /** Seletor de fotos do sistema (no Android, o Photo Picker: não pede permissão de acesso à galeria). */
+  async function pickPhoto() {
+    setError(null);
+    try {
+      const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 1 });
+      if (r.canceled || !r.assets[0]) return;
+      uploadAvatar.mutate(r.assets[0].uri, { onSuccess: () => { setSaved(true); setError(null); }, onError: (e) => { setError(toAppError(e).message); setSaved(false); } });
+    } catch (e) { setError(toAppError(e).message); }
+  }
+
   async function deleteAccount() {
     setDeleting(true); setError(null);
     try {
+      // Apagar a conta não remove arquivos do Storage: a foto sai antes (e a exclusão só segue se ela saiu).
+      if (profile.data?.avatar_path) await avatarService.remove(uid);
       await profileService.deleteAccount();
       await authService.signOut().catch(() => { /* a sessão já foi invalidada pela exclusão */ });
       qc.clear();
@@ -66,6 +86,14 @@ export default function Settings() {
 
       <SectionHeader title="Perfil" />
       <Card style={{ gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Avatar name={profile.data?.full_name} uri={avatarUrl.data} size={72} testID="settings-avatar" />
+          <View style={{ flex: 1, gap: 8 }}>
+            <Button label={profile.data?.avatar_path ? 'Trocar foto' : 'Escolher foto'} icon="image-outline" variant="secondary" size="sm" fullWidth={false} loading={uploadAvatar.isPending} onPress={() => void pickPhoto()} testID="avatar-pick" />
+            {profile.data?.avatar_path ? <Button label="Remover foto" variant="ghost" size="sm" fullWidth={false} loading={removeAvatar.isPending} onPress={() => removeAvatar.mutate(undefined, { onSuccess: () => { setSaved(true); setError(null); }, onError: (e) => setError(toAppError(e).message) })} testID="avatar-remove" /> : null}
+          </View>
+        </View>
+        <Text variant="caption" color="textMuted">A foto fica guardada de forma privada na sua conta e só você a vê. Aceitamos imagens de qualquer tamanho; reduzimos para 512 px.</Text>
         <TextField label="Nome" value={name ?? profile.data?.full_name ?? ''} onChangeText={setName} testID="settings-name" />
         <Button label="Salvar nome" variant="secondary" disabled={!name || name.trim().length < 2 || name.trim() === profile.data?.full_name} loading={saveName.isPending} onPress={() => saveName.mutate(name!.trim())} />
       </Card>

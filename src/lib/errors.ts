@@ -35,7 +35,7 @@ const RPC_CODES: Record<string, ErrorCode> = {
   assessment_not_found: 'not_found', review_not_found: 'not_found', task_not_found: 'not_found',
   question_not_found: 'not_found', target_not_found: 'not_found', subject_not_found: 'not_found',
   invalid_answer: 'validation', invalid_context: 'validation', self_score_required: 'validation', invalid_quality: 'validation',
-  invalid_mode: 'validation', task_not_pending: 'validation', invalid_date: 'validation',
+  invalid_mode: 'validation', task_not_pending: 'validation', invalid_date: 'validation', invalid_input: 'validation',
 };
 
 interface ErrorLike { message?: string; code?: string; status?: number; name?: string; details?: string }
@@ -56,6 +56,9 @@ export function toAppError(e: unknown): AppError {
   if (lower.includes('email not confirmed')) return new AppError('email_not_confirmed', undefined, e);
   if (lower.includes('already registered') || lower.includes('user_already_exists')) return new AppError('user_exists', undefined, e);
   if (lower.includes('password') && (lower.includes('weak') || lower.includes('at least'))) return new AppError('weak_password', undefined, e);
+  // Storage (supabase-js: StorageApiError.status = HTTP): arquivo grande demais / tipo recusado pelo bucket
+  if (err.status === 413 || lower.includes('exceeded the maximum allowed size') || lower.includes('payload too large')) return new AppError('validation', 'A imagem é grande demais. O limite é 2 MB.', e);
+  if (err.status === 415 || lower.includes('mime type') && lower.includes('not supported')) return new AppError('validation', 'Formato de imagem não aceito. Use JPG, PNG ou WebP.', e);
   if (err.status === 429 || lower.includes('rate limit') || lower.includes('too many')) return new AppError('rate_limited', undefined, e);
   if (err.status === 401 || lower.includes('jwt expired') || lower.includes('not authenticated')) return new AppError('not_authenticated', undefined, e);
   if (err.status === 403 || err.code === '42501' || lower.includes('permission denied') || lower.includes('row-level security')) return new AppError('forbidden', undefined, e);
