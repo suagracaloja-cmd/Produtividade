@@ -45,3 +45,6 @@ example
 # e2e local (build web + capturas)
 .e2e-dist/
 .e2e-out/
+
+# relatórios de validação (podem conter detalhes do ambiente)
+.validation-out/

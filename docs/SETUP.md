@@ -111,6 +111,9 @@ npm test                 # app (jest-expo) + db/funções/conteúdo (PGlite, Nod
 npm run test:db          # só banco + Edge Functions (módulos puros) + validação de conteúdo
 npm run content:check    # valida o currículo (Zod + regras pedagógicas)
 npm run e2e              # UI web real → backend local; requer Playwright: npm i -D playwright && npx playwright install chromium
+npm run e2e -- --device="Pixel 7"   # mesmo fluxo com perfil Android emulado (viewport/UA/toque)
+npm run news:verify      # parser real × as 14 fontes reais (precisa de internet)
+npm run supabase:validate -- --yes   # valida um projeto Supabase REAL — veja SUPABASE_VALIDATION.md
 ```
 
 ## 7. Publicar
@@ -136,7 +139,7 @@ declaração de dados das lojas.
 | Integração | Estado | O que falta |
 |---|---|---|
 | Supabase (banco/auth/functions) | Pronto para uso | Criar o projeto, aplicar migrations/seed, configurar Auth (seção 3) |
-| Coleta de notícias (RSS) | Implementada e testada com feeds simulados | Agendar (seção 5) e **conferir as URLs das fontes** (`news_sources`, status `unverified`) |
+| Coleta de notícias (RSS) | Implementada e testada com feeds simulados | Agendar (seção 5) e conferir as fontes com `npm run news:verify` (status `unverified` até o primeiro ciclo) |
 | Provedor de IA | Abstração implementada e testada com provedor simulado | `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL` (seção 4) |
 | SMTP de e-mail | — | Configurar no Supabase (confirmação e recuperação de senha) |
 | EAS / lojas | — | Contas e assinatura (seção 7) |

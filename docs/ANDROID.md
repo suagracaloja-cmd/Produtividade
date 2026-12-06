@@ -1,0 +1,39 @@
+# OLVE — Validação da experiência Android
+
+Última atualização: 2026-12-06. **Não houve teste em aparelho nem em emulador Android real** (o ambiente de build não tem Android SDK,
+aparelho, nem acesso ao EAS). Esta página separa o que foi realmente verificado do que depende de você.
+
+## O que foi verificado (e como reproduzir)
+
+| Verificação | Resultado | Como reproduzir |
+|---|---|---|
+| O JavaScript compila para Android (Metro + bytecode Hermes) | ✅ gerou `entry-….hbc` (≈5,2 MB) | `npx expo export --platform android --output-dir /tmp/android-bundle` (precisa das duas `EXPO_PUBLIC_SUPABASE_*`, valores fictícios servem) |
+| Configuração nativa resolve sem erro (`app.json` → manifesto) | ✅ `package=app.olve.mobile`, `versionCode=1` | `npx expo config --type prebuild --json` |
+| Permissões do manifesto | ✅ só `INTERNET` (as de armazenamento e `SYSTEM_ALERT_WINDOW` que o Expo adiciona por padrão foram bloqueadas em `app.json`) | idem |
+| Backup automático do Android desligado (`allowBackup:false`) para a sessão não ir para o backup em nuvem | ✅ configurado | idem |
+| Fluxos principais com perfil **Pixel 7** do Playwright (viewport, user agent Android, toque) | ✅ 29/29 verificações (cadastro, onboarding, curso/aula/exercícios, diagnóstico, planejador, concursos, prática, hábitos, portfólio, IA sem provedor, 8 níveis de Política, links de privacidade) | `npm run e2e -- --device="Pixel 7"` |
+| Sem rolagem horizontal em 360×640 (telas comuns de entrada) | ✅ 8 telas principais | incluído no `npm run e2e` |
+
+Limite honesto: o perfil do Playwright **emula** viewport/toque no Chromium; usa `react-native-web`, não o runtime nativo
+(Hermes + Fabric). Ele não prova gestos, teclado, botão voltar do sistema, barra de status/navegação, fontes nativas, desempenho
+nem consumo de memória no Android.
+
+## O que ainda precisa de aparelho/emulador (checklist para você)
+
+Instale o app com `eas build --platform android --profile preview` (gera `.apk`) ou `npx expo run:android` com o Android SDK.
+Teste em **ao menos um aparelho físico de entrada (2–3 GB de RAM)** e um emulador Pixel recente:
+
+- [ ] Abre sem tela branca; ícone adaptativo e splash corretos (fundo `#0E3B2E`)
+- [ ] Cadastro, confirmação de e-mail (link `olve://` volta ao app), login, “esqueci a senha”, sair, excluir conta
+- [ ] Teclado não cobre campos (cadastro, resposta de exercício, planejador, Professor IA); `Enter` envia onde esperado
+- [ ] Botão/gesto **voltar** do sistema em cada pilha (curso → aula, concursos → treino) e na raiz das abas (sai do app, sem loop)
+- [ ] Tema claro/escuro seguindo o sistema; tamanho de texto “Muito grande” sem cortes; fonte do sistema ampliada a 200 %
+- [ ] TalkBack: rótulos nos botões, ordem de foco, feedback de acerto/erro anunciado
+- [ ] Rotação: o app é só retrato (`orientation: portrait`) — conferir que não gira
+- [ ] Sem rede: mensagem clara e retomada ao voltar a rede (modo avião ligado/desligado no meio de uma aula)
+- [ ] Sessão persiste após fechar e reabrir o app (SecureStore/AsyncStorage) e após “matar” o processo
+- [ ] Links externos (leituras de Política, fontes de notícia, política de privacidade) abrem no navegador
+- [ ] Desempenho: rolagem da lista de cursos/notícias fluida; tempo de abertura a frio < 3 s no aparelho de entrada
+- [ ] `adb logcat` sem exceções do React/Hermes durante o fluxo completo
+
+Registre aqui (ou em issue) aparelho, versão do Android e resultado de cada item antes de publicar.
