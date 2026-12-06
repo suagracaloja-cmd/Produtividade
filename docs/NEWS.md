@@ -22,13 +22,41 @@ e rotula o resultado como feito por IA; sem provedor, o app explica e segue norm
 
 ## Fontes
 
-`news_sources` (seed) traz 14 candidatas — Agência Brasil (EBC; reprodução com crédito), BBC News Brasil, G1, entre outras — todas com
-`verification_status = 'unverified'` porque, no ambiente em que foram preparadas, não havia acesso à internet para confirmar as URLs dos feeds.
-**Ação necessária:** após o primeiro ciclo de coleta, consulte `select slug, verification_status, last_error from news_sources;` e ajuste/remova as
-que falharem. Respeite os termos de cada veículo: o app exibe título, resumo do feed e link para o original — nunca republica a matéria.
+`news_sources` (seed) traz **14 fontes** — Agência Brasil (EBC; reprodução com crédito) em 6 editorias, BBC News Brasil, G1 em 6 editorias e Agência Câmara.
+Respeite os termos de cada veículo: o app exibe título, resumo do feed e link para o original — nunca republica a matéria.
 Reuters/AP (sem RSS oficial gratuito) e Valor Econômico (conteúdo pago) não foram incluídos.
+
+### Verificação externa de 2026-12-06 (feita fora do app, sem o nosso parser)
+
+As URLs foram baixadas por uma ferramenta de leitura de páginas (TinyFish `fetch_content`) e conferidas quanto a: responde, é RSS válido, tem itens e
+a data do item mais recente. **Essa ferramenta devolve uma versão normalizada em HTML do XML**, então ela comprova disponibilidade e atualidade, mas
+**não** comprova que o nosso parser lê os feeds em bytes originais (ao rodar o parser sobre essa versão, ele rejeitou tudo por `no_url`/`no_title`, o
+que é consequência da normalização — `<link>` vira elemento vazio em HTML — e não um defeito provado do parser).
+
+| Fonte (slug) | Itens | Item mais recente | Observação |
+|---|---|---|---|
+| agencia-brasil-ultimas / -politica / -economia / -educacao | 10 cada | 2026-12-06 | ok |
+| agencia-brasil-internacional | 10 | 2026-12-04 | ok |
+| agencia-brasil-saude | 10 | 2026-12-05 | **substitui `g1-ciencia`** (ver abaixo) |
+| bbc-brasil | 31 | 2026-12-06 (30 nos últimos 30 dias) | ok |
+| g1-geral / -politica / -economia / -mundo / -tecnologia / -educacao | 100 cada | 2026-12-06 | ok |
+| camara-noticias | 20 | 2026-12-04 | ok |
+
+**URL corrigida:** o feed `https://g1.globo.com/rss/g1/ciencia-e-saude/` responde, mas está **abandonado** — o item mais recente é de **2024-08-09** (0 itens nos
+últimos 30 dias), então o pipeline descartaria tudo como `too_old`. Foi removido e substituído por `https://agenciabrasil.ebc.com.br/rss/saude/feed.xml`
+(`agencia-brasil-saude`, categoria `ciencia`). Esse erro de atualidade só apareceu ao conferir as datas item a item.
+
+### Status honesto
+
+* **Todas as 14 continuam `verification_status = 'unverified'` no seed.** Só passam a `ok` quando o pipeline real coletar com sucesso (`refreshSource`).
+* **Teste do parser real contra os feeds reais** (o que falta): rode na sua máquina, com internet,
+  `npm run news:verify` (ou `npm run news:verify -- g1-economia`). O script usa o mesmo `parseFeed`/`normalizeItem` da Edge Function, não escreve em nenhum banco
+  e imprime, por fonte, itens lidos/aceitos/rejeitados (com motivo) e a data do mais recente; sai com código 1 se alguma fonte não tiver nenhum item aceito.
+  **Ele ainda não foi executado com sucesso por nós** (o sandbox de build não alcança esses hosts); sem esse resultado, "fontes verificadas" vale só para
+  disponibilidade e atualidade.
+* Após o primeiro ciclo no Supabase: `select slug, verification_status, last_success_at, last_error from news_sources order by slug;`.
 
 ## Testes
 
 `supabase/functions/_shared/news/__tests__` cobre: parser (RSS/Atom/RDF, CDATA, entidades), normalização/canonicalização, datas, deduplicação,
-frequência/backoff, falha preservando notícias antigas, SSRF e limites. **Não** foi testada contra feeds reais (rede bloqueada no build).
+frequência/backoff, falha preservando notícias antigas, SSRF e limites. **Não** foi testada contra feeds reais em bytes originais (rede bloqueada no build): use `npm run news:verify`.

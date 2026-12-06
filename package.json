@@ -15,6 +15,7 @@
     "content:build": "tsx scripts/build-seed.ts",
     "content:check": "tsx scripts/build-seed.ts --check",
     "dev:mock": "tsx scripts/mock-supabase.ts",
+    "news:verify": "tsx scripts/verify-feeds.ts",
     "e2e": "node scripts/e2e.js"
   },
   "dependencies": {

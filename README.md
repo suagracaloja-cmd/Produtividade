@@ -16,7 +16,7 @@ inteligente, jornal com notícias reais, preparação para concursos e um Profes
 | Concursos: cadastro, matérias, treino, simulado, caderno de erros (questões **autorais**, sinalizadas) | ✅ |
 | Laboratório de prática (comunicação/entrevistas/escrita), desenvolvimento pessoal (sem culpa), portfólio | ✅ |
 | Escola de Ciência Política (apartidária): **8 níveis (N1–N8) · 51 aulas · 266 exercícios/questões de avaliação** com referências, estudos de caso e projeto final + 18 conceitos, 16 leituras, 4 casos com perspectivas plurais | ✅ conteúdo autoral validado por testes automáticos; ⚠️ revisão por especialistas recomendada antes de divulgar |
-| Evolve News: coleta RSS (Edge Function), deduplicação, controle de frequência, última atualização, falha preserva notícias antigas | ✅ código e testes; ⚠️ fontes por confirmar |
+| Evolve News: coleta RSS (Edge Function), deduplicação, controle de frequência, última atualização, falha preserva notícias antigas | ✅ código e testes; ⚠️ URLs conferidas externamente (14/14), parser ainda não rodado em feeds reais (`npm run news:verify`) |
 | Evolve AI: gateway com cota/rate limit e abstração de provedor; app funciona sem IA | ✅ código e testes; 🔑 requer chave de provedor |
 
 ## Começar
@@ -58,8 +58,8 @@ docs/              ARCHITECTURE · DECISIONS · DATABASE · SECURITY · NEWS · 
 
 ## Pendências reais (nada disto está "em breve" na interface)
 
-* **Não testado em ambiente real:** projeto Supabase de verdade (GoTrue/e-mail, runtime Deno das Edge Functions), feeds RSS reais (as 14 fontes
-  estão `unverified` até o primeiro ciclo de coleta) e dispositivos iOS/Android (a interface foi verificada em build web, 360–768 px, claro/escuro).
+* **Não testado em ambiente real:** projeto Supabase de verdade (GoTrue/e-mail, runtime Deno das Edge Functions), o parser contra feeds RSS reais em bytes originais (as 14 URLs foram
+  conferidas externamente em 2026-12-06 — 1 feed abandonado foi trocado — mas seguem `unverified` até o primeiro ciclo de coleta; rode `npm run news:verify` com internet) e dispositivos iOS/Android (a interface foi verificada em build web, 360–768 px, claro/escuro).
 * **Conteúdo:** os 8 níveis de Ciência Política foram escritos e validados estruturalmente (tamanho, referências, gabaritos, apartidarismo), mas
   **não passaram por revisão de especialistas** (cientistas políticos/juristas): datas, números e normas citados devem ser conferidos nas fontes
   listadas em cada aula antes da divulgação — leis e regras mudam (ex.: regras fiscais, sobras eleitorais). O banco de questões de concurso
