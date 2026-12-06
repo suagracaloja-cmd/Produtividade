@@ -52,3 +52,7 @@ example
 # backups locais (git bundle)
 .backup/
 .device-out/
+
+# Supabase CLI: estado local (inclui a referência do projeto vinculado — nunca versionar)
+supabase/.temp/
+supabase/.branches/
