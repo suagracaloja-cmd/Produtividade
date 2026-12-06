@@ -50,13 +50,13 @@ src/components     design system (claro/escuro, acessível)     src/theme  token
 content/           currículo escrito em TypeScript tipado → validado → seed SQL idempotente
 supabase/          migrations, seed, Edge Functions (news-refresh, ai-gateway) e módulos compartilhados testados
 tests/             db (PGlite) e e2e (Playwright)     scripts/  build do seed, backend local, runner e2e
-docs/              ARCHITECTURE · DECISIONS · DATABASE · SECURITY · NEWS · SETUP · SUPABASE_VALIDATION · ANDROID · RELEASE · legal/ · store/
+docs/              ARCHITECTURE · DECISIONS · DATABASE · SECURITY · NEWS · CONTENT_REVIEW · UX_AUDIT · SETUP · SUPABASE_VALIDATION · ANDROID · RELEASE · legal/ · store/
 ```
 
 ## Documentação
 
 [`SETUP`](docs/SETUP.md) (variáveis, deploy, agendamento, publicação) · [`ARCHITECTURE`](docs/ARCHITECTURE.md) ·
-[`DECISIONS`](docs/DECISIONS.md) · [`DATABASE`](docs/DATABASE.md) · [`SECURITY`](docs/SECURITY.md) · [`NEWS`](docs/NEWS.md) ·
+[`DECISIONS`](docs/DECISIONS.md) · [`DATABASE`](docs/DATABASE.md) · [`SECURITY`](docs/SECURITY.md) · [`NEWS`](docs/NEWS.md) · [`CONTENT_REVIEW`](docs/CONTENT_REVIEW.md) · [`UX_AUDIT`](docs/UX_AUDIT.md) ·
 [`SUPABASE_VALIDATION`](docs/SUPABASE_VALIDATION.md) · [`ANDROID`](docs/ANDROID.md) · [`RELEASE`](docs/RELEASE.md) (checklist de publicação, política de privacidade e termos em rascunho)
 
 ## Pendências reais (nada disto está "em breve" na interface)
