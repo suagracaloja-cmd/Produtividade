@@ -9,6 +9,9 @@ import { javascriptFundamentos } from './courses/javascript-fundamentos';
 import { backendFundamentos } from './courses/backend-fundamentos';
 import { englishA1 } from './courses/english-a1';
 import { cienciaPoliticaFundamentos } from './courses/ciencia-politica-fundamentos';
+import { polN2Ideologias } from './courses/pol-n2-ideologias';
+import { polN3Historia } from './courses/pol-n3-historia';
+import { polN4SistemaBrasileiro } from './courses/pol-n4-sistema-brasileiro';
 import { economiaFundamentos } from './courses/economia-fundamentos';
 import { raciocinioLogico } from './courses/raciocinio-logico';
 import { organizacaoFocoImagem } from './courses/organizacao-foco-imagem';
@@ -16,7 +19,7 @@ import { diagnostic } from './diagnostic';
 import { examQuestions } from './exam-questions';
 import { practice } from './practice';
 
-export const courses: Course[] = [logicaProgramacao, fundamentosAdministracao, excelTrabalho, comunicacaoProfissional, javascriptFundamentos, backendFundamentos, englishA1, cienciaPoliticaFundamentos, economiaFundamentos, raciocinioLogico, organizacaoFocoImagem];
+export const courses: Course[] = [logicaProgramacao, fundamentosAdministracao, excelTrabalho, comunicacaoProfissional, javascriptFundamentos, backendFundamentos, englishA1, cienciaPoliticaFundamentos, polN2Ideologias, polN3Historia, polN4SistemaBrasileiro, economiaFundamentos, raciocinioLogico, organizacaoFocoImagem];
 
 export const bundle: ContentBundle = {
   academies,

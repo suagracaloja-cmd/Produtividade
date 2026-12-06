@@ -24,6 +24,7 @@ export const cienciaPoliticaFundamentos: Course = {
     'Apresentar o melhor argumento de diferentes correntes de pensamento, com fontes',
   ],
   difficulty: 'beginner',
+  levelCode: 'N1',
   order: 1,
   units: [
     {
