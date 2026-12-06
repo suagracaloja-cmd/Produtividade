@@ -20,17 +20,8 @@ aparelho real.** O que depende de contas, credenciais ou decisões suas está ma
 1. 🔑 **Supabase real** — crie o projeto, aplique migrations e seed, configure Auth e funções: [`SUPABASE_VALIDATION.md`](SUPABASE_VALIDATION.md). Só avance se todos os passos de lá passarem.
 2. ⚖️ **Preencha e publique** a política e os termos (um URL https público, ex.: página estática, Notion público, site seu). Substitua todos os `[…]` e remova o aviso de rascunho depois da revisão jurídica.
 3. 🔑 **Contas de loja**: Google Play Console (taxa única US$ 25; contas pessoais novas precisam de teste fechado com testadores antes da produção — confira a regra vigente) e, para iOS, Apple Developer Program (US$ 99/ano).
-4. 🔑 **EAS**: `npm i -g eas-cli && eas login && eas init` (grava `extra.eas.projectId` no `app.json`; faça commit dessa mudança). O perfil `preview` lê as variáveis do ambiente EAS **`preview`** e o `production` lê as do **`production`** (definido em `eas.json`) — **crie nos dois**, senão o APK abre em “Configuração ausente”:
-   ```bash
-   for ENV in preview production; do
-     eas env:create --environment $ENV --name EXPO_PUBLIC_SUPABASE_URL      --value "https://SEU_REF.supabase.co" --visibility plaintext
-     eas env:create --environment $ENV --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "SUA_CHAVE_ANON_OU_PUBLISHABLE" --visibility plaintext
-     eas env:create --environment $ENV --name EXPO_PUBLIC_PRIVACY_URL       --value "https://…" --visibility plaintext
-     eas env:create --environment $ENV --name EXPO_PUBLIC_TERMS_URL         --value "https://…" --visibility plaintext
-   done
-   ```
-   Em `preview`, aponte para o projeto Supabase de **validação**; em `production`, para o de produção. Nunca coloque `service_role`, `CRON_SECRET` ou `AI_API_KEY` aqui.
-5. `eas build --platform android --profile preview` → instale o APK e percorra o checklist de [`ANDROID.md`](ANDROID.md).
+4. 🔑 **EAS** — conta, `eas init` (grava `extra.eas.projectId` no `app.json`; faça commit) e as 4 variáveis `EXPO_PUBLIC_*` nos ambientes `preview` **e** `production` (com `eas env:set`; `env:create` está obsoleto). O passo a passo exato, com comandos conferidos no `eas-cli` 28.2.0: [`BUILD_ANDROID.md`](BUILD_ANDROID.md) §1–2. Sem as variáveis o APK abre em “Configuração ausente”.
+5. `eas build --platform android --profile preview` → instale o APK e valide com `scripts/android-device-check.sh` + checklist de [`ANDROID.md`](ANDROID.md): [`BUILD_ANDROID.md`](BUILD_ANDROID.md) §3–5.
 6. `eas build --platform android --profile production` → AAB. 🔑 Crie uma chave de serviço do Google Play, referencie em `eas.json` (`submit.production.android.serviceAccountKeyPath`, **fora do git**) e rode `eas submit --platform android`.
 7. Preencha a ficha na loja com `docs/store/ficha-das-lojas.md` (capturas de tela reais do app, ícone 512×512, imagem de destaque 1024×500 — ainda **não** produzidos).
 8. iOS (opcional, depois): `eas build --platform ios --profile production`; ⚖️ confirme a declaração de criptografia (`ITSAppUsesNonExemptEncryption`; o app só usa HTTPS padrão, mas a declaração é sua) e preencha “App Privacy”.

@@ -22,7 +22,7 @@ nem consumo de memória no Android.
 
 ## O que ainda precisa de aparelho/emulador (checklist para você)
 
-Instale o app com `eas build --platform android --profile preview` (gera `.apk`) ou `npx expo run:android` com o Android SDK.
+Gere e instale o app seguindo [`BUILD_ANDROID.md`](BUILD_ANDROID.md) (`eas build --platform android --profile preview` gera o `.apk`; `scripts/android-device-check.sh` mede o que o `adb` consegue medir) — ou `npx expo run:android` com o Android SDK.
 Teste em **ao menos um aparelho físico de entrada (2–3 GB de RAM)** e um emulador Pixel recente:
 
 - [ ] Abre sem tela branca; ícone adaptativo e splash corretos (fundo `#0E3B2E`)

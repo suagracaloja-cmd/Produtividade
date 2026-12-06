@@ -51,3 +51,4 @@ example
 
 # backups locais (git bundle)
 .backup/
+.device-out/
