@@ -23,13 +23,19 @@ import { diagnostic } from './diagnostic';
 import { examQuestions } from './exam-questions';
 import { examQuestionsExtra } from './exam-questions-extra';
 import { practice } from './practice';
+import { balanceBundle } from './answer-balance';
 
-export const courses: Course[] = [logicaProgramacao, fundamentosAdministracao, excelTrabalho, comunicacaoProfissional, javascriptFundamentos, backendFundamentos, englishA1, cienciaPoliticaFundamentos, polN2Ideologias, polN3Historia, polN4SistemaBrasileiro, polN5EconomiaEstado, polN6RelacoesInternacionais, polN7AnalisePolitica, polN8Avancado, economiaFundamentos, raciocinioLogico, organizacaoFocoImagem];
+/** Cursos como escritos (a posição do gabarito de múltipla escolha ainda é a da autoria; veja `answer-balance.ts`). */
+export const rawCourses: Course[] = [logicaProgramacao, fundamentosAdministracao, excelTrabalho, comunicacaoProfissional, javascriptFundamentos, backendFundamentos, englishA1, cienciaPoliticaFundamentos, polN2Ideologias, polN3Historia, polN4SistemaBrasileiro, polN5EconomiaEstado, polN6RelacoesInternacionais, polN7AnalisePolitica, polN8Avancado, economiaFundamentos, raciocinioLogico, organizacaoFocoImagem];
 
-export const bundle: ContentBundle = {
+export const rawBundle: ContentBundle = {
   academies,
-  courses,
+  courses: rawCourses,
   diagnostic,
   examQuestions: [...examQuestions, ...examQuestionsExtra],
   practice,
 };
+
+/** Pacote final (o que vira seed): gabaritos de múltipla escolha equilibrados de forma determinística. */
+export const bundle: ContentBundle = balanceBundle(rawBundle);
+export const courses: Course[] = bundle.courses;
