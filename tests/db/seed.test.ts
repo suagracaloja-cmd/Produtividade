@@ -65,6 +65,22 @@ describe('seed do currículo real', () => {
     for (const row of r.rows) expect(row.t).not.toMatch(/"correct"|"accepted"|"pairs"\s*:\s*\{\s*"1"/);
   });
 
+  it('diagnóstico, banco de questões e prompts de prática: gabarito válido, origem autoral e cobertura por área', async () => {
+    const areas = await t.db.query<any>(`select area, count(*)::int n from public.diagnostic_questions group by area order by area`);
+    expect(areas.rows.map((r: any) => r.area)).toEqual(['communication', 'corporate', 'english', 'logic', 'programming']);
+    for (const r of areas.rows) expect(r.n).toBeGreaterThanOrEqual(4);
+    const badDiag = await t.db.query<any>(`select q.slug from public.diagnostic_questions q join public.diagnostic_keys k on k.question_id = q.id
+      where not exists (select 1 from jsonb_array_elements(q.options_json) o where o ->> 'id' = k.correct_option)`);
+    expect(badDiag.rows).toEqual([]);
+    const badExam = await t.db.query<any>(`select q.id from public.exam_questions q join public.exam_question_keys k on k.question_id = q.id
+      where q.source_type <> 'authored' or not exists (select 1 from jsonb_array_elements(q.options_json) o where o ->> 'id' = k.correct_answer)`);
+    expect(badExam.rows).toEqual([]);
+    const disc = await t.db.query<any>(`select count(distinct discipline_key)::int n from public.exam_questions`);
+    expect(disc.rows[0].n).toBeGreaterThanOrEqual(5);
+    const prompts = await t.db.query<any>(`select count(*)::int n, bool_and(jsonb_array_length(criteria_json) >= 3) ok from public.practice_prompts`);
+    expect(prompts.rows[0]).toEqual({ n: 10, ok: true });
+  });
+
   it('re-executar o seed é idempotente (mesmos IDs, mesmas contagens)', async () => {
     const before = await t.db.query<any>(`select (select count(*) from public.lessons)::int l, (select count(*) from public.exercises)::int e, (select md5(string_agg(id::text, ',' order by id)) from public.lessons) h`);
     for (const f of readdirSync(SEED_DIR).filter((x) => x.endsWith('.sql')).sort()) await t.db.exec(readFileSync(join(SEED_DIR, f), 'utf8'));

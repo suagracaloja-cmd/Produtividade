@@ -11,13 +11,17 @@ import { englishA1 } from './courses/english-a1';
 import { cienciaPoliticaFundamentos } from './courses/ciencia-politica-fundamentos';
 import { economiaFundamentos } from './courses/economia-fundamentos';
 import { raciocinioLogico } from './courses/raciocinio-logico';
+import { organizacaoFocoImagem } from './courses/organizacao-foco-imagem';
+import { diagnostic } from './diagnostic';
+import { examQuestions } from './exam-questions';
+import { practice } from './practice';
 
-export const courses: Course[] = [logicaProgramacao, fundamentosAdministracao, excelTrabalho, comunicacaoProfissional, javascriptFundamentos, backendFundamentos, englishA1, cienciaPoliticaFundamentos, economiaFundamentos, raciocinioLogico];
+export const courses: Course[] = [logicaProgramacao, fundamentosAdministracao, excelTrabalho, comunicacaoProfissional, javascriptFundamentos, backendFundamentos, englishA1, cienciaPoliticaFundamentos, economiaFundamentos, raciocinioLogico, organizacaoFocoImagem];
 
 export const bundle: ContentBundle = {
   academies,
   courses,
-  diagnostic: [],
-  examQuestions: [],
-  practice: [],
+  diagnostic,
+  examQuestions,
+  practice,
 };
