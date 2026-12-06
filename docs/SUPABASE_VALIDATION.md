@@ -1,54 +1,97 @@
 # OLVE — Validação com um projeto Supabase real
 
-Estado em 2026-12-06: **nenhuma integração foi validada contra um Supabase real.** A criação de um projeto novo foi barrada
-(organização no plano gratuito com 2 projetos ativos; criar um terceiro cria custo/limite e exige a sua decisão) e o ambiente de
-build não alcança `*.supabase.co`. O que existe hoje:
+Estado em 2026-12-06: **nenhuma integração foi validada contra um Supabase real.** Não existe (ainda) um projeto de validação do OLVE: o Claude
+**não criou nem alterou nenhum projeto** e não executou nada contra projetos existentes. O ambiente de build também não alcança `*.supabase.co`.
+Este documento é o roteiro para **você** (ou o Claude, depois que o host do projeto for liberado na rede do ambiente) fechar essa lacuna.
 
 | Já verificado (sem Supabase real) | Como | Limite |
 |---|---|---|
 | Migrations, RLS, grants, RPCs, rate limit, cotas de IA, exclusão de conta | 200+ testes sobre Postgres real (PGlite) com os mesmos roles e `auth.uid()` | não cobre GoTrue, PostgREST real, Realtime nem o runtime Deno |
-| Lógica das Edge Functions (parser de RSS, SSRF, regras do gateway de IA) | módulos puros testados com provedor/feeds simulados | o `index.ts` de cada função (Deno + supabase-js) não roda nos testes |
+| Lógica das Edge Functions (parser de RSS, SSRF, regras do gateway de IA, categorias) | módulos puros testados com provedor/feeds simulados; parser lido contra os 14 feeds reais (`docs/NEWS.md`) | o `index.ts` de cada função (Deno + supabase-js) não roda nos testes |
 | Consultas do app e das funções × esquema | `tests/db/schema-drift.test.ts` (já pegou `profiles.display_name`) | análise estática |
 | UI ponta a ponta | `npm run e2e` contra um backend local que emula PostgREST/GoTrue | emulação, não é o serviço real |
+| Compatibilidade com Supabase hospedado | as 10 migrations não criam extensões nem dependem de `pg_cron`/`pg_net` (o agendamento fica fora do SQL, em `SETUP.md` §5); `supabase/config.toml` usa Postgres 17 | revisão estática: nenhuma migration foi aplicada num projeto real |
 
 Para fechar a lacuna existe o validador **`npm run supabase:validate`**: ele testa, por HTTP, o projeto real e imprime PASS/FAIL/WARN/SKIP.
+Ele tem uma **trava**: só roda se você digitar o ref do projeto-alvo em `OLVE_VALIDATION_PROJECT_REF` e ele coincidir com a `SUPABASE_URL`
+(8 testes em `scripts/__tests__/validation-guard.test.ts`). Assim uma variável esquecida no terminal não o aponta, sem querer, para outro projeto.
+
+## Antes de começar (decisões e pré-requisitos seus)
+
+1. 🔑 **Um projeto NOVO e exclusivo**, nome sugerido `olve-validacao`, região `sa-east-1`. **Não** reutilize projetos de outros apps nem o de produção: o validador cria contas, grava e apaga dados.
+2. 💲 **Custo/limite**: o plano gratuito limita projetos ativos por organização. Se a sua organização já estiver no limite, criar mais um exige plano pago, pausar outro projeto (decisão sua, nunca do Claude) ou usar uma **outra organização**. Conferir em *Organization → Billing*.
+3. Anote a **senha do banco** definida na criação (o CLI a pede) e o **ref** do projeto (20 letras minúsculas; *Project Settings → General → Reference ID*).
+4. Um **token de acesso pessoal** (*Account → Access Tokens*) ou `npx supabase login`.
+5. Node 22 e este repositório com `npm ci` feito. O CLI do Supabase é usado via `npx` (testado com a **versão 3.5.0**; nas versões 2.x `db push` já mirava o projeto vinculado, na 3.x o padrão é o banco **local** — por isso os comandos abaixo trazem `--remote` explícito).
 
 ## Passo a passo
 
-1. **Crie (ou escolha) um projeto de VALIDAÇÃO** no Supabase — não use o de produção nem os projetos existentes de outros apps. Região próxima dos usuários (ex.: `sa-east-1`).
-2. **Aplique o esquema e o seed** (CLI do Supabase, na raiz do repositório):
-   ```bash
-   npx supabase login
-   npx supabase link --project-ref SEU_REF
-   npx supabase db push                                   # 10 migrations em supabase/migrations
-   psql "$SUPABASE_DB_URL" -f supabase/seed/010_curriculum.sql -f supabase/seed/020_reference.sql   # ou cole os arquivos no SQL Editor (~1,2 MB no total; rode um por vez)
-   ```
-   Os seeds são idempotentes (UUIDs determinísticos): podem ser reexecutados após `npm run content:build`.
-3. **Auth** (Dashboard → Authentication):
-   - *Providers → Email*: para a validação, **desligue “Confirm email”** (o validador cria usuários descartáveis). Religue depois — em produção deixe ligado e configure **SMTP próprio**.
-   - *URL Configuration*: `Site URL` e `Redirect URLs` com o esquema do app (`olve://**`) e a URL web, se houver.
-   - Política de senha (mínimo 8, recomendado 10+) e *leaked password protection* se o plano permitir.
-4. **Edge Functions**:
-   ```bash
-   npx supabase functions deploy ai-gateway
-   npx supabase functions deploy news-refresh --no-verify-jwt     # o agendador chama com x-cron-secret, não com JWT
-   npx supabase secrets set CRON_SECRET="$(openssl rand -hex 32)"  # guarde o valor: o validador e o agendador usam
-   # IA (opcional; sem isto o gateway responde 501 e o app explica a indisponibilidade):
-   npx supabase secrets set AI_PROVIDER=… AI_API_KEY=… AI_MODEL=…
-   ```
-   `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` são injetadas pelo Supabase nas funções. **Nunca** coloque `service_role`, `CRON_SECRET` ou `AI_API_KEY` no app nem no `.env` do app.
-5. **Rode o validador** (chave **anon/publishable** — a mesma do app, nunca a `service_role`):
-   ```bash
-   SUPABASE_URL=https://SEU_REF.supabase.co \
-   SUPABASE_ANON_KEY=… \
-   CRON_SECRET=… \
-   EXPECT_AI=unconfigured \      # ou configured, quando o provedor de IA estiver configurado; any = aceita os dois
-   npm run supabase:validate -- --yes
-   ```
-   Sem `CRON_SECRET` a coleta real de notícias é pulada (SKIP). Com ele, o validador executa o `news-refresh` com `force` (requisições reais às 14 fontes, grava artigos) e verifica a segunda execução (sem duplicar).
-   Se o seu Auth recusar e-mails de teste, use `EMAIL_DOMAIN=um-dominio-aceito.com` ou informe contas já confirmadas: `A_EMAIL/A_PASSWORD`, `B_EMAIL/B_PASSWORD` (nada é apagado nesse caso).
-6. **Leia o resumo.** Critério para considerar a integração validada: **0 FAIL e nenhum SKIP nos itens que você quer garantir**. Todo `SKIP` é “não validado” (ex.: confirmação de e-mail ligada, sem `CRON_SECRET`). O relatório JSON fica em `.validation-out/` (ignorado pelo git; guarde-o como evidência).
-7. **Depois do validador**, faça manualmente (o script não cobre): recebimento real de e-mail de confirmação/recuperação (SMTP próprio), *Security Advisor* e *Performance Advisor* do Dashboard (zero alertas de RLS desabilitada), agendamento do `news-refresh` a cada 15 min (SQL em [`SETUP.md`](SETUP.md) §5), limites de uso e alertas de custo, backups (PITR em planos pagos).
+Todos os comandos na raiz do repositório. `REF` é o ref do projeto **novo**; passá-lo explicitamente em cada comando evita atingir outro projeto vinculado antes.
+
+```bash
+export REF=abcdefghijklmnopqrst            # ← o ref do projeto de VALIDAÇÃO
+export SUPABASE_ACCESS_TOKEN=sbp_…         # (ou: npx supabase@3.5.0 login)
+export SUPABASE_DB_PASSWORD=…              # senha do banco do projeto novo
+CLI="npx supabase@3.5.0"
+```
+
+**1. Vincular e conferir o alvo**
+```bash
+$CLI link --project-ref $REF
+$CLI migration list --remote=$REF          # esperado: 10 migrations locais, nenhuma aplicada ainda no remoto
+```
+
+**2. Esquema + seed** — primeiro o ensaio (não grava nada):
+```bash
+$CLI db push --remote=$REF --dry-run       # deve listar as 10 migrations, 20261206000100 … 20261206001000
+$CLI db push --remote=$REF --include-seed  # aplica as migrations e os seeds de supabase/seed (config.toml → [db.seed])
+```
+Alternativa se `--include-seed` falhar ou o arquivo for grande demais para o seu link: aplique só as migrations (`db push --remote=$REF`) e rode os seeds no *SQL Editor* do Dashboard, **um por vez**,
+`supabase/seed/010_curriculum.sql` e depois `020_reference.sql` (~1,2 MB no total; são idempotentes e podem ser reexecutados após `npm run content:build`).
+
+**3. Configuração de Auth** (`config.toml` → projeto):
+```bash
+$CLI config push --remote=$REF
+```
+Isso envia o que o arquivo declara: `[api]` (`schemas`, `max_rows`), `[auth]` (`site_url = olve://`, URLs de redirecionamento, senha ≥ 8 com letras e dígitos, rotação de refresh token, `enable_confirmations = true`) — e nada além.
+Depois, **só durante a validação**, no Dashboard → *Authentication → Providers → Email*, **desligue “Confirm email”** (o validador cria usuários descartáveis e precisa de sessão imediata; projetos novos já vêm com ele ligado e o `config push` acima o mantém ligado).
+Em produção deixe-o ligado e configure **SMTP próprio**. Ative também *leaked password protection* se o plano permitir.
+
+**4. Edge Functions e segredos**
+```bash
+$CLI functions deploy ai-gateway  --remote=$REF --use-api                  # --use-api: empacota no servidor, sem Docker
+$CLI functions deploy news-refresh --remote=$REF --use-api --no-verify-jwt # o agendador chama com x-cron-secret, não com JWT
+export CRON_SECRET="$(openssl rand -hex 32)"                               # guarde: o validador e o agendador usam
+$CLI secrets set CRON_SECRET="$CRON_SECRET" --remote=$REF
+# IA (opcional; sem isto o gateway responde 501 e o app explica a indisponibilidade — valide com EXPECT_AI=unconfigured):
+# $CLI secrets set AI_PROVIDER=… AI_API_KEY=… AI_MODEL=… --remote=$REF
+```
+`SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` são injetadas pelo Supabase nas funções. **Nunca** coloque `service_role`, `CRON_SECRET` ou `AI_API_KEY` no app nem no `.env` do app.
+
+**5. Pegar a chave pública** — Dashboard → *Project Settings → API*: copie a **anon/publishable** (a mesma do app; **nunca** a `service_role`).
+
+**6. Rodar o validador** (a chave é a anon/publishable):
+```bash
+SUPABASE_URL=https://$REF.supabase.co \
+OLVE_VALIDATION_PROJECT_REF=$REF \
+SUPABASE_ANON_KEY=… \
+CRON_SECRET=$CRON_SECRET \
+EXPECT_AI=unconfigured \
+npm run supabase:validate -- --yes
+```
+`EXPECT_AI`: `unconfigured` (sem provedor), `configured` (com provedor) ou `any`. Sem `CRON_SECRET` a coleta real de notícias é pulada (SKIP); com ele o validador executa o `news-refresh` com `force`
+(requisições reais às 14 fontes, grava artigos) e confere a segunda execução (sem duplicar). Se o Auth recusar e-mails de teste, use `EMAIL_DOMAIN=um-dominio-aceito.com` ou contas já confirmadas:
+`A_EMAIL/A_PASSWORD` e `B_EMAIL/B_PASSWORD` (nada é apagado nesse caso).
+
+**7. Ler o resultado.** Critério para considerar a integração validada: **0 FAIL e nenhum SKIP nos itens que você quer garantir**. Todo `SKIP` é “não validado”. O relatório JSON fica em `.validation-out/` (ignorado pelo git; guarde-o como evidência).
+Depois do primeiro ciclo de coleta: `select slug, verification_status, last_success_at, last_error from news_sources order by slug;` — as 14 fontes devem passar de `unverified` para `ok`.
+
+**8. Fora do alcance do script (manual):** e-mail real de confirmação/recuperação (SMTP próprio), *Security Advisor* e *Performance Advisor* do Dashboard (zero alertas de RLS desabilitada), agendamento do `news-refresh` a cada 15 min (SQL em [`SETUP.md`](SETUP.md) §5), limites de uso e alertas de custo, backups (PITR em planos pagos).
+
+**9. Encerrar.** Religue “Confirm email”; quando terminar, **pause ou exclua o projeto de validação** (decisão sua; o Claude não faz isso). Revogue o token de acesso pessoal se criou um só para isso.
+
+### Se o Claude for executar a validação
+O ambiente de build só alcança hosts liberados. Depois que o projeto existir, o Claude propõe liberar **somente** `REF.supabase.co` (e, para o `db push`, o host do banco que o CLI indicar) — você aprova no prompt do ambiente. Credenciais **nunca** vão no chat: o Claude pede a chave pelo formulário seguro do ambiente.
 
 ## O que o validador cobre (cerca de 60 verificações)
 

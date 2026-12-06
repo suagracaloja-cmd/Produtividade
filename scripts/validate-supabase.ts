@@ -1,6 +1,7 @@
 /* Uso:
- *   SUPABASE_URL=https://REF.supabase.co SUPABASE_ANON_KEY=… [CRON_SECRET=…] [EXPECT_AI=configured|unconfigured|any] \
+ *   SUPABASE_URL=https://REF.supabase.co OLVE_VALIDATION_PROJECT_REF=REF SUPABASE_ANON_KEY=… [CRON_SECRET=…] [EXPECT_AI=configured|unconfigured|any] \
  *     npm run supabase:validate -- --yes
+ * OLVE_VALIDATION_PROJECT_REF é a trava contra rodar no projeto errado: você digita o ref-alvo e ele tem de coincidir com a SUPABASE_URL.
  *
  * Validação de ponta a ponta contra um projeto Supabase REAL (somente HTTP, só a chave pública/anon): acesso anônimo, Auth,
  * isolamento por RLS entre dois usuários, gabaritos, seed do currículo, fluxo de aprendizagem (RPCs) e Edge Functions
@@ -15,6 +16,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
+import { checkTarget } from './validation-guard';
 
 type Status = 'PASS' | 'FAIL' | 'WARN' | 'SKIP';
 interface Result { area: string; name: string; status: Status; detail: string }
@@ -108,6 +110,8 @@ async function main() {
     console.error(`Este script vai, em ${new URL(BASE).host}: criar 2 usuários descartáveis, gravar dados de teste e apagar as contas ao final.\nUse um projeto de VALIDAÇÃO. Reexecute com --yes para confirmar.`);
     process.exit(2);
   }
+  const guard = checkTarget({ url: BASE, confirmed: process.env.OLVE_VALIDATION_PROJECT_REF, mock: MOCK });
+  if (!guard.ok) { console.error(guard.message); process.exit(2); }
   console.log(`Validando ${new URL(BASE).host} em ${new Date().toISOString()} (EXPECT_AI=${EXPECT_AI}; CRON_SECRET ${CRON ? 'informado' : 'não informado'})`);
 
   // ------------------------------------------------------------------------------------------------
