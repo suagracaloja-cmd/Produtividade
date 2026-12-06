@@ -1,4 +1,4 @@
-import { DEFAULT_PRIORITIES, LessonCandidate, minutesLeftToday, nextStudyDays, planDay, rebalanceDay } from '../planner';
+import { DEFAULT_PRIORITIES, LessonCandidate, isStudyDay, minutesLeftToday, nextStudyDays, planDay, rebalanceDay, suggestForToday } from '../planner';
 
 const cand = (category: string, i: number, minutes = 12): LessonCandidate => ({ lessonId: `${category}-l${i}`, courseId: `${category}-c`, title: `${category} aula ${i}`, courseTitle: category, category, minutes });
 const all = [...['backend', 'english', 'communication', 'corporate', 'intellectual'].flatMap((c) => [1, 2, 3, 4].map((i) => cand(c, i)))];
@@ -87,5 +87,70 @@ describe('minutesLeftToday', () => {
   it('usa o maior entre tempo estudado e minutos de tarefas feitas, sem ficar negativo', () => {
     expect(minutesLeftToday(60, 20, 30)).toBe(30);
     expect(minutesLeftToday(60, 90, 10)).toBe(0);
+  });
+});
+
+describe('rebalanceDay: agenda cheia', () => {
+  it('quando nada cabe, distribui pelo dia MENOS carregado em vez de empilhar tudo no primeiro dia', () => {
+    const many = Array.from({ length: 6 }, (_, i) => ({ id: `t${i}`, category: 'backend', estimated_minutes: 50, scheduled_date: '2026-12-07' }));
+    // todos os próximos dias de estudo já estão com 40 min de 60 → nenhuma tarefa de 50 cabe sem estourar
+    const days = nextStudyDays('2026-12-07', [1, 2, 3, 4, 5], 14);
+    const futureLoad = Object.fromEntries(days.map((d) => [d, 40]));
+    const r = rebalanceDay({ today: '2026-12-07', pending: many, minutesRemainingToday: 0, dailyMinutes: 60, studyDays: [1, 2, 3, 4, 5], priorities: DEFAULT_PRIORITIES, futureLoad });
+    expect(r.keep).toEqual([]);
+    expect(r.moves).toHaveLength(6);
+    const perDay: Record<string, number> = {};
+    for (const m of r.moves) perDay[m.toDate] = (perDay[m.toDate] ?? 0) + 1;
+    expect(Math.max(...Object.values(perDay))).toBe(1);   // um por dia, nenhum dia recebe duas
+    expect(Object.keys(perDay)).toHaveLength(6);
+  });
+  it('tarefa maior que o dia inteiro vai para o dia mais livre (não pode ser dividida)', () => {
+    const r = rebalanceDay({
+      today: '2026-12-07', pending: [{ id: 'big', category: 'backend', estimated_minutes: 120, scheduled_date: '2026-12-07' }],
+      minutesRemainingToday: 30, dailyMinutes: 60, studyDays: [1, 2, 3, 4, 5], priorities: DEFAULT_PRIORITIES, futureLoad: { '2026-12-08': 50 },
+    });
+    expect(r.moves).toEqual([{ id: 'big', toDate: '2026-12-09' }]);
+  });
+});
+
+describe('isStudyDay', () => {
+  it('segue os dias escolhidos; lista vazia = segunda a sexta', () => {
+    expect(isStudyDay('2026-12-07', [1, 3, 5])).toBe(true);   // segunda
+    expect(isStudyDay('2026-12-08', [1, 3, 5])).toBe(false);  // terça
+    expect(isStudyDay('2026-12-06', [])).toBe(false);          // domingo
+    expect(isStudyDay('2026-12-09', [])).toBe(true);           // quarta
+  });
+});
+
+describe('suggestForToday (Sugerir meu dia)', () => {
+  const base = { today: '2026-12-07', availableMinutes: 60, priorities: DEFAULT_PRIORITIES, candidates: all, reviewsDue: 0, todayTasks: [] as any[], minutesStudiedToday: 0 };
+  const sum = (t: { estimated_minutes: number }[]) => t.reduce((s, x) => s + x.estimated_minutes, 0);
+
+  it('sem nada feito, cabe no tempo disponível', () => {
+    expect(sum(suggestForToday(base))).toBeLessThanOrEqual(60);
+  });
+  it('desconta o que a pessoa JÁ ESTUDOU hoje, mesmo sem tarefa (não passa do tempo total do dia)', () => {
+    const t = suggestForToday({ ...base, minutesStudiedToday: 40 });
+    expect(sum(t)).toBeLessThanOrEqual(20);
+    expect(suggestForToday({ ...base, minutesStudiedToday: 55 })).toEqual([]);
+  });
+  it('tarefa feita e minutos estudados não são contados em dobro', () => {
+    const done: any[] = [{ status: 'done', category: 'backend', estimated_minutes: 30, lesson_id: 'x' }];
+    // estudou 30 min = a tarefa feita: sobram 30 min
+    const t = suggestForToday({ ...base, todayTasks: done, minutesStudiedToday: 30 });
+    expect(sum(t)).toBeLessThanOrEqual(30);
+    expect(sum(t)).toBeGreaterThan(0);
+  });
+  it('tarefas ainda planejadas ocupam tempo; as dispensadas (skipped) não', () => {
+    const planned: any[] = [{ status: 'planned', category: 'english', estimated_minutes: 40, lesson_id: null }];
+    expect(sum(suggestForToday({ ...base, todayTasks: planned }))).toBeLessThanOrEqual(20);
+    const skipped: any[] = [{ status: 'skipped', category: 'english', estimated_minutes: 40, lesson_id: null }];
+    expect(sum(suggestForToday({ ...base, todayTasks: skipped }))).toBeGreaterThan(20);
+  });
+  it('não repete aula já planejada/feita hoje nem cria segunda tarefa de revisão', () => {
+    const live: any[] = [{ status: 'planned', category: 'review', estimated_minutes: 10, lesson_id: null }, { status: 'planned', category: 'backend', estimated_minutes: 12, lesson_id: 'backend-l1' }];
+    const t = suggestForToday({ ...base, reviewsDue: 5, todayTasks: live });
+    expect(t.some((x) => x.category === 'review')).toBe(false);
+    expect(t.some((x) => x.lesson_id === 'backend-l1')).toBe(false);
   });
 });

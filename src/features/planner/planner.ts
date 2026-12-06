@@ -114,7 +114,11 @@ export function rebalanceDay(input: RebalanceInput): RebalanceResult {
   const load = { ...input.futureLoad };
   const moves: RebalanceResult['moves'] = [];
   for (const t of overflow) {
-    const target = days.find((d) => (load[d] ?? 0) + t.estimated_minutes <= input.dailyMinutes) ?? days[0] ?? addDays(input.today, 1);
+    // cabe em algum dia? usa o primeiro que couber; se nada couber (tarefa maior que o dia ou agenda cheia), usa o dia MENOS carregado
+    // (empate → o mais cedo), em vez de empilhar tudo no primeiro dia
+    const fits = days.find((d) => (load[d] ?? 0) + t.estimated_minutes <= input.dailyMinutes);
+    const leastLoaded = days.reduce<string | undefined>((best, d) => (best === undefined || (load[d] ?? 0) < (load[best] ?? 0) ? d : best), undefined);
+    const target = fits ?? leastLoaded ?? addDays(input.today, 1);
     load[target] = (load[target] ?? 0) + t.estimated_minutes;
     moves.push({ id: t.id, toDate: target });
   }
@@ -124,3 +128,42 @@ export function rebalanceDay(input: RebalanceInput): RebalanceResult {
 /** Quantos minutos o usuário ainda tem hoje, dado o que já estudou/fez. */
 export const minutesLeftToday = (availableMinutes: number, studiedMinutesToday: number, doneTaskMinutes: number) =>
   Math.max(0, availableMinutes - Math.max(studiedMinutesToday, doneTaskMinutes));
+
+/** O dia (YYYY-MM-DD) é um dos dias de estudo preferidos? Lista vazia = padrão de segunda a sexta. */
+export function isStudyDay(date: string, studyDays: number[]): boolean {
+  const days = studyDays.length ? studyDays : [1, 2, 3, 4, 5];
+  return days.includes(parseLocalDate(date).getDay());
+}
+
+export interface SuggestionInput {
+  today: string;
+  availableMinutes: number;
+  priorities: Record<string, number>;
+  candidates: LessonCandidate[];
+  reviewsDue: number;
+  /** Tarefas de hoje (qualquer status; só 'planned' e 'done' contam). */
+  todayTasks: Pick<StudyTask, 'status' | 'category' | 'estimated_minutes' | 'lesson_id'>[];
+  /** Minutos efetivamente estudados hoje (aulas abertas fora de tarefas também gastam o tempo do dia). */
+  minutesStudiedToday: number;
+}
+
+/**
+ * "Sugerir meu dia": monta o que ainda cabe hoje SEM ultrapassar a disponibilidade informada.
+ * O tempo já comprometido = tarefas ainda planejadas + o que já foi consumido hoje (o maior entre minutos estudados e minutos de tarefas feitas,
+ * para não contar duas vezes uma tarefa estudada). Não repete aulas já planejadas/feitas hoje nem uma segunda tarefa de revisão.
+ */
+export function suggestForToday(i: SuggestionInput): NewTask[] {
+  const live = i.todayTasks.filter((t) => t.status === 'planned' || t.status === 'done');
+  const taken = new Set(live.map((t) => t.lesson_id).filter(Boolean));
+  const hasReview = live.some((t) => t.category === 'review');
+  const pendingMinutes = live.filter((t) => t.status === 'planned').reduce((s, t) => s + t.estimated_minutes, 0);
+  const doneMinutes = live.filter((t) => t.status === 'done').reduce((s, t) => s + t.estimated_minutes, 0);
+  return planDay({
+    date: i.today,
+    availableMinutes: i.availableMinutes,
+    priorities: i.priorities,
+    candidates: i.candidates.filter((c) => !taken.has(c.lessonId)),
+    reviewsDue: hasReview ? 0 : i.reviewsDue,
+    alreadyPlannedMinutes: pendingMinutes + Math.max(i.minutesStudiedToday, doneMinutes),
+  });
+}

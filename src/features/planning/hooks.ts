@@ -3,7 +3,7 @@ import { qk } from '@/lib/query-client';
 import { planningService } from '@/services/planning';
 import { useUserId } from '@/stores/session';
 import { addDays, toLocalDate } from '@/lib/format';
-import { minutesLeftToday, planDay, rebalanceDay } from '@/features/planner/planner';
+import { minutesLeftToday, rebalanceDay, suggestForToday } from '@/features/planner/planner';
 import { planningCandidates } from '@/features/learning/progress';
 import type { Catalog } from '@/services/learning';
 import type { DashboardSummary, Enrollment, LessonProgress, Preferences, StudyTask } from '@/types/db';
@@ -41,18 +41,16 @@ export interface PlanContext {
   dashboard: DashboardSummary; todayTasks: StudyTask[];
 }
 
-/** Calcula as tarefas sugeridas para hoje sem duplicar o que já existe. */
+/** Calcula as tarefas sugeridas para hoje sem duplicar o que já existe nem passar do tempo disponível (lógica pura em features/planner). */
 export function buildSuggestion(ctx: PlanContext) {
-  const live = ctx.todayTasks.filter((t) => t.status === 'planned' || t.status === 'done');
-  const taken = new Set(live.map((t) => t.lesson_id).filter(Boolean));
-  const hasReview = live.some((t) => t.category === 'review');
-  return planDay({
-    date: ctx.today,
+  return suggestForToday({
+    today: ctx.today,
     availableMinutes: ctx.prefs.daily_available_minutes,
     priorities: ctx.prefs.priorities_json,
-    candidates: planningCandidates(ctx.catalog, ctx.enrollments, ctx.progress).filter((c) => !taken.has(c.lessonId)),
-    reviewsDue: hasReview ? 0 : ctx.dashboard.reviews_due,
-    alreadyPlannedMinutes: live.reduce((s, t) => s + t.estimated_minutes, 0),
+    candidates: planningCandidates(ctx.catalog, ctx.enrollments, ctx.progress),
+    reviewsDue: ctx.dashboard.reviews_due,
+    todayTasks: ctx.todayTasks,
+    minutesStudiedToday: ctx.dashboard.minutes_studied_today,
   });
 }
 

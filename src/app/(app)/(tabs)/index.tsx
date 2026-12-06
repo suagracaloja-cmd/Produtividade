@@ -6,6 +6,7 @@ import { usePreferences, useProfile } from '@/features/auth/hooks';
 import { useLearningState } from '@/features/learning/hooks';
 import { useLatestNews, useNewsStatus } from '@/features/news/hooks';
 import { PlanContext, useDashboard, useRebalanceDay, useSuggestDay, useTasks, useToggleTask } from '@/features/planning/hooks';
+import { isStudyDay } from '@/features/planner/planner';
 import { TaskRow } from '@/features/planning/TaskRow';
 import { firstName, formatLongDate, formatMinutes, formatDateTime, greeting, percent, timeAgo, toLocalDate } from '@/lib/format';
 import { toAppError } from '@/lib/errors';
@@ -80,7 +81,7 @@ export default function Dashboard() {
           </View>
         )}
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <Stat label="Hoje" value={formatMinutes(d.minutes_studied_today)} sub={goal ? `meta ${formatMinutes(goal)}` : undefined} />
+          <Stat label="Hoje" value={formatMinutes(d.minutes_studied_today)} sub={goal ? `de ${formatMinutes(goal)} disponíveis` : undefined} />
           <Stat label="Na semana" value={formatMinutes(d.minutes_studied_week)} sub={`${d.active_days_last_7} de 7 dias`} />
           <Stat label="Tarefas" value={`${d.tasks_today_done}/${d.tasks_today_total}`} sub="de hoje" />
         </View>
@@ -100,6 +101,9 @@ export default function Dashboard() {
           <View style={{ gap: 8, marginTop: 8 }}>
             <Button label={list.length ? 'Sugerir mais para hoje' : 'Sugerir meu dia'} icon="sparkles-outline" variant={list.length ? 'secondary' : 'primary'} onPress={onSuggest} loading={suggest.isPending} disabled={!ctx} testID="suggest-day" />
             {pending.length > 0 ? <Button label="Reorganizar meu dia" icon="swap-vertical-outline" variant="secondary" onPress={onRebalance} loading={rebalance.isPending} disabled={!ctx} testID="rebalance-day" /> : null}
+            {prefs.data && !isStudyDay(today, prefs.data.preferred_study_days) ? (
+              <Text variant="caption" color="textMuted" testID="rest-day-note">Hoje não é um dos seus dias de estudo. Você pode pedir uma sugestão mesmo assim; os dias e o tempo disponível ficam em Configurações.</Text>
+            ) : null}
           </View>
         </Card>
       </View>

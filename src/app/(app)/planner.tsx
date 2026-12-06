@@ -4,6 +4,7 @@ import { Banner, Button, Card, Chip, EmptyState, ErrorState, Loading, Screen, Se
 import { usePreferences } from '@/features/auth/hooks';
 import { useLearningState } from '@/features/learning/hooks';
 import { MONTH_NAMES, monthGrid, monthRange, shiftMonth, summarizeByDate, weekDates } from '@/features/planner/calendar';
+import { isStudyDay } from '@/features/planner/planner';
 import { PlanContext, useDashboard, useInvalidatePlanning, useRebalanceDay, useSuggestDay, useTasks, useToggleTask } from '@/features/planning/hooks';
 import { CATEGORY_LABEL, TaskRow } from '@/features/planning/TaskRow';
 import { WEEKDAY_SHORT, addDays, formatLongDate, formatMinutes, parseLocalDate, toLocalDate } from '@/lib/format';
@@ -98,6 +99,9 @@ export default function Planner() {
         ))}
         {selected === today ? (
           <View style={{ gap: 8, marginTop: 8 }}>
+            {prefs.data && !isStudyDay(today, prefs.data.preferred_study_days) ? (
+              <Text variant="caption" color="textMuted" testID="rest-day-note">Hoje não é um dos seus dias de estudo. Você pode pedir uma sugestão mesmo assim; os dias e o tempo disponível ficam em Configurações.</Text>
+            ) : null}
             <Button label="Sugerir meu dia" icon="sparkles-outline" variant="secondary" disabled={!ctx} loading={suggest.isPending} testID="planner-suggest"
               onPress={() => ctx && void run(() => suggest.mutateAsync(ctx), (n) => (n ? `Planejei ${n} ${n === 1 ? 'item' : 'itens'} para hoje.` : 'Não há nada novo para sugerir agora.'))} />
             {dayTasks.some((t) => t.status === 'planned') ? (

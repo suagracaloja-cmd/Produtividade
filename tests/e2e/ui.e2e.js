@@ -104,6 +104,22 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
       log('visão do mês renderiza', /de 20\d\d/.test(await text()));
     });
 
+    await flow('planejamento respeita a disponibilidade', async () => {
+      await go('/');
+      log('painel mostra o tempo disponível (padrão 1h)', /de 1h disponíveis|de 60 min disponíveis|disponíveis/.test(await text()));
+      const weekend = [0, 6].includes(new Date().getDay());
+      log('aviso de dia fora da rotina só aparece fora de seg–sex', (await T('rest-day-note').count()) === (weekend ? 1 : 0), weekend ? 'fim de semana' : 'dia útil');
+      await T('suggest-day').click(); await page.waitForTimeout(2500);
+      const t = await text();
+      log('sugerir meu dia responde (itens dentro do tempo ou explicação)', /Planejei \d+ (item|itens) para hoje, dentro dos seus/.test(t) || /Não há nada novo para sugerir/.test(t));
+      const m1 = (await text()).match(/Planejei (\d+) (?:item|itens) para hoje/);
+      await T('suggest-day').click(); await page.waitForTimeout(2500);
+      const t2 = await text();
+      const m2 = t2.match(/Planejei (\d+) (?:item|itens) para hoje/);
+      // o 1º pedido preenche o tempo disponível; o 2º só pode acrescentar o que ainda cabe (menos itens) ou nada
+      log('sugerir de novo não reabastece o dia (tempo já comprometido)', /Não há nada novo para sugerir/.test(t2) || (m1 && m2 && Number(m2[1]) < Number(m1[1])), `1º: ${m1 ? m1[1] : 'nenhum'} · 2º: ${m2 ? m2[1] : 'nada novo'}`);
+    });
+
     await flow('concursos', async () => {
       await go('/concursos');
       await page.getByText('Cadastrar concurso', { exact: true }).first().click(); await page.waitForTimeout(600);
