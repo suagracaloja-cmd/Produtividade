@@ -52,7 +52,7 @@ export default function Concursos() {
       </QueryState>
 
       <SectionHeader title="Treinar sem edital" />
-      <QueryState query={counts} isEmpty={(d) => Object.keys(d).length === 0} empty={<EmptyState icon="help-circle-outline" title="Banco de questões vazio" message="O banco de questões ainda não foi carregado neste ambiente (veja docs/SETUP.md, seed do banco)." />}>
+      <QueryState query={counts} isEmpty={(d) => Object.keys(d).length === 0} empty={<EmptyState icon="help-circle-outline" title="Banco de questões vazio" message="O banco de questões ainda não está disponível neste ambiente. Quem administra o app precisa carregar o conteúdo; você não perdeu nada." />}>
         {(c) => (
           <View style={{ gap: 8 }}>
             {Object.entries(c).sort(([a], [b]) => a.localeCompare(b)).map(([key, n]) => (

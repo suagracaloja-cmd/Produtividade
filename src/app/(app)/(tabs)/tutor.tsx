@@ -82,7 +82,7 @@ export default function Tutor() {
           {send.isPending ? <Bubble role="assistant" content="Pensando…" muted /> : null}
 
           {notConfigured ? (
-            <Banner tone="info" title="Professor IA ainda não configurado" message="Este ambiente não tem um provedor de IA ativo. Todo o restante do app (cursos, exercícios, revisões, notícias) funciona normalmente. Quem administra o projeto encontra o passo a passo em docs/SETUP.md." />
+            <Banner tone="info" title="Professor IA ainda não configurado" message="Este ambiente não tem um provedor de IA ativo. Todo o restante do app (cursos, exercícios, revisões, notícias) funciona normalmente. Quem administra o app pode ativar um provedor de IA." />
           ) : error ? <Banner tone={error.code === 'ai_quota' ? 'warning' : 'danger'} message={error.message} /> : null}
           {usage ? <Text variant="caption" color="textMuted" align="center">{usage.requests_today} de {usage.limit} usos hoje</Text> : null}
           {conversationId ? <Button label="Apagar esta conversa" variant="ghost" size="sm" fullWidth={false} onPress={() => { remove.mutate(conversationId); setConversationId(null); }} /> : null}

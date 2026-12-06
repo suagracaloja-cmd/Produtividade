@@ -16,7 +16,7 @@ export default function PracticeList() {
   return (
     <Screen testID="practice-list">
       <Stack.Screen options={{ title: k === 'interview' ? 'Simulador de entrevista' : 'Laboratório de comunicação' }} />
-      <QueryState query={prompts} isEmpty={(d) => d.length === 0} empty={<EmptyState icon="chatbubbles-outline" title="Sem exercícios" message="Os exercícios de prática ainda não foram carregados neste ambiente (veja docs/SETUP.md)." />}>
+      <QueryState query={prompts} isEmpty={(d) => d.length === 0} empty={<EmptyState icon="chatbubbles-outline" title="Sem exercícios" message="Os exercícios de prática ainda não estão disponíveis neste ambiente. Quem administra o app precisa carregar o conteúdo." />}>
         {(list) => (
           <View style={{ gap: 12 }}>
             {list.map((p) => (
