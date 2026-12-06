@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Linking, View } from 'react-native';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Badge, Banner, Button, Card, Chip, EmptyState, QueryState, Screen, SectionHeader, Text, TextField } from '@/components/ui';
 import { useAddProject, useProjects, useRemoveProject, useSetProjectStatus } from '@/features/portfolio/hooks';
@@ -51,10 +51,10 @@ export default function Portfolio() {
 function ProjectForm({ onDone }: { onDone: () => void }) {
   const add = useAddProject();
   const [error, setError] = useState<string | null>(null);
-  const { control, handleSubmit, setValue, watch, formState: { errors } } = useForm<ProjectInput, unknown, { title: string; description?: string; repository_url?: string; technologies: string[]; status: PortfolioProject['status'] }>({
+  const { control, handleSubmit, setValue, formState: { errors } } = useForm<ProjectInput, unknown, { title: string; description?: string; repository_url?: string; technologies: string[]; status: PortfolioProject['status'] }>({
     resolver: zodResolver(projectSchema), defaultValues: { title: '', description: '', repository_url: '', technologies: '', status: 'planned' },
   });
-  const status = watch('status');
+  const status = useWatch({ control, name: 'status' });
   const submit = handleSubmit(async (v) => {
     setError(null);
     try { await add.mutateAsync({ title: v.title, description: v.description, repository_url: v.repository_url, technologies_json: v.technologies, status: v.status }); onDone(); } catch (e) { setError(toAppError(e).message); }

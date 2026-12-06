@@ -1,4 +1,4 @@
-import { PGlite } from '@electric-sql/pglite';
+import { PGlite, type PGliteOptions } from '@electric-sql/pglite';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -33,8 +33,8 @@ export type Role = 'anon' | 'authenticated' | 'service_role' | 'postgres';
 export class TestDb {
   constructor(public readonly db: PGlite) {}
 
-  static async create(opts: { seed?: boolean } = {}): Promise<TestDb> {
-    const db = new PGlite();
+  static async create(opts: { seed?: boolean; parsers?: PGliteOptions['parsers'] } = {}): Promise<TestDb> {
+    const db = new PGlite(opts.parsers ? { parsers: opts.parsers } : undefined);
     await db.exec(SUPABASE_BOOTSTRAP);
     const files = readdirSync(MIGRATIONS_DIR).filter((f) => f.endsWith('.sql')).sort();
     for (const f of files) {

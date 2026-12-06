@@ -13,7 +13,8 @@
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:db": "node --experimental-vm-modules node_modules/jest/bin/jest.js --selectProjects db",
     "content:build": "tsx scripts/build-seed.ts",
-    "content:check": "tsx scripts/build-seed.ts --check"
+    "content:check": "tsx scripts/build-seed.ts --check",
+    "dev:mock": "tsx scripts/mock-supabase.ts"
   },
   "dependencies": {
     "@expo-google-fonts/fraunces": "^0.4.1",

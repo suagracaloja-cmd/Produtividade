@@ -57,7 +57,7 @@ export default function Tutor() {
           </View>
 
           {conversations.data && conversations.data.length > 0 ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8 }}>
               <Chip label="Nova conversa" icon="add" selected={!conversationId} onPress={() => { setConversationId(null); setError(null); }} testID="tutor-new" />
               {conversations.data.slice(0, 8).map((c) => <Chip key={c.id} label={c.title.length > 28 ? `${c.title.slice(0, 28)}…` : c.title} selected={conversationId === c.id} onPress={() => { setConversationId(c.id); setError(null); }} />)}
             </ScrollView>

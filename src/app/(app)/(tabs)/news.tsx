@@ -36,7 +36,7 @@ export default function News() {
         )
       ) : null}
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8 }}>
         {NEWS_CATEGORIES.map((c) => <Chip key={c.label} label={c.label} selected={!saved && category === c.id} onPress={() => { setSaved(false); setCategory(c.id); }} testID={`news-cat-${c.id ?? 'all'}`} />)}
         <Chip label="Salvas" icon="bookmark" selected={saved} onPress={() => setSaved(true)} testID="news-saved" />
       </ScrollView>
@@ -61,7 +61,8 @@ export default function News() {
 }
 
 function ArticleCard({ a, source, saved, onToggle }: { a: NewsArticle; source?: string; saved: boolean; onToggle: () => void }) {
-  const ageDays = (Date.now() - new Date(a.published_at).getTime()) / 86_400_000;
+  const [now] = useState(() => Date.now()); // referência fixa por renderização do cartão
+  const ageDays = (now - new Date(a.published_at).getTime()) / 86_400_000;
   return (
     <Card style={{ gap: 8 }} testID={`article-${a.id}`}>
       <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>

@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Badge, Button, Card, EmptyState, ErrorState, Icon, Loading, Screen, SectionHeader, Text } from '@/components/ui';
 import { useGoals, useProfile } from '@/features/auth/hooks';
 import { useCatalog } from '@/features/learning/hooks';
+import { ToolsGrid } from '@/features/tools/ToolsGrid';
 import { formatShortDate, initials } from '@/lib/format';
 import { qk } from '@/lib/query-client';
 import { learningService } from '@/services/learning';
@@ -72,6 +73,7 @@ export default function Profile() {
           </Card>
         ))}
       </View>
+      <ToolsGrid />
     </Screen>
   );
 }

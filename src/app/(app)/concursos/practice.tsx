@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -45,15 +45,16 @@ function Runner({ questions, mode, targetId, subjectId, onRestart }: { questions
   const [answers, setAnswers] = useState<SessionAnswer[]>([]);
   const invalidate = useInvalidateExamStats();
   const q = questions[index];
-  const startedAt = useRef(Date.now());
+  const [startedAt] = useState(() => Date.now());
+  const [finishedAt, setFinishedAt] = useState<number | null>(null);
 
-  if (!q) return <Summary answers={answers} total={questions.length} elapsedMs={Date.now() - startedAt.current} mode={mode} onRestart={onRestart} />;
+  if (!q) return <Summary answers={answers} total={questions.length} elapsedMs={(finishedAt ?? startedAt) - startedAt} mode={mode} onRestart={onRestart} />;
   return (
     <Screen testID="exam-practice">
       <Stack.Screen options={{ title: mode === 'mock' ? `Simulado ${index + 1}/${questions.length}` : `Questão ${index + 1}/${questions.length}` }} />
       <ProgressBar value={(index / questions.length) * 100} label={`Questão ${index + 1} de ${questions.length}`} />
       <QuestionCard key={q.id} q={q} mode={mode} targetId={targetId} subjectId={subjectId}
-        onNext={(a) => { setAnswers((prev) => [...prev, a]); setIndex((i) => i + 1); void invalidate(); }} />
+        onNext={(a) => { setAnswers((prev) => [...prev, a]); setIndex((i) => i + 1); if (index + 1 >= questions.length) setFinishedAt(Date.now()); void invalidate(); }} />
     </Screen>
   );
 }
@@ -91,7 +92,7 @@ function QuestionCard({ q, mode, targetId, subjectId, onNext }: { q: ExamQuestio
           return (
             <Pressable key={o.id} onPress={() => !done && setSelected(o.id)} accessibilityRole="radio" accessibilityState={{ selected: isSel, disabled: done }} accessibilityLabel={`${o.id.toUpperCase()}) ${o.text}`} testID={`opt-${o.id}`}
               style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-start', padding: 14, minHeight: 52, borderRadius: radius.md, borderWidth: isSel || isKey ? 2 : 1, borderColor: border, backgroundColor: isKey ? colors.successBg : isWrong ? colors.dangerBg : colors.surface }}>
-              <Text variant="label" color={isSel ? 'primary' : 'textMuted'}>{o.id.toUpperCase()}</Text>
+              <View style={{ width: 18 }}><Text variant="label" color={isSel ? 'primary' : 'textMuted'}>{o.id.toUpperCase()}</Text></View>
               <Text style={{ flex: 1 }}>{o.text}</Text>
               {isKey ? <Icon name="checkmark-circle" color="success" /> : isWrong ? <Icon name="close-circle" color="danger" /> : null}
             </Pressable>

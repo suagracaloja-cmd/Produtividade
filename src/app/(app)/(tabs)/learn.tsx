@@ -25,7 +25,8 @@ export default function Learn() {
         <Text variant="title">Aprender</Text>
         <Text color="textMuted">Trilhas completas, do zero ao avançado. Cada aula tem exercícios e o progresso só avança com prática.</Text>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }} accessibilityRole="tablist">
+      <ToolsGrid compact />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8 }} accessibilityRole="tablist">
         <Chip label="Todas" selected={!academyId} onPress={() => setAcademyId(null)} testID="academy-all" />
         {catalog.academies.map((a) => <Chip key={a.id} label={a.name} selected={academyId === a.id} onPress={() => setAcademyId(a.id)} testID={`academy-${a.slug}`} />)}
       </ScrollView>
@@ -50,7 +51,6 @@ export default function Learn() {
           </Card>
         );
       })}
-      <ToolsGrid />
     </Screen>
   );
 }

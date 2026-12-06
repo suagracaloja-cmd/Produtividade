@@ -22,7 +22,7 @@ export default function Diagnostic() {
   const [error, setError] = useState<string | null>(null);
 
   const answeredIds = useMemo(() => new Set((answers.data ?? []).map((a) => a.question_id)), [answers.data]);
-  const all = questions.data ?? [];
+  const all = useMemo(() => questions.data ?? [], [questions.data]);
   const current = useMemo(() => {
     if (feedback) return all.find((q) => q.id === feedback.questionId) ?? null;
     return nextUnanswered(all, answeredIds);

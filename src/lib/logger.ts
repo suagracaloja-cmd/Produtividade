@@ -8,7 +8,6 @@ type Level = 'debug' | 'info' | 'warn' | 'error';
 const sink: { fn: (level: Level, scope: string, message: string) => void } = {
   fn: (level, scope, message) => {
     if (typeof __DEV__ !== 'undefined' && !__DEV__ && level === 'debug') return;
-    // eslint-disable-next-line no-console
     (console[level] ?? console.log)(`[olve:${scope}] ${message}`);
   },
 };
