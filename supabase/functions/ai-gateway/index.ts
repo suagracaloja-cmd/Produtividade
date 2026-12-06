@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
         must(await db.from('ai_conversations').update({ updated_at: new Date().toISOString() }).eq('id', id));
       },
       async tutorContext(uid) {
-        const profile = must(await db.from('profiles').select('display_name').eq('id', uid).maybeSingle()) as { display_name: string | null } | null;
+        const profile = must(await db.from('profiles').select('full_name').eq('id', uid).maybeSingle()) as { full_name: string | null } | null;
         const enr = (must(await db.from('user_enrollments').select('course_id, courses(title, academies(slug))').eq('user_id', uid).eq('status', 'active').limit(6)) ?? []) as
           { course_id: string; courses: { title: string; academies: { slug: string } | null } | null }[];
         const courses = [];
@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
         const wrong = (must(await db.from('exercise_attempts').select('exercises(question, lessons(title))').eq('user_id', uid).eq('is_correct', false).order('attempted_at', { ascending: false }).limit(5)) ?? []) as
           { exercises: { question: string; lessons: { title: string } | null } | null }[];
         return {
-          displayName: profile?.display_name ?? null, courses, dueReviews: due,
+          displayName: profile?.full_name ?? null, courses, dueReviews: due,
           recentMistakes: wrong.filter((w) => w.exercises).map((w) => ({ lesson: w.exercises!.lessons?.title ?? 'Aula', question: w.exercises!.question })),
         };
       },
