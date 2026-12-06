@@ -50,8 +50,8 @@ Todas `SECURITY DEFINER`, com `search_path` vazio e `revoke … from public, ano
 Histórico: a auditoria anterior listava 20 avisos moderados, todos transitivos de ferramentas que **não entram no bundle do app** —
 `glob`/`minimatch` sob o Jest (via peer opcional do `expo-router`) e sob `@expo/fingerprint` (CLI do Expo/EAS). Em vez de aceitá-los, foram
 corrigidos com `overrides` em `package.json` (`minimatch ^11.0.10`, `glob ^14.0.7`, versões com os patches de GHSA-g3hv-75wg-m249,
-GHSA-c859-jr93-m5j4, GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c e GHSA-c6wh-w8c3-cv3g). Prova de que nada quebrou: 286 testes, typecheck, lint,
-`expo export` Android (Hermes), e2e 33/33 e `@expo/fingerprint` executado diretamente.
+GHSA-c859-jr93-m5j4, GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c e GHSA-c6wh-w8c3-cv3g). Prova de que nada quebrou: suíte completa de testes, typecheck, lint,
+`expo export` Android (Hermes), e2e 33/33 e `@expo/fingerprint` executado diretamente; depois, o CI (`.github/workflows/ci.yml`) repetiu tudo em um runner limpo do GitHub Actions (verde).
 
 Manutenção: ao atualizar o SDK do Expo, rode `npm audit` e **tente remover os `overrides`** (se o Expo/Jest já trouxerem versões corrigidas, eles viram ruído).
 O CI (`.github/workflows/ci.yml`) roda `npm audit --omit=dev --audit-level=high` a cada alteração.

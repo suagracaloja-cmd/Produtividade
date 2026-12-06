@@ -133,7 +133,7 @@ npm i -g eas-cli && eas login && eas build:configure
 eas build --platform all --profile production      # defina as duas EXPO_PUBLIC_* no perfil/segredos do EAS
 eas submit --platform ios   # e/ou android
 ```
-Antes de enviar: confirme `ios.bundleIdentifier` / `android.package` (`app.olve.mobile`) em `app.json`, ajuste ícone/splash,
+Antes de enviar: confirme `ios.bundleIdentifier` / `android.package` (`app.olve.mobile`) em `app.json`, troque os ícones/splash provisórios pela marca definitiva (`assets/images/`; ver [`PUBLICACAO_CHECKLIST.md`](PUBLICACAO_CHECKLIST.md) §2.1),
 publique política de privacidade e termos (o app trata dados pessoais — veja [`SECURITY.md`](SECURITY.md)) e preencha a
 declaração de dados das lojas.
 
