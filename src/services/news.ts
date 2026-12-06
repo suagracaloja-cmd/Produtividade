@@ -75,6 +75,10 @@ export async function mapFunctionError(error: unknown): Promise<AppError> {
       if (body.code === 'ai_not_configured') return new AppError('ai_not_configured');
       if (body.code === 'ai_quota') return new AppError('ai_quota');
       if (body.code === 'rate_limited') return new AppError('rate_limited');
+      if (body.code === 'insufficient_content') return new AppError('insufficient_content');
+      if (body.code === 'provider_error') return new AppError('provider_error');
+      if (body.code === 'not_found') return new AppError('not_found');
+      if (body.code === 'validation') return new AppError('validation');
     } catch { /* corpo não-JSON */ }
     if (ctx.status === 404) return new AppError('ai_not_configured');
     if (ctx.status === 429) return new AppError('rate_limited');

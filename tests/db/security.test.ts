@@ -40,7 +40,7 @@ describe('auditoria de segurança do schema public', () => {
   it('funções internas (_refresh_competency, grade_answer, check_rate_limit) não são executáveis por clientes', async () => {
     const r = await t.db.query<any>(`select routine_name from information_schema.routine_privileges
       where routine_schema = 'public' and grantee in ('authenticated','PUBLIC')
-        and routine_name in ('_refresh_competency','_award','grade_answer','check_rate_limit')`);
+        and routine_name in ('_refresh_competency','_award','grade_answer','check_rate_limit','reserve_ai_request','release_ai_request','record_ai_tokens')`);
     expect(r.rows).toEqual([]);
   });
 

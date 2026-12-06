@@ -1,0 +1,38 @@
+# Configuração do Supabase CLI para o OLVE. O project_id é um nome local e não identifica nenhum projeto remoto.
+project_id = "olve"
+
+[api]
+enabled = true
+schemas = ["public"]
+extra_search_path = ["public"]
+max_rows = 1000
+
+[db]
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed/*.sql"]
+
+[auth]
+enabled = true
+site_url = "olve://"
+additional_redirect_urls = ["olve://reset-password", "http://localhost:8081"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+enable_signup = true
+minimum_password_length = 8
+password_requirements = "letters_digits"
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+double_confirm_changes = true
+
+# A coleta de notícias é chamada pelo agendador com o segredo CRON_SECRET, não por usuário.
+[functions.news-refresh]
+verify_jwt = false
+
+# O gateway de IA exige JWT de usuário.
+[functions.ai-gateway]
+verify_jwt = true

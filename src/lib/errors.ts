@@ -1,6 +1,6 @@
 export type ErrorCode =
   | 'network' | 'not_authenticated' | 'invalid_credentials' | 'email_not_confirmed' | 'user_exists' | 'weak_password'
-  | 'rate_limited' | 'not_found' | 'forbidden' | 'validation' | 'ai_not_configured' | 'ai_quota' | 'unknown';
+  | 'rate_limited' | 'not_found' | 'forbidden' | 'validation' | 'ai_not_configured' | 'ai_quota' | 'insufficient_content' | 'provider_error' | 'unknown';
 
 const MESSAGES: Record<ErrorCode, string> = {
   network: 'Sem conexão com o servidor. Verifique sua internet e tente novamente.',
@@ -15,6 +15,8 @@ const MESSAGES: Record<ErrorCode, string> = {
   validation: 'Dados inválidos. Revise os campos e tente novamente.',
   ai_not_configured: 'O Professor IA ainda não foi configurado neste ambiente. O restante do app funciona normalmente.',
   ai_quota: 'Você atingiu o limite diário de uso da IA. Volte amanhã.',
+  insufficient_content: 'O feed da fonte não trouxe texto suficiente para uma análise fiel. Leia a matéria original.',
+  provider_error: 'O serviço de IA está indisponível no momento. Tente novamente em instantes.',
   unknown: 'Algo deu errado. Tente novamente em instantes.',
 };
 
