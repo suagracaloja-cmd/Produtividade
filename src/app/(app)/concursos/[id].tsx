@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, Linking, Platform, View } from 'react-native';
+import {Alert, Platform, View} from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Badge, Banner, Button, Card, Chip, EmptyState, ErrorState, Loading, ProgressBar, QueryState, Screen, SectionHeader, Text, TextField } from '@/components/ui';
 import { useAddSubject, useDeleteSubject, useDeleteTarget, useExamStats, useSubjects, useTarget } from '@/features/exams/hooks';
@@ -7,6 +7,7 @@ import { daysUntil } from '@/features/exams/session';
 import { toAppError } from '@/lib/errors';
 import { toLocalDate } from '@/lib/format';
 import { DISCIPLINES } from '@/services/exams';
+import { openExternal } from '@/lib/external-link';
 
 export default function ConcursoDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -45,7 +46,7 @@ export default function ConcursoDetail() {
         <Text variant="title">{t.title}</Text>
         <Text color="textMuted">{[t.institution, t.exam_board].filter(Boolean).join(' · ') || 'Sem instituição informada'}</Text>
         {days != null ? <Badge tone={days >= 0 ? 'info' : 'neutral'} label={days > 0 ? `Faltam ${days} ${days === 1 ? 'dia' : 'dias'}` : days === 0 ? 'Prova hoje' : 'Prova já realizada'} /> : null}
-        {t.notice_url ? <Button label="Abrir edital" variant="ghost" size="sm" fullWidth={false} icon="open-outline" onPress={() => void Linking.openURL(t.notice_url!)} /> : null}
+        {t.notice_url ? <Button label="Abrir edital" variant="ghost" size="sm" fullWidth={false} icon="open-outline" onPress={() => void openExternal(t.notice_url)} /> : null}
       </View>
 
       <SectionHeader title="Matérias do edital" />

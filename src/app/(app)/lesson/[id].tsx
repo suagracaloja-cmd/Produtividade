@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Linking, View } from 'react-native';
+import {View} from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Badge, Banner, Button, Card, EmptyState, ErrorState, Icon, Loading, Markdown, Screen, SectionHeader, Text } from '@/components/ui';
 import { ExerciseCard } from '@/features/learning/ExerciseCard';
@@ -10,6 +10,7 @@ import { formatMinutes } from '@/lib/format';
 import { toAppError } from '@/lib/errors';
 import { learningService } from '@/services/learning';
 import type { CompleteLessonResult, ExerciseFeedback } from '@/types/db';
+import { openExternal } from '@/lib/external-link';
 
 export default function LessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -80,7 +81,7 @@ export default function LessonScreen() {
         <View style={{ gap: 6 }}>
           <SectionHeader title="Para ir além" />
           {l.references_json.map((r, i) => (
-            <Text key={i} variant="bodySmall" color={r.url ? 'info' : 'textMuted'} accessibilityRole={r.url ? 'link' : undefined} onPress={r.url ? () => void Linking.openURL(r.url!) : undefined}>
+            <Text key={i} variant="bodySmall" color={r.url ? 'info' : 'textMuted'} accessibilityRole={r.url ? 'link' : undefined} onPress={r.url ? () => void openExternal(r.url) : undefined}>
               {r.title}{r.note ? ` — ${r.note}` : ''}
             </Text>
           ))}

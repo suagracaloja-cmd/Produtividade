@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Linking, View } from 'react-native';
+import {View} from 'react-native';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Badge, Banner, Button, Card, Chip, EmptyState, QueryState, Screen, SectionHeader, Text, TextField } from '@/components/ui';
@@ -7,6 +7,7 @@ import { useAddProject, useProjects, useRemoveProject, useSetProjectStatus } fro
 import { projectSchema, type ProjectInput } from '@/features/portfolio/schemas';
 import { toAppError } from '@/lib/errors';
 import type { PortfolioProject } from '@/types/db';
+import { openExternal } from '@/lib/external-link';
 
 const STATUS: Record<PortfolioProject['status'], { label: string; tone: 'neutral' | 'info' | 'success' }> = {
   planned: { label: 'Planejado', tone: 'neutral' }, in_progress: { label: 'Em andamento', tone: 'info' }, completed: { label: 'Concluído', tone: 'success' },
@@ -35,7 +36,7 @@ export default function Portfolio() {
                 <Text variant="heading">{p.title}</Text>
                 {p.description ? <Text variant="bodySmall" color="textMuted">{p.description}</Text> : null}
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                  {p.repository_url ? <Button label="Abrir repositório" variant="secondary" size="sm" fullWidth={false} icon="open-outline" onPress={() => void Linking.openURL(p.repository_url!)} /> : null}
+                  {p.repository_url ? <Button label="Abrir repositório" variant="secondary" size="sm" fullWidth={false} icon="open-outline" onPress={() => void openExternal(p.repository_url)} /> : null}
                   {NEXT[p.status] ? <Button label={NEXT[p.status] === 'completed' ? 'Marcar como concluído' : 'Começar'} size="sm" fullWidth={false} onPress={() => setStatus.mutate({ id: p.id, status: NEXT[p.status]! })} /> : null}
                   <Button label="Remover" variant="ghost" size="sm" fullWidth={false} onPress={() => remove.mutate(p.id)} />
                 </View>

@@ -16,6 +16,7 @@ Convenções: `id uuid`, `created_at`/`updated_at` (trigger `set_updated_at`), R
 | `…000700_exams_diagnostic` | `exam_targets`, `exam_subjects`, `exam_questions` (+ `exam_question_keys`), `exam_attempts`, `diagnostic_*`; `submit_exam_answer`, `get_error_notebook`, `get_exam_stats`, `submit_diagnostic_answer`, `get_diagnostic_summary` |
 | `…000800_ai_practice_personal` | `ai_conversations`, `ai_messages`, `ai_usage`, `practice_prompts`, `practice_submissions`, `habits`, `habit_checkins`, `journal_entries`, `political_concepts/readings/case_studies`; `delete_my_account` |
 | `…000900_ai_quota` | `reserve_ai_request`, `release_ai_request`, `record_ai_tokens` (somente `service_role`) |
+| `…001000_hardening` | `delete_my_account` também limpa `rate_limits`; `study_sessions` só aceita início recente (janela), `reschedule_task` valida a data (`olve:invalid_date`); `get_dashboard_summary(p_today, p_tz)` (o app envia o fuso do aparelho); `profiles.avatar_url` e `lesson_resources.resource_url` só `http(s)`; 26 índices em chaves estrangeiras (cobertura verificada por teste) |
 
 ## Modelo pedagógico
 

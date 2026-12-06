@@ -35,7 +35,7 @@ const RPC_CODES: Record<string, ErrorCode> = {
   assessment_not_found: 'not_found', review_not_found: 'not_found', task_not_found: 'not_found',
   question_not_found: 'not_found', target_not_found: 'not_found', subject_not_found: 'not_found',
   invalid_answer: 'validation', invalid_context: 'validation', self_score_required: 'validation', invalid_quality: 'validation',
-  invalid_mode: 'validation', task_not_pending: 'validation',
+  invalid_mode: 'validation', task_not_pending: 'validation', invalid_date: 'validation',
 };
 
 interface ErrorLike { message?: string; code?: string; status?: number; name?: string; details?: string }

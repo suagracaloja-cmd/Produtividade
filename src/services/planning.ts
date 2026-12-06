@@ -7,7 +7,9 @@ export type NewTask = Pick<StudyTask, 'title' | 'category' | 'scheduled_date' | 
 
 export const planningService = {
   async getDashboardSummary(today: string): Promise<DashboardSummary> {
-    return unwrap(await supabase.rpc('get_dashboard_summary', { p_today: today }));
+    // o fuso do aparelho define o que é "hoje" e os "dias ativos" (o banco cai para UTC se o nome for desconhecido)
+    const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
+    return unwrap(await supabase.rpc('get_dashboard_summary', { p_today: today, p_tz: tz }));
   },
   async listTasks(from: string, to: string): Promise<StudyTask[]> {
     return (unwrap(await supabase.from('study_tasks').select(TASK_COLS).gte('scheduled_date', from).lte('scheduled_date', to).order('scheduled_date').order('created_at')) ?? []) as StudyTask[];

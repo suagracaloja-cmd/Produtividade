@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, Pressable, ScrollView, View } from 'react-native';
+import {Pressable, ScrollView, View} from 'react-native';
 import { router } from 'expo-router';
 import { Badge, Banner, Button, Card, Chip, EmptyState, ErrorState, Icon, Loading, Screen, Text, TextField } from '@/components/ui';
 import { NEWS_CATEGORIES, useBookmarks, useNewsFeed, useNewsStatus, useSources, useToggleBookmark } from '@/features/news/hooks';
 import { formatDateTime, formatShortDate, timeAgo } from '@/lib/format';
 import type { NewsArticle } from '@/types/db';
+import { openExternal } from '@/lib/external-link';
 
 export default function News() {
   const [category, setCategory] = useState<string | null>(null);
@@ -77,7 +78,7 @@ function ArticleCard({ a, source, saved, onToggle }: { a: NewsArticle; source?: 
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text variant="caption" color="textMuted">{timeAgo(a.published_at)}</Text>
         <View style={{ flexDirection: 'row', gap: 4 }}>
-          <Button label="Fonte original" variant="ghost" size="sm" fullWidth={false} icon="open-outline" onPress={() => void Linking.openURL(a.original_url)} />
+          <Button label="Fonte original" variant="ghost" size="sm" fullWidth={false} icon="open-outline" onPress={() => void openExternal(a.original_url)} />
           <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel={saved ? 'Remover dos salvos' : 'Salvar notícia'} hitSlop={8} style={{ minWidth: 44, minHeight: 38, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name={saved ? 'bookmark' : 'bookmark-outline'} color={saved ? 'primary' : 'textMuted'} />
           </Pressable>

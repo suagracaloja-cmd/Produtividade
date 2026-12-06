@@ -20,8 +20,9 @@ proteção de dados vive no banco (RLS + RPCs) e nas Edge Functions; o cliente n
 | Exclusão de conta | `delete_my_account()` + `ON DELETE CASCADE` em todos os dados privados | `identity.test.ts` |
 | Segredos fora do app | Só `EXPO_PUBLIC_SUPABASE_URL/ANON_KEY` no bundle; `service_role`, `CRON_SECRET`, `AI_API_KEY` só nas Edge Functions | `grep -r service_role src` vazio; `.env` ignorado pelo git |
 | Identidade na IA | `ai-gateway` usa **apenas** o JWT verificado; nunca `user_id` vindo do corpo | `gateway.test.ts` |
-| SSRF na coleta de notícias | Só `https`, bloqueio de hosts privados/locais, limite de 2 MB, timeout 12 s | `feed.test.ts` / `refresh.test.ts` |
-| Links externos | Só `http(s)` abre (`safeHttpUrl`) | `safe-link.test.ts` |
+| SSRF na coleta de notícias | Só `https`, bloqueio de hosts privados/locais **a cada redirecionamento** (até 3), limite de 2 MB, timeout 12 s | `fetch.test.ts`, `feed.test.ts`, `refresh.test.ts` |
+| Links externos | Só `http(s)` abre: **todo** link do app passa por `openExternal` (`src/lib/external-link.ts`; nunca `Linking.openURL` direto) e o banco recusa `avatar_url`/`resource_url` que não sejam `http(s)` | `external-link.test.ts`, `safe-link.test.ts`, `tests/db/hardening.test.ts` |
+| Endurecimento 0010 | exclusão de conta limpa `rate_limits`; janela de início de sessão de estudo; datas de reagendamento limitadas; índices em todas as FKs (desempenho do RLS e de `ON DELETE CASCADE`) | `tests/db/hardening.test.ts`, `tests/db/schema-drift.test.ts` (toda coluna usada pelas Edge Functions existe) |
 | XSS | Conteúdo de feeds tem HTML removido; Markdown renderizado em componentes nativos (nunca HTML) | `feed.test.ts`, `src/lib/__tests__/lib.test.ts` |
 
 ## Funções que contornam RLS (revisadas)
@@ -31,6 +32,16 @@ Todas `SECURITY DEFINER`, com `search_path` vazio e `revoke … from public, ano
 `reschedule_task`, `get_dashboard_summary`, `get_news_status`, `submit_exam_answer`, `get_error_notebook`, `get_exam_stats`,
 `submit_diagnostic_answer`, `get_diagnostic_summary`, `delete_my_account`. Funções somente `service_role`:
 `reserve_ai_request`, `release_ai_request`, `record_ai_tokens`, `check_rate_limit`.
+
+## Limitações conhecidas (aceitas e documentadas)
+
+* **Gabarito devolvido após cada tentativa e tentativas ilimitadas** (com `check_rate_limit` por minuto): quem repete o mesmo exercício pode "descobrir" a resposta
+  e gerar evidência de competência. É uma escolha pedagógica (feedback imediato, ADR-04/06); a competência exige também ≥ 60 % das aulas e avaliação final aprovada,
+  mas não é prova de identidade nem de autoria. Para uso em certificação, adicionar limite de tentativas por exercício e banco rotativo de questões.
+* **DNS rebinding na coleta de notícias:** `assertSafeFeedUrl` bloqueia hosts privados por nome/IP literal; o runtime Deno da Edge Function não expõe a IP resolvido
+  para revalidação. Mitigação: as 14 fontes são fixas (seed) e só `service_role` altera `news_sources`.
+* **Auth:** as regras de senha/confirmação de e-mail estão em `supabase/config.toml` (valem no Supabase local e com `supabase config push`); em um projeto hospedado,
+  confira o mesmo no painel (Authentication → Providers/URL Configuration) — roteiro em `docs/SUPABASE_VALIDATION.md`.
 
 ## Dependências
 

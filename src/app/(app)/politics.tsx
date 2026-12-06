@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, View } from 'react-native';
+import {View} from 'react-native';
 import { router } from 'expo-router';
 import { Badge, Banner, Button, Card, Chip, EmptyState, QueryState, Screen, SectionHeader, Text, TextField } from '@/components/ui';
 import { useLearningState } from '@/features/learning/hooks';
 import { usePoliticalCases, usePoliticalConcepts, usePoliticalReadings } from '@/features/politics/hooks';
 import { POLITICS_NOTICE, safeHttpUrl } from '@/features/politics/safe-link';
 import type { PoliticalCase, PoliticalConcept, PoliticalReading } from '@/types/db';
+import { openExternal } from '@/lib/external-link';
 
 type Tab = 'courses' | 'concepts' | 'readings' | 'cases';
 const TABS: { key: Tab; label: string }[] = [
@@ -100,7 +101,7 @@ function Links({ refs }: { refs: { title: string; url?: string }[] }) {
       {refs.map((r) => {
         const url = safeHttpUrl(r.url);
         return url
-          ? <Button key={r.title} label={r.title} variant="ghost" size="sm" icon="open-outline" fullWidth={false} onPress={() => void Linking.openURL(url)} />
+          ? <Button key={r.title} label={r.title} variant="ghost" size="sm" icon="open-outline" fullWidth={false} onPress={() => void openExternal(url)} />
           : <Text key={r.title} variant="caption" color="textMuted">• {r.title}</Text>;
       })}
     </View>
@@ -129,7 +130,7 @@ function ReadingCard({ r }: { r: PoliticalReading }) {
       <Text variant="heading">{r.title}</Text>
       <Text variant="caption" color="textMuted">{r.author}{r.publication_date ? ` · ${r.publication_date.slice(0, 4)}` : ''}</Text>
       <Text variant="bodySmall">{r.description}</Text>
-      {url ? <Button label="Abrir fonte" variant="secondary" size="sm" icon="open-outline" fullWidth={false} onPress={() => void Linking.openURL(url)} /> : null}
+      {url ? <Button label="Abrir fonte" variant="secondary" size="sm" icon="open-outline" fullWidth={false} onPress={() => void openExternal(url)} /> : null}
     </Card>
   );
 }

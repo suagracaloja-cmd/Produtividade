@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, View } from 'react-native';
+import {View} from 'react-native';
 import { router } from 'expo-router';
 import { Badge, Banner, Button, Card, EmptyState, ErrorState, Icon, Loading, ProgressBar, ProgressRing, Screen, SectionHeader, Text } from '@/components/ui';
 import { usePreferences, useProfile } from '@/features/auth/hooks';
@@ -9,6 +9,7 @@ import { PlanContext, useDashboard, useRebalanceDay, useSuggestDay, useTasks, us
 import { TaskRow } from '@/features/planning/TaskRow';
 import { firstName, formatLongDate, formatMinutes, formatDateTime, greeting, percent, timeAgo, toLocalDate } from '@/lib/format';
 import { toAppError } from '@/lib/errors';
+import { openExternal } from '@/lib/external-link';
 
 export default function Dashboard() {
   const today = toLocalDate();
@@ -138,7 +139,7 @@ export default function Dashboard() {
           {news.data?.map((a) => (
             <View key={a.id} style={{ paddingVertical: 8, gap: 2 }}>
               <Text variant="label" onPress={() => router.push(`/article/${a.id}`)} accessibilityRole="link">{a.title}</Text>
-              <Text variant="caption" color="textMuted">{timeAgo(a.published_at)} · <Text variant="caption" color="info" onPress={() => void Linking.openURL(a.original_url)}>fonte original</Text></Text>
+              <Text variant="caption" color="textMuted">{timeAgo(a.published_at)} · <Text variant="caption" color="info" onPress={() => void openExternal(a.original_url)}>fonte original</Text></Text>
             </View>
           ))}
           {newsStatus.data?.last_success_at ? <Text variant="caption" color="textMuted">Última atualização do jornal: {formatDateTime(newsStatus.data.last_success_at)}</Text> : null}

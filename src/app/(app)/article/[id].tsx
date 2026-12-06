@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Linking, View } from 'react-native';
+import {View} from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Badge, Banner, Button, Card, ErrorState, Loading, Screen, Text } from '@/components/ui';
@@ -9,6 +9,7 @@ import { toAppError } from '@/lib/errors';
 import { qk } from '@/lib/query-client';
 import { newsService } from '@/services/news';
 import { useUserId } from '@/stores/session';
+import { openExternal } from '@/lib/external-link';
 
 export default function ArticleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -42,7 +43,7 @@ export default function ArticleScreen() {
       <Text variant="title">{a.title}</Text>
       <Text variant="caption" color="textMuted">Publicada em {formatDateTime(a.published_at)}{a.author ? ` · ${a.author}` : ''}</Text>
       {a.excerpt ? <Text>{a.excerpt}</Text> : <Text color="textMuted">A fonte não forneceu um trecho. Leia a matéria completa no site original.</Text>}
-      <Button label="Ler matéria completa na fonte" icon="open-outline" onPress={() => void Linking.openURL(a.original_url)} testID="open-original" />
+      <Button label="Ler matéria completa na fonte" icon="open-outline" onPress={() => void openExternal(a.original_url)} testID="open-original" />
       <Text variant="caption" color="textMuted">O OLVE exibe apenas o título e o trecho divulgados pela fonte e leva você ao texto original.</Text>
 
       <Card tone="alt" style={{ gap: 10 }}>

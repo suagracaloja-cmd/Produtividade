@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Linking, View } from 'react-native';
+import {View} from 'react-native';
 import { Stack } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Banner, Button, Card, Chip, ErrorState, Loading, Screen, SectionHeader, Text, TextField } from '@/components/ui';
@@ -12,6 +12,7 @@ import { authService } from '@/services/auth';
 import { profileService } from '@/services/profile';
 import { useUserId } from '@/stores/session';
 import type { Preferences } from '@/types/db';
+import { openExternal } from '@/lib/external-link';
 
 const MINUTES = [20, 30, 45, 60, 90, 120];
 const THEMES = [['system', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']] as const;
@@ -102,8 +103,8 @@ export default function Settings() {
         <>
           <SectionHeader title="Privacidade e termos" />
           <Card style={{ gap: 10 }}>
-            {env.privacyUrl ? <Button label="Política de privacidade" variant="secondary" icon="shield-checkmark-outline" onPress={() => { void Linking.openURL(env.privacyUrl); }} testID="open-privacy" /> : null}
-            {env.termsUrl ? <Button label="Termos de uso" variant="secondary" icon="document-text-outline" onPress={() => { void Linking.openURL(env.termsUrl); }} testID="open-terms" /> : null}
+            {env.privacyUrl ? <Button label="Política de privacidade" variant="secondary" icon="shield-checkmark-outline" onPress={() => { void openExternal(env.privacyUrl); }} testID="open-privacy" /> : null}
+            {env.termsUrl ? <Button label="Termos de uso" variant="secondary" icon="document-text-outline" onPress={() => { void openExternal(env.termsUrl); }} testID="open-terms" /> : null}
           </Card>
         </>
       ) : null}
