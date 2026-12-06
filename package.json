@@ -14,7 +14,8 @@
     "test:db": "node --experimental-vm-modules node_modules/jest/bin/jest.js --selectProjects db",
     "content:build": "tsx scripts/build-seed.ts",
     "content:check": "tsx scripts/build-seed.ts --check",
-    "dev:mock": "tsx scripts/mock-supabase.ts"
+    "dev:mock": "tsx scripts/mock-supabase.ts",
+    "e2e": "node scripts/e2e.js"
   },
   "dependencies": {
     "@expo-google-fonts/fraunces": "^0.4.1",

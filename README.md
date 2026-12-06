@@ -1,8 +1,65 @@
 # OLVE
 
-Plataforma mobile-first de formação profissional, intelectual e educacional (Expo + Supabase).
+Plataforma mobile-first de formação profissional, intelectual e educacional — **Expo (React Native + TypeScript) + Supabase**.
+Aprenda por trilhas completas (curso → unidade → módulo → aula → exercícios → avaliação), com revisão espaçada, planejamento
+inteligente, jornal com notícias reais, preparação para concursos e um Professor IA opcional.
 
-* Arquitetura: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
-* Decisões e auditoria do ambiente: [`docs/DECISIONS.md`](docs/DECISIONS.md)
+## O que existe hoje
 
-> Documentação de execução/publicação completa: `docs/SETUP.md` (atualizada ao final de cada fase).
+| Módulo | Estado |
+|---|---|
+| Início (dashboard com dados reais), Aprender, Notícias, Professor IA, Perfil, onboarding, login/cadastro/recuperação | ✅ implementado e verificado na interface |
+| 8 academias · **11 cursos · 62 aulas · 251 exercícios** (Administração, Excel, Comunicação, Lógica de programação, JavaScript, Backend, English A1, Ciência Política, Economia, Raciocínio lógico, Organização/foco) | ✅ conteúdo autoral, validado |
+| Exercícios auto-corrigidos no servidor (gabarito nunca vai ao cliente), avaliações, competência só com evidência, revisão espaçada (SM-2) | ✅ testado (PGlite) |
+| Planejamento semanal/mensal, "Sugerir meu dia", "Reorganizar meu dia" (reagenda sem apagar histórico) | ✅ |
+| Diagnóstico inicial (23 perguntas) com sugestões sem rótulos | ✅ |
+| Concursos: cadastro, matérias, treino, simulado, caderno de erros (questões **autorais**, sinalizadas) | ✅ |
+| Laboratório de prática (comunicação/entrevistas/escrita), desenvolvimento pessoal (sem culpa), portfólio | ✅ |
+| Ciência Política (apartidária): 1 curso + 18 conceitos, 16 leituras, 4 casos com perspectivas plurais | ✅ parcial — ver pendências |
+| Evolve News: coleta RSS (Edge Function), deduplicação, controle de frequência, última atualização, falha preserva notícias antigas | ✅ código e testes; ⚠️ fontes por confirmar |
+| Evolve AI: gateway com cota/rate limit e abstração de provedor; app funciona sem IA | ✅ código e testes; 🔑 requer chave de provedor |
+
+## Começar
+
+```bash
+npm install
+cp .env.example .env     # EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_ANON_KEY
+npm start
+```
+
+Sem Supabase? `npm run dev:mock` sobe um backend local de desenvolvimento (veja [`docs/SETUP.md`](docs/SETUP.md)).
+
+## Comandos
+
+| Comando | O que faz |
+|---|---|
+| `npm run typecheck` · `npm run lint` | TypeScript estrito · ESLint |
+| `npm test` | Testes do app (jest-expo) e de banco/funções/conteúdo (PGlite) |
+| `npm run content:check` · `content:build` | Valida o currículo · regenera `supabase/seed/*.sql` |
+| `npm run e2e` | UI web de ponta a ponta contra o backend local (requer Playwright) |
+
+## Estrutura
+
+```
+src/app            rotas (Expo Router): (auth), (app)/(tabs), cursos, aulas, planejador, concursos, prática…
+src/features/*     hooks (TanStack Query) + lógica pura testável por domínio
+src/services       única camada que fala com o Supabase
+src/components     design system (claro/escuro, acessível)     src/theme  tokens
+content/           currículo escrito em TypeScript tipado → validado → seed SQL idempotente
+supabase/          migrations, seed, Edge Functions (news-refresh, ai-gateway) e módulos compartilhados testados
+tests/             db (PGlite) e e2e (Playwright)     scripts/  build do seed, backend local, runner e2e
+docs/              ARCHITECTURE · DECISIONS · DATABASE · SECURITY · NEWS · SETUP
+```
+
+## Documentação
+
+[`SETUP`](docs/SETUP.md) (variáveis, deploy, agendamento, publicação) · [`ARCHITECTURE`](docs/ARCHITECTURE.md) ·
+[`DECISIONS`](docs/DECISIONS.md) · [`DATABASE`](docs/DATABASE.md) · [`SECURITY`](docs/SECURITY.md) · [`NEWS`](docs/NEWS.md)
+
+## Pendências reais (nada disto está "em breve" na interface)
+
+* **Não testado em ambiente real:** projeto Supabase de verdade (GoTrue/e-mail, runtime Deno das Edge Functions), feeds RSS reais (as 14 fontes
+  estão `unverified` até o primeiro ciclo de coleta) e dispositivos iOS/Android (a interface foi verificada em build web, 360–768 px, claro/escuro).
+* **Conteúdo:** Ciência Política tem 1 dos 8 níveis planejados autorado; os demais cursos cobrem o nível inicial. O banco de questões de concurso
+  é pequeno (30) e **autoral** — questões oficiais só devem entrar com fonte verificada.
+* **Credenciais suas:** projeto Supabase, `CRON_SECRET`, chave do provedor de IA, SMTP, contas EAS/lojas.

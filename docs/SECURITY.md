@@ -1,0 +1,51 @@
+# OLVE — Segurança
+
+Modelo de ameaça resumido: o app é público (qualquer um pode extrair a URL e a chave *anon* do bundle). Portanto **toda**
+proteção de dados vive no banco (RLS + RPCs) e nas Edge Functions; o cliente nunca é confiável.
+
+## Regras aplicadas (e onde são verificadas)
+
+| Regra | Como é garantida | Verificação |
+|---|---|---|
+| RLS em todas as tabelas de `public` | `enable row level security` em cada tabela | `tests/db/security.test.ts` percorre `pg_class` |
+| `anon` sem acesso | `revoke … from anon`; só `authenticated` recebe privilégios mínimos | idem (tabelas e funções) |
+| Isolamento entre usuários | Policies `user_id = auth.uid()` | `tests/db/identity.test.ts`, `learning.test.ts`, `domains.test.ts` (usuário A não lê/altera B) |
+| `UPDATE` sem transferência de propriedade | Toda policy de UPDATE tem `USING` **e** `WITH CHECK` | teste varre `pg_policies` |
+| Gabaritos inacessíveis | `exercise_keys`, `assessment_keys`, `exam_question_keys`, `diagnostic_keys` sem grant/policy para clientes; correção em RPC | teste "tabelas com gabarito não são acessíveis" |
+| Sem autorização por `user_metadata` | `user_metadata` só alimenta o nome de exibição | `grep` no CI/manual; nenhuma policy o referencia |
+| `SECURITY DEFINER` seguro | `set search_path = ''` + nomes qualificados; `revoke … from public` | teste confere `proconfig` de todas |
+| Funções internas não chamáveis | `grade_answer`, `_refresh_competency`, `check_rate_limit`, `reserve_ai_request`… sem `execute` para clientes | teste de privilégios |
+| Competência/conquistas só por evidência | Sem policy de escrita para clientes em `user_competencies`/`achievements` | `learning.test.ts` |
+| Rate limiting | `check_rate_limit` no envio de exercícios, avaliações, questões de concurso, exclusão de conta e no `ai-gateway` + cota diária atômica de IA (`reserve_ai_request`) | `tests/db/ai-quota.test.ts`, `gateway.test.ts` |
+| Exclusão de conta | `delete_my_account()` + `ON DELETE CASCADE` em todos os dados privados | `identity.test.ts` |
+| Segredos fora do app | Só `EXPO_PUBLIC_SUPABASE_URL/ANON_KEY` no bundle; `service_role`, `CRON_SECRET`, `AI_API_KEY` só nas Edge Functions | `grep -r service_role src` vazio; `.env` ignorado pelo git |
+| Identidade na IA | `ai-gateway` usa **apenas** o JWT verificado; nunca `user_id` vindo do corpo | `gateway.test.ts` |
+| SSRF na coleta de notícias | Só `https`, bloqueio de hosts privados/locais, limite de 2 MB, timeout 12 s | `feed.test.ts` / `refresh.test.ts` |
+| Links externos | Só `http(s)` abre (`safeHttpUrl`) | `safe-link.test.ts` |
+| XSS | Conteúdo de feeds tem HTML removido; Markdown renderizado em componentes nativos (nunca HTML) | `feed.test.ts`, `src/lib/__tests__/lib.test.ts` |
+
+## Funções que contornam RLS (revisadas)
+
+Todas `SECURITY DEFINER`, com `search_path` vazio e `revoke … from public, anon`. As que operam sobre dados do usuário validam `auth.uid()` logo no início (`require_user`); `get_news_status` só agrega metadados públicos das fontes de notícia:
+`enroll_in_course`, `start_lesson`, `submit_exercise_attempt`, `complete_lesson`, `submit_assessment`, `grade_review`,
+`reschedule_task`, `get_dashboard_summary`, `get_news_status`, `submit_exam_answer`, `get_error_notebook`, `get_exam_stats`,
+`submit_diagnostic_answer`, `get_diagnostic_summary`, `delete_my_account`. Funções somente `service_role`:
+`reserve_ai_request`, `release_ai_request`, `record_ai_tokens`, `check_rate_limit`.
+
+## Dependências
+
+`npm audit --omit=dev`: 0 críticas, 0 altas, 20 moderadas — todas transitivas de ferramentas de build do Expo
+(`glob`/`minimatch` via `@expo/fingerprint`), não executadas no app em produção. Reavalie a cada atualização do SDK.
+
+## Privacidade e conformidade
+
+* Dados pessoais: e-mail, nome, progresso, diário/hábitos, projetos. Tudo privado por RLS; excluível pelo próprio usuário.
+* IA: o texto enviado ao Professor IA vai ao provedor que **você** configurar — informe isso na política de privacidade.
+* Política: o conteúdo é apartidário por regra (aviso fixo na tela e instruções do `ai-gateway`).
+* Antes de publicar: política de privacidade, termos de uso e (LGPD) canal de contato do controlador.
+
+## Fora do alcance desta verificação
+
+Não foi possível, no ambiente de build, testar contra um projeto Supabase real (rede restrita, sem Docker): as políticas foram
+verificadas em Postgres real (PGlite) com os mesmos roles e `auth.uid()`; o comportamento do GoTrue (e-mail, limites de login)
+e do runtime Deno das Edge Functions deve ser validado após o deploy. Recomenda-se rodar o *Security Advisor* do Supabase.

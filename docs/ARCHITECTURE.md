@@ -66,4 +66,4 @@ usuário ─► resumo IA opcional (ai-gateway task=news_summary, só com excerp
 | `tests/db/*` | Jest + PGlite | Migrations aplicam do zero; RLS (isolamento entre usuários); RPCs; gabarito oculto; exclusão de conta; seed. |
 | `src/**/__tests__` | jest-expo | Lógica pura (planejador, formatação, validações), serviços com cliente simulado, telas (estados). |
 | `supabase/functions/_shared/**/__tests__` | Jest | Parser RSS/Atom, normalização, deduplicação, regras de frequência, provedor de IA. |
-| `tests/e2e` | Playwright + servidor PostgREST-like sobre PGlite | Fluxo real UI → supabase-js → RLS, em vários tamanhos de tela. |
+| `tests/e2e` + `scripts/mock-supabase.ts` | Playwright + backend local (PGlite com migrations/seed reais, PostgREST/GoTrue emulados) | `npm run e2e`: cadastro, onboarding, curso/aula/exercícios, diagnóstico, planejador, concursos, prática, hábitos, portfólio, IA não configurada, telas principais. |

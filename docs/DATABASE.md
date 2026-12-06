@@ -1,0 +1,46 @@
+# OLVE — Banco de dados
+
+Postgres (Supabase). Fonte da verdade: `supabase/migrations/*.sql` (aplicadas em ordem) + `supabase/seed/*.sql` (gerado de `content/`).
+Convenções: `id uuid`, `created_at`/`updated_at` (trigger `set_updated_at`), RLS ligado em tudo, erros de regra como `olve:<codigo>`.
+
+## Migrations
+
+| Arquivo | Conteúdo |
+|---|---|
+| `…000100_helpers` | `set_updated_at`, `normalize_answer`, `rate_limits` + `check_rate_limit` |
+| `…000200_identity` | `profiles` (trigger em `auth.users`), `user_preferences`, `user_goals` |
+| `…000300_curriculum` | `academies`, `courses`, `course_units`, `course_modules`, `lessons`, `lesson_resources`, `exercises` (+ `exercise_keys`), `assessments` (+ `assessment_keys`), `grade_answer` |
+| `…000400_learning_progress` | `user_enrollments`, `lesson_progress`, `exercise_attempts`, `assessment_attempts`, `user_competencies`, `achievements`, `portfolio_projects`; RPCs `enroll_in_course`, `start_lesson`, `submit_exercise_attempt`, `complete_lesson`, `submit_assessment` |
+| `…000500_review_planning` | `review_items`, `review_logs` (SM-2 em `grade_review`), `study_plans`, `study_tasks`, `study_sessions`; `reschedule_task`, `get_dashboard_summary` |
+| `…000600_news` | `news_sources`, `news_articles`, `news_summaries`, `news_bookmarks`, `news_read_history`, `news_topics`; `get_news_status` |
+| `…000700_exams_diagnostic` | `exam_targets`, `exam_subjects`, `exam_questions` (+ `exam_question_keys`), `exam_attempts`, `diagnostic_*`; `submit_exam_answer`, `get_error_notebook`, `get_exam_stats`, `submit_diagnostic_answer`, `get_diagnostic_summary` |
+| `…000800_ai_practice_personal` | `ai_conversations`, `ai_messages`, `ai_usage`, `practice_prompts`, `practice_submissions`, `habits`, `habit_checkins`, `journal_entries`, `political_concepts/readings/case_studies`; `delete_my_account` |
+| `…000900_ai_quota` | `reserve_ai_request`, `release_ai_request`, `record_ai_tokens` (somente `service_role`) |
+
+## Modelo pedagógico
+
+`academies → courses → course_units → course_modules → lessons → exercises` e `assessments` por curso.
+Leitura pública (para autenticados) do conteúdo; **gabaritos em tabelas separadas sem acesso de cliente** (ADR-04).
+
+* Exercícios: múltipla escolha, V/F, numérico, texto curto, associação (auto-corrigidos) e aberto/projeto/estudo de caso
+  (autoavaliação com rubrica — nunca contam como acerto automático).
+* `complete_lesson`: ≥ 60 % de acerto nos exercícios auto-corrigíveis (ADR-06).
+* `user_competencies`: só `_refresh_competency` escreve, exigindo ≥ 60 % das aulas e avaliação final aprovada (ADR-05).
+* Revisão espaçada: erros e aulas concluídas geram `review_items`; `grade_review` aplica SM-2 (qualidade 0–5 → intervalo/facilidade).
+
+## Planejamento
+
+`study_tasks` (`source` manual/sugerida, `rescheduled_from`): `reschedule_task` **move** a tarefa preservando o histórico; nada é apagado.
+O cálculo do plano do dia/"Reorganizar meu dia" é lógica pura em `src/features/planner` (ADR-09).
+
+## Seed (conteúdo real)
+
+`npm run content:build` → `010_curriculum.sql` (academias, 11 cursos, 62 aulas, 251 exercícios, avaliações) e
+`020_reference.sql` (diagnóstico de 23 perguntas, 30 questões de concurso de autoria própria, 10 propostas de prática, referências de política, 14 fontes de notícia).
+Validação (`content:check`): aula ≥ 600 caracteres, ≥ 2 exercícios (≥ 1 auto-corrigível), ≥ 1 referência, explicações ≥ 20 caracteres,
+avaliação com ≥ 5 questões automáticas, ≥ 3 objetivos, sem *placeholders*. As questões de concurso são **autorais** e marcadas como tal na interface.
+
+## Como o banco é testado
+
+`tests/db/*` cria um Postgres (PGlite) do zero, aplica **todas** as migrations e o seed, e exercita RLS/RPCs com os papéis `anon`,
+`authenticated` e `service_role` (jornadas completas: cadastro → matrícula → exercícios → aula → avaliação → competência → revisão → exclusão).
