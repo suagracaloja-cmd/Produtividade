@@ -76,7 +76,12 @@ describe('seed do currículo real', () => {
       where q.source_type <> 'authored' or not exists (select 1 from jsonb_array_elements(q.options_json) o where o ->> 'id' = k.correct_answer)`);
     expect(badExam.rows).toEqual([]);
     const disc = await t.db.query<any>(`select count(distinct discipline_key)::int n from public.exam_questions`);
-    expect(disc.rows[0].n).toBeGreaterThanOrEqual(5);
+    expect(disc.rows[0].n).toBeGreaterThanOrEqual(6);
+    const perDisc = await t.db.query<any>(`select discipline_key d, count(*)::int n from public.exam_questions group by 1 order by 1`);
+    expect(perDisc.rows.map((r: any) => r.d)).toEqual(['direito_administrativo', 'direito_constitucional', 'informatica', 'matematica', 'portugues', 'raciocinio_logico']);
+    for (const r of perDisc.rows) expect({ d: r.d, ok: r.n >= 10 }).toEqual({ d: r.d, ok: true });
+    const total = await t.db.query<any>(`select count(*)::int n from public.exam_questions`);
+    expect(total.rows[0].n).toBeGreaterThanOrEqual(90);
     const prompts = await t.db.query<any>(`select count(*)::int n, bool_and(jsonb_array_length(criteria_json) >= 3) ok from public.practice_prompts`);
     expect(prompts.rows[0]).toEqual({ n: 10, ok: true });
   });

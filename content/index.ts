@@ -21,6 +21,7 @@ import { raciocinioLogico } from './courses/raciocinio-logico';
 import { organizacaoFocoImagem } from './courses/organizacao-foco-imagem';
 import { diagnostic } from './diagnostic';
 import { examQuestions } from './exam-questions';
+import { examQuestionsExtra } from './exam-questions-extra';
 import { practice } from './practice';
 
 export const courses: Course[] = [logicaProgramacao, fundamentosAdministracao, excelTrabalho, comunicacaoProfissional, javascriptFundamentos, backendFundamentos, englishA1, cienciaPoliticaFundamentos, polN2Ideologias, polN3Historia, polN4SistemaBrasileiro, polN5EconomiaEstado, polN6RelacoesInternacionais, polN7AnalisePolitica, polN8Avancado, economiaFundamentos, raciocinioLogico, organizacaoFocoImagem];
@@ -29,6 +30,6 @@ export const bundle: ContentBundle = {
   academies,
   courses,
   diagnostic,
-  examQuestions,
+  examQuestions: [...examQuestions, ...examQuestionsExtra],
   practice,
 };

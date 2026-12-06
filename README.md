@@ -63,5 +63,5 @@ docs/              ARCHITECTURE · DECISIONS · DATABASE · SECURITY · NEWS · 
 * **Conteúdo:** os 8 níveis de Ciência Política foram escritos e validados estruturalmente (tamanho, referências, gabaritos, apartidarismo), mas
   **não passaram por revisão de especialistas** (cientistas políticos/juristas): datas, números e normas citados devem ser conferidos nas fontes
   listadas em cada aula antes da divulgação — leis e regras mudam (ex.: regras fiscais, sobras eleitorais). O banco de questões de concurso
-  é pequeno (30) e **autoral** — questões oficiais só devem entrar com fonte verificada.
+  tem 91 questões **autorais** (6 disciplinas, incluindo Direito Administrativo), ainda pouco para uma preparação séria; questões oficiais só devem entrar com fonte verificada.
 * **Credenciais suas:** projeto Supabase, `CRON_SECRET`, chave do provedor de IA, SMTP, contas EAS/lojas.

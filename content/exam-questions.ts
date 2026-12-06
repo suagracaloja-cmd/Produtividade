@@ -1,7 +1,7 @@
 import type { ExamQuestion } from './types';
 import { opts } from './types';
 
-const eq = (key: string, discipline: string, topic: string, statement: string, options: string[], correctIndex: number, explanation: string, difficulty: 1 | 2 | 3 = 1): ExamQuestion => ({
+export const eq = (key: string, discipline: string, topic: string, statement: string, options: string[], correctIndex: number, explanation: string, difficulty: 1 | 2 | 3 = 1): ExamQuestion => ({
   key, discipline, topic, statement, options: opts(...options), correct: String.fromCharCode(97 + correctIndex), explanation, difficulty, source: 'authored',
 });
 
