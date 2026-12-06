@@ -45,8 +45,16 @@ Todas `SECURITY DEFINER`, com `search_path` vazio e `revoke … from public, ano
 
 ## Dependências
 
-`npm audit --omit=dev`: 0 críticas, 0 altas, 20 moderadas — todas transitivas de ferramentas de build do Expo
-(`glob`/`minimatch` via `@expo/fingerprint`), não executadas no app em produção. Reavalie a cada atualização do SDK.
+`npm audit` (com e sem `--omit=dev`): **0 vulnerabilidades** em 2026-12-06.
+
+Histórico: a auditoria anterior listava 20 avisos moderados, todos transitivos de ferramentas que **não entram no bundle do app** —
+`glob`/`minimatch` sob o Jest (via peer opcional do `expo-router`) e sob `@expo/fingerprint` (CLI do Expo/EAS). Em vez de aceitá-los, foram
+corrigidos com `overrides` em `package.json` (`minimatch ^11.0.10`, `glob ^14.0.7`, versões com os patches de GHSA-g3hv-75wg-m249,
+GHSA-c859-jr93-m5j4, GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c e GHSA-c6wh-w8c3-cv3g). Prova de que nada quebrou: 286 testes, typecheck, lint,
+`expo export` Android (Hermes), e2e 33/33 e `@expo/fingerprint` executado diretamente.
+
+Manutenção: ao atualizar o SDK do Expo, rode `npm audit` e **tente remover os `overrides`** (se o Expo/Jest já trouxerem versões corrigidas, eles viram ruído).
+O CI (`.github/workflows/ci.yml`) roda `npm audit --omit=dev --audit-level=high` a cada alteração.
 
 ## Privacidade e conformidade
 
