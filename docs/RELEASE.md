@@ -7,7 +7,7 @@ aparelho real.** O que depende de contas, credenciais ou decisões suas está ma
 
 | Item | Arquivo | Observação |
 |---|---|---|
-| Identificadores, versões, permissões | `app.json` | `app.olve.mobile`, `versionCode 1`, `buildNumber 1`, só permissão `INTERNET`, `allowBackup:false` |
+| Identificadores, versões, permissões | `app.json` | `app.olve.mobile`, `versionCode 1`, `buildNumber 1`, permissão própria só `INTERNET` (+ `ACCESS_NETWORK_STATE` das bibliotecas, a confirmar no APK), `allowBackup:false` |
 | Perfis de build | `eas.json` | `preview` (APK interno) e `production` (AAB, `autoIncrement`); envio ao Play em trilha interna como rascunho |
 | Política de privacidade (rascunho) | `docs/legal/politica-de-privacidade.md` | ⚖️ placeholders `[…]` + revisão jurídica obrigatória |
 | Termos de uso (rascunho) | `docs/legal/termos-de-uso.md` | ⚖️ idem |

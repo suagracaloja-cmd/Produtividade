@@ -23,7 +23,7 @@ Vigência: [DATA]. Versão 0.1 (rascunho).
 | Registros de limitação de taxa (identificador da conta, ação, horário) | gerado pelo uso | segurança e prevenção de abuso | legítimo interesse |
 
 O app **não** usa publicidade, não vende dados, não inclui SDKs de rastreamento/analytics de terceiros nem solicita localização,
-contatos, câmera, microfone ou arquivos. A única permissão Android solicitada é acesso à internet.
+contatos, câmera, microfone ou arquivos. No Android o app declara apenas permissões de rede (acesso à internet e ao estado da conexão), que não exigem autorização do usuário em tempo de uso. [⚖️ confirmar com a lista de permissões do APK final antes de publicar]
 
 ## 3. Com quem compartilhamos
 * **Supabase** (hospedagem do banco, autenticação e funções) — região do projeto: [REGIÃO]. Operador de dados.

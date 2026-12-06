@@ -20,7 +20,7 @@ Para fechar a lacuna existe o validador **`npm run supabase:validate`**: ele tes
    ```bash
    npx supabase login
    npx supabase link --project-ref SEU_REF
-   npx supabase db push                                   # 9 migrations em supabase/migrations
+   npx supabase db push                                   # 10 migrations em supabase/migrations
    psql "$SUPABASE_DB_URL" -f supabase/seed/010_curriculum.sql -f supabase/seed/020_reference.sql   # ou cole os arquivos no SQL Editor (~1,2 MB no total; rode um por vez)
    ```
    Os seeds são idempotentes (UUIDs determinísticos): podem ser reexecutados após `npm run content:build`.
