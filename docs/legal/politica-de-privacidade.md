@@ -18,7 +18,7 @@ Vigência: [DATA]. Versão 0.1 (rascunho).
 | Progresso: matrículas, aulas, tentativas de exercícios e avaliações, competências, conquistas, revisão espaçada, diagnóstico | gerado pelo uso | ensinar, corrigir, mostrar evolução | execução de contrato |
 | Planejamento: metas, tarefas, sessões de estudo; hábitos e check-ins; diário; projetos de portfólio; respostas do laboratório de prática | você | funcionalidades que você usa | execução de contrato |
 | Concursos: concursos-alvo, disciplinas, respostas e caderno de erros | você | treino e estatísticas | execução de contrato |
-| Notícias: favoritos e histórico de leitura | gerado pelo uso | personalização e retomada | execução de contrato / legítimo interesse |
+| Notícias: favoritos, histórico de leitura e assuntos de interesse que você cadastra | gerado pelo uso | personalização e retomada | execução de contrato / legítimo interesse |
 | Conversas com o Professor IA (suas mensagens e as respostas) e contagem de uso diário | você | responder, aplicar limite diário e prevenir abuso | execução de contrato |
 | Registros de limitação de taxa (identificador da conta, ação, horário) | gerado pelo uso | segurança e prevenção de abuso | legítimo interesse |
 
