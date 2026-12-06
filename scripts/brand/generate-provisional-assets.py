@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""
+Gera o conjunto PROVISÓRIO de ícones/splash/gráficos da OLVE a partir dos tokens do tema
+(src/theme/tokens.ts): "O" em Fraunces SemiBold, creme #F6F4EE sobre verde #0E3B2E, com um ponto de acento #CDE88A.
+
+ISTO NÃO É A MARCA DEFINITIVA. É um substituto digno dos ícones padrão do template do Expo, para que o primeiro APK/preview
+não saia com o ícone genérico. Quando houver logotipo aprovado, substitua os arquivos (mesmos nomes e tamanhos; ver
+docs/PUBLICACAO_CHECKLIST.md) — ou ajuste as constantes abaixo e rode de novo.
+
+Uso (na raiz do repositório; precisa de Pillow e de `npm install` feito, por causa da fonte):
+    python3 scripts/brand/generate-provisional-assets.py
+"""
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[2]
+FONT = ROOT / "node_modules/@expo-google-fonts/fraunces/600SemiBold/Fraunces_600SemiBold.ttf"
+INTER = ROOT / "node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf"
+IMG = ROOT / "assets/images"
+STORE = ROOT / "docs/store/assets"
+
+GREEN = (0x0E, 0x3B, 0x2E, 255)    # theme: primary / hero
+CREAM = (0xF6, 0xF4, 0xEE, 255)    # theme: background
+LIME = (0xCD, 0xE8, 0x8A, 255)     # theme: accent
+
+
+def glyph_layer(size: int, glyph_height_ratio: float, color=CREAM, dot=True) -> Image.Image:
+    """Camada transparente `size`² com o "O" centralizado (altura do glifo = ratio × size) e o ponto de acento."""
+    # fonte grande o bastante para medir o "O" real (as métricas da fonte incluem espaço vertical)
+    probe = ImageFont.truetype(str(FONT), 1000)
+    l, t, r, b = probe.getbbox("O")
+    scale = (size * glyph_height_ratio) / (b - t)
+    font = ImageFont.truetype(str(FONT), max(1, round(1000 * scale)))
+    l, t, r, b = font.getbbox("O")
+    layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    x = (size - (r - l)) / 2 - l
+    y = (size - (b - t)) / 2 - t
+    d.text((x, y), "O", font=font, fill=color)
+    if dot:
+        # ponto de acento no "olho" do O (centro da contraforma)
+        radius = (b - t) * 0.105
+        cx, cy = size / 2, size / 2
+        d.ellipse((cx - radius, cy - radius, cx + radius, cy + radius), fill=LIME if color == CREAM else color)
+    return layer
+
+
+def solid(size: int, color) -> Image.Image:
+    return Image.new("RGBA", (size, size), color)
+
+
+def save(im: Image.Image, path: Path, flatten=False):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if flatten:
+        base = Image.new("RGB", im.size, GREEN[:3])
+        base.paste(im, mask=im.split()[-1])
+        im = base
+    im.save(path, optimize=True)
+    print(f"  {path.relative_to(ROOT)}  {im.size[0]}x{im.size[1]}  {im.mode}")
+
+
+def main():
+    if not FONT.exists():
+        raise SystemExit(f"Fonte não encontrada: {FONT}\nRode `npm install` antes.")
+    print("Ícones do app (assets/images):")
+
+    # ícone principal 1024² (iOS não aceita transparência; o Android usa as camadas adaptativas abaixo)
+    icon = Image.alpha_composite(solid(1024, GREEN), glyph_layer(1024, 0.56))
+    save(icon, IMG / "icon.png", flatten=True)
+
+    # Android adaptativo: 1024², zona segura = círculo central de 66/108 ≈ 61% → glifo com ≈ 54% da altura (pixel mais distante ≈ 280 px < 313 px de raio seguro, em 1024²)
+    save(solid(1024, GREEN), IMG / "android-icon-background.png")
+    save(glyph_layer(1024, 0.54), IMG / "android-icon-foreground.png")
+    # monocromático (Android 13 "ícones temáticos"): só a silhueta, sem o ponto de acento; o sistema pinta a cor
+    save(glyph_layer(1024, 0.54, color=(255, 255, 255, 255), dot=False), IMG / "android-icon-monochrome.png")
+
+    # splash: glifo creme sobre transparente (o plugin aplica o fundo #0E3B2E); quadrado para escalar sem distorcer
+    save(glyph_layer(1024, 0.62), IMG / "splash-icon.png")
+
+    # favicon web 48²: fundo verde sólido para ler em aba clara e escura
+    fav = Image.alpha_composite(solid(192, GREEN), glyph_layer(192, 0.62)).resize((48, 48), Image.LANCZOS)
+    save(fav, IMG / "favicon.png", flatten=True)
+
+    print("Recursos das lojas (docs/store/assets) — RASCUNHOS:")
+    # Play: ícone 512×512 PNG 32 bits (a loja aplica o arredondamento; mandar o quadrado cheio)
+    play = Image.alpha_composite(solid(1024, GREEN), glyph_layer(1024, 0.56)).resize((512, 512), Image.LANCZOS)
+    save(play, STORE / "play-icon-512.png")
+
+    # Play: imagem de destaque 1024×500, SEM transparência
+    W, H = 1024, 500
+    fg = Image.new("RGBA", (W, H), GREEN)
+    mark = glyph_layer(380, 0.62).convert("RGBA")
+    fg.alpha_composite(mark, (70, (H - 380) // 2))
+    d = ImageDraw.Draw(fg)
+    title = ImageFont.truetype(str(FONT), 104)
+    sub = ImageFont.truetype(str(INTER), 34)
+    d.text((470, 150), "OLVE", font=title, fill=CREAM)
+    d.text((474, 285), "Estude, evolua e planeje.", font=sub, fill=LIME)
+    d.text((474, 335), "Cursos, concursos e carreira.", font=sub, fill=CREAM)
+    save(fg.convert("RGB"), STORE / "play-feature-graphic-1024x500.png")
+
+
+if __name__ == "__main__":
+    main()
