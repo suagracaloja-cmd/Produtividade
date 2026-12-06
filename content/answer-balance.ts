@@ -115,10 +115,14 @@ export function planTargets(items: McLike[], seed: string): (number | null)[] {
       if (isNaturallyOrdered(it.options)) counts[it.options.findIndex((o) => o.id === it.correct)]!++;
       else free.push(i);
     });
+    // desempate entre posições com a mesma contagem: ordem sorteada pela semente (senão as sobras iriam sempre para "a")
+    const rank = permutationFor(`${seed}:${n}:tie`, n);
     const slots: number[] = [];
     for (let k = 0; k < free.length; k++) {
       let best = 0;
-      for (let l = 1; l < n; l++) if (counts[l]! < counts[best]!) best = l;
+      for (let l = 1; l < n; l++) {
+        if (counts[l]! < counts[best]! || (counts[l] === counts[best] && rank[l]! < rank[best]!)) best = l;
+      }
       slots.push(best);
       counts[best]!++;
     }
@@ -132,35 +136,37 @@ type Mc = Course['units'][number]['modules'][number]['lessons'][number]['exercis
 type McExercise = Extract<Mc, { type: 'multiple_choice' }>;
 const isMc = (e: Mc): e is McExercise => e.type === 'multiple_choice';
 
-/** Equilibra os gabaritos de múltipla escolha de todos os cursos (exercícios de aula e avaliações finais, cada um num conjunto próprio). */
+/**
+ * Equilibra os gabaritos de múltipla escolha curso a curso (exercícios de aula e avaliação final, cada um num conjunto próprio):
+ * assim cada curso/avaliação tem as posições bem distribuídas, e o total fica uniforme porque o desempate é sorteado por semente.
+ */
 export function balanceCourses(courses: Course[]): Course[] {
-  const lessonMc: McLike[] = [];
-  const assessMc: McLike[] = [];
-  for (const c of courses) {
+  return courses.map((c) => {
+    const lessonMc: McLike[] = [];
     for (const u of c.units) for (const m of u.modules) for (const l of m.lessons) for (const e of l.exercises) if (isMc(e)) lessonMc.push(e);
-    for (const e of c.assessment.questions) if (isMc(e)) assessMc.push(e);
-  }
-  const lessonPlan = planTargets(lessonMc, 'exercise');
-  const assessPlan = planTargets(assessMc, 'assessment');
-  let li = 0, ai = 0;
-  const place = <T extends McLike>(item: T, plan: (number | null)[], i: number): T => (plan[i] == null ? item : placeCorrect(item, plan[i]!));
-  return courses.map((c) => ({
-    ...c,
-    units: c.units.map((u) => ({
-      ...u,
-      modules: u.modules.map((m) => ({
-        ...m,
-        lessons: m.lessons.map((l) => ({
-          ...l,
-          exercises: l.exercises.map((e) => (isMc(e) ? place(e, lessonPlan, li++) : e)),
+    const assessMc = c.assessment.questions.filter(isMc) as McLike[];
+    const lessonPlan = planTargets(lessonMc, `exercise:${c.slug}`);
+    const assessPlan = planTargets(assessMc, `assessment:${c.slug}`);
+    let li = 0, ai = 0;
+    const place = <T extends McLike>(item: T, plan: (number | null)[], i: number): T => (plan[i] == null ? item : placeCorrect(item, plan[i]!));
+    return {
+      ...c,
+      units: c.units.map((u) => ({
+        ...u,
+        modules: u.modules.map((m) => ({
+          ...m,
+          lessons: m.lessons.map((l) => ({
+            ...l,
+            exercises: l.exercises.map((e) => (isMc(e) ? place(e, lessonPlan, li++) : e)),
+          })),
         })),
       })),
-    })),
-    assessment: {
-      ...c.assessment,
-      questions: c.assessment.questions.map((e) => (isMc(e) ? place(e, assessPlan, ai++) : e)),
-    },
-  }));
+      assessment: {
+        ...c.assessment,
+        questions: c.assessment.questions.map((e) => (isMc(e) ? place(e, assessPlan, ai++) : e)),
+      },
+    };
+  });
 }
 
 export function balanceBundle(raw: ContentBundle): ContentBundle {

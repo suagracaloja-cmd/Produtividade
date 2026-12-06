@@ -352,7 +352,7 @@ Duas coisas variarem juntas não prova que uma causa a outra: pode haver **terce
       tf('No parlamentarismo, o chefe de governo depende da confiança do parlamento.', true, 'Verdadeiro. O governo pode cair por voto de desconfiança.'),
       mc('O que representa o sistema de "freios e contrapesos"?', ['Cada poder limita e controla os demais', 'Um poder domina os outros', 'Os poderes não podem interagir', 'Apenas o Judiciário limita os outros'], 0, 'Freios e contrapesos distribuem controles recíprocos entre os poderes.'),
       match('Associe o cargo ao tipo de sistema eleitoral predominante:', [['Governador', 'Majoritário'], ['Vereador', 'Proporcional'], ['Prefeito', 'Majoritário']], 'Cargos executivos são majoritários; cargos legislativos municipais e estaduais, proporcionais.'),
-      tf('O eixo esquerda-direita captura perfeitamente todas as posições e tem o mesmo significado em qualquer país.', false, 'Falso. É uma simplificação cujo significado varia com o contexto.'),
+      mc('Qual é a duração do mandato de um senador no Brasil?', ['4 anos', '6 anos', '8 anos', '10 anos'], 2, 'Os senadores têm mandato de oito anos, com renovação alternada de um e de dois terços a cada eleição.'),
       mc('Qual atitude é mais adequada ao avaliar uma notícia política?', ['Compartilhar rapidamente se concordar', 'Checar a fonte primária e comparar fontes diversas', 'Confiar apenas no título', 'Ignorar a data'], 1, 'Checar fontes primárias e múltiplas fontes reduz o risco de desinformação.'),
     ],
   },

@@ -13,7 +13,7 @@ const refs = {
   lai: ref('Lei nº 12.527/2011 — Lei de Acesso à Informação', 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm'),
   lrf: ref('Lei Complementar nº 101/2000 — Lei de Responsabilidade Fiscal', 'https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp101.htm'),
   lei1079: ref('Lei nº 1.079/1950 — Crimes de responsabilidade', 'https://www.planalto.gov.br/ccivil_03/leis/l1079.htm'),
-  kerche: ref('Arantes, R.; Kerche, F. et al. — Estudos sobre o Ministério Público e o Judiciário no Brasil'),
+  kerche: ref('Arantes, R. B. — Judiciário e Política no Brasil (1997)'),
 };
 
 export const polN4SistemaBrasileiro: Course = {
@@ -362,12 +362,12 @@ Pergunte: **qual nível de governo é responsável? qual o orçamento previsto e
     passingScore: 0.7,
     questions: [
       mc('Quantos deputados federais compõem a Câmara dos Deputados?', ['81', '171', '513', '594'], 2, 'A Câmara tem 513 deputados; o Senado tem 81 senadores.'),
-      mc('Qual quórum é exigido para aprovar uma emenda constitucional?', ['Maioria simples', 'Três quintos dos membros de cada Casa, em dois turnos', 'Um terço dos membros', 'Unanimidade'], 1, 'Art. 60 da Constituição.'),
+      mc('Em quantos dias úteis o Presidente da República deve sancionar ou vetar um projeto de lei aprovado pelo Congresso?', ['5 dias úteis', '15 dias úteis', '30 dias úteis', '60 dias úteis'], 1, 'A Constituição (art. 66) dá ao Presidente quinze dias úteis, contados do recebimento, para sancionar ou vetar; o silêncio equivale à sanção tácita.'),
       tf('O Congresso pode derrubar um veto presidencial por maioria absoluta de deputados e senadores em sessão conjunta.', true, 'Verdadeiro, conforme o art. 66 da Constituição.'),
       mc('Qual é a composição do Supremo Tribunal Federal?', ['9 ministros', '11 ministros nomeados pelo presidente após aprovação do Senado', '15 ministros eleitos pelo povo', '7 ministros vitalícios sem limite de idade'], 1, 'O STF tem 11 ministros nomeados pelo presidente, após aprovação do Senado por maioria absoluta.'),
       num('Em uma eleição proporcional com 80.000 votos válidos e 8 vagas, qual é o quociente eleitoral?', 10000, 'QE = 80.000 ÷ 8 = 10.000.'),
       mc('O que são plebiscito e referendo?', ['Formas de consulta popular (antes e depois da norma)', 'Tipos de lei complementar', 'Recursos ao STF', 'Atos do Tribunal de Contas'], 0, 'São instrumentos de democracia direta previstos no art. 14.'),
-      tf('A Lei de Acesso à Informação garante a qualquer pessoa o direito de pedir informações a órgãos públicos, salvo as sigilosas previstas em lei.', true, 'Verdadeiro (Lei 12.527/2011).'),
+      tf('Em qualquer município brasileiro pode haver segundo turno na eleição para prefeito.', false, 'Falso. O segundo turno só ocorre em municípios com mais de 200 mil eleitores, quando nenhum candidato obtém a maioria absoluta dos votos válidos.'),
       mc('Que ente da federação é responsável pela maior parte da educação infantil e do ensino fundamental, com apoio da União e dos Estados?', ['União', 'Município', 'Congresso Nacional', 'STF'], 1, 'Os Municípios atuam prioritariamente na educação infantil e no ensino fundamental (art. 211), em regime de colaboração.'),
     ],
   },

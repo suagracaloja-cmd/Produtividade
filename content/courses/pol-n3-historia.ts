@@ -238,11 +238,7 @@ Combinou rivalidades imperialistas, corrida armamentista, alianças rígidas e n
 
 ## Revolução Russa e entreguerras
 
-Em **1917**, a Rússia passou por duas revoluções; a segunda, liderada pelos bolcheviques de **Lênin**, instaurou um governo de partido único, que se tornou a **União Soviética** (1922). A **crise de 1929** e a Grande Depressão destruíram empregos e confiança nas democracias. Nesse cenário surgiram regimes que Hannah Arendt chamou de **totalitários**:
-
-- **Itália fascista** (Mussolini no poder desde 1922);
-- **Alemanha nazista** (Hitler chanceler em 1933);
-- **URSS stalinista** (partido único, terror e planificação).
+Em **1917**, a Rússia passou por duas revoluções; a segunda, liderada pelos bolcheviques de **Lênin**, instaurou um governo de partido único, que se tornou a **União Soviética** (1922). A **crise de 1929** e a Grande Depressão destruíram empregos e confiança nas democracias. Nesse cenário surgiram regimes autoritários e totalitários. **Hannah Arendt** (*Origens do Totalitarismo*) aplicou o conceito de **totalitarismo** à **Alemanha nazista** (Hitler chanceler em 1933) e à **URSS stalinista** (partido único, terror e planificação). A **Itália fascista** (Mussolini no poder desde 1922), que popularizou o próprio termo «totalitário», é classificada como totalitária por alguns autores e como ditadura de partido único por outros, entre eles a própria Arendt.
 
 Esses regimes combinaram **partido único, propaganda, polícia política, culto ao líder e violência contra opositores**. O nazismo promoveu perseguição racial que culminou no **Holocausto**, o assassinato de cerca de seis milhões de judeus e de milhões de outras vítimas.
 
@@ -344,7 +340,7 @@ A **Revolução de 1930** levou **Getúlio Vargas** ao poder. Foram criados a **
 
 ## República de 1946 e ditadura (1946–1985)
 
-A **Constituição de 1946** restaurou a democracia, com partidos e eleições. Tensões políticas e sociais levaram ao **golpe de 1964**, que instaurou um **regime militar** até 1985, com atos institucionais, censura, prisões, cassações e tortura, além de crescimento econômico no período do «milagre» (1968–1973) e crise posterior. O **AI-5 (1968)** aprofundou a repressão. A **Lei da Anistia (1979)** e a mobilização das **Diretas Já (1983–1984)** marcaram a abertura política. A transição se deu pelo **Colégio Eleitoral** em 1985.
+A **Constituição de 1946** restaurou a democracia, com partidos e eleições. Tensões políticas e sociais levaram ao **golpe de 1964** (a historiografia acadêmica emprega majoritariamente «golpe» ou «golpe civil-militar»; apoiadores do movimento o chamaram, e alguns ainda o chamam, de «revolução»), que instaurou um **regime militar** até 1985, com atos institucionais, censura, prisões, cassações e tortura, além de crescimento econômico no período do «milagre» (1968–1973) e crise posterior. O **AI-5 (1968)** aprofundou a repressão. A **Lei da Anistia (1979)** e a mobilização das **Diretas Já (1983–1984)** marcaram a abertura política. A transição se deu pelo **Colégio Eleitoral** em 1985.
 
 ## Nova República (1985–hoje)
 
@@ -376,8 +372,8 @@ Continuidades e rupturas, a relação entre Estado, elites e população, e o pa
       mc('Qual das alternativas descreve corretamente a cidadania ateniense do século V a.C.?', ['Incluía mulheres e escravizados', 'Restringia-se a homens adultos livres de pai ateniense', 'Era hereditária e exclusiva da nobreza', 'Era universal'], 1, 'Mulheres, escravizados e estrangeiros eram excluídos da cidadania ateniense.'),
       mc('Que documento inglês de 1689 consolidou a supremacia do Parlamento?', ['Magna Carta', 'Bill of Rights', 'Constituição dos EUA', 'Código Civil'], 1, 'A Bill of Rights decorreu da Revolução Gloriosa.'),
       tf('A Revolução Haitiana resultou na independência do Haiti em 1804, liderada por antigos escravizados.', true, 'Verdadeiro: foi a primeira república liderada por antigos escravizados.'),
-      mc('Em que ano foi adotada a Declaração Universal dos Direitos Humanos?', ['1789', '1919', '1948', '1988'], 2, 'Foi adotada pela Assembleia Geral da ONU em 1948.'),
-      mc('Segundo Huntington, a terceira onda de democratização começa com:', ['A Revolução Francesa', 'A Revolução dos Cravos em Portugal (1974)', 'A queda do Muro de Berlim (1989)', 'O Plano Marshall'], 1, 'O marco inicial é 1974.'),
+      mc('Qual organização internacional foi criada em 1945 para manter a paz e a segurança internacionais?', ['Liga das Nações', 'ONU', 'OTAN', 'Pacto de Varsóvia'], 1, 'A ONU foi criada em 1945. A Liga das Nações (1919) não evitou a nova guerra; a OTAN (1949) e o Pacto de Varsóvia (1955) foram alianças militares da Guerra Fria.'),
+      mc('Como Huntington descreve o padrão histórico das democratizações?', ['Em ondas de democratização seguidas de refluxos', 'Como um avanço contínuo e irreversível', 'Como ciclos idênticos a cada século', 'Como resultado exclusivo de revoluções armadas'], 0, 'Huntington propôs que a democratização ocorre em ondas, seguidas por períodos de recuo (refluxos).'),
       mc('Que Constituição brasileira foi promulgada em 5 de outubro de 1988?', ['A de 1824', 'A de 1946', 'A atual, que restabeleceu o Estado democrático de direito', 'A de 1967'], 2, 'A Constituição de 1988 é a vigente.'),
       tf('A escravidão no Brasil foi abolida em 1822, junto com a independência.', false, 'Falso. A abolição ocorreu em 1888, com a Lei Áurea.'),
     ],
