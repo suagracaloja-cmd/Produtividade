@@ -9,8 +9,8 @@ const path = require('node:path');
 
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.ttf': 'font/ttf' };
 
-async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321', outDir }) {
-  const { chromium } = require('playwright');
+async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321', outDir, device }) {
+  const { chromium, devices } = require('playwright');
   fs.mkdirSync(outDir, { recursive: true });
   const base = `http://127.0.0.1:${webPort}`;
   const server = http.createServer((req, res) => {
@@ -24,7 +24,10 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
   const log = (name, ok, note = '') => { results.push({ name, ok, note }); console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${note ? ' — ' + String(note).slice(0, 140) : ''}`); };
   const browser = await chromium.launch();
   try {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: 'pt-BR' });
+    // `device`: nome de um perfil do Playwright (ex.: 'Pixel 7'). Emula viewport, user agent Android e toque — NÃO é um dispositivo real.
+    const profile = device ? devices[device] : { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 };
+    if (!profile) throw new Error(`perfil de dispositivo desconhecido: ${device}`);
+    const ctx = await browser.newContext({ ...profile, locale: 'pt-BR' });
     const page = await ctx.newPage();
     let errors = [];
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
@@ -150,9 +153,35 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
       log('IA não configurada é explicada e o resto do app segue funcionando', /configurad|indisponível/i.test(t) && !/Algo deu errado/.test(t));
     });
 
+    await flow('Escola de Ciência Política: 8 níveis', async () => {
+      await go('/politics', 2200);
+      const cards = await TP('politics-course-').count();
+      const t = await text();
+      const levels = [1, 2, 3, 4, 5, 6, 7, 8].filter((n) => t.includes(`NÍVEL ${n} DE 8`));
+      log('Política lista os 8 níveis', cards >= 8 && levels.length === 8, `${cards} cursos, níveis ${levels.join(',')}`);
+      await T('politics-course-pol-n8-ciencia-politica-avancada').click(); await page.waitForTimeout(1800);
+      log('curso do nível 8 abre com aulas', /Matricular|Continuar|aula/i.test(await text()) && !/Algo deu errado/.test(await text()));
+    });
+
+    await flow('configurações: links de privacidade e termos', async () => {
+      await go('/settings', 1800);
+      log('política e termos aparecem quando as URLs estão configuradas', (await T('open-privacy').count()) === 1 && (await T('open-terms').count()) === 1);
+    });
+
     for (const [route, must] of [['/news', /Evolve News/], ['/politics', /apartidária/], ['/review', /Revis/], ['/settings', /Configurações/], ['/profile', /Ferramentas de estudo/]]) {
       await flow(`tela ${route}`, async () => { await go(route, 1800); log(`tela ${route} renderiza`, must.test(await text())); });
     }
+    await flow('sem rolagem horizontal em telas pequenas (360×640)', async () => {
+      await page.setViewportSize({ width: 360, height: 640 });
+      const bad = [];
+      for (const route of ['/', '/learn', '/planner', '/concursos', '/politics', '/personal', '/portfolio', '/settings']) {
+        await go(route, 1500);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        if (over > 1) bad.push(`${route}(+${over}px)`);
+      }
+      log('telas principais cabem em 360 px de largura', bad.length === 0, bad.join(' '));
+      await page.setViewportSize(profile.viewport);
+    });
     await shot('final-home');
     await ctx.close();
   } finally {

@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Banner, Button, Card, Chip, ErrorState, Loading, Screen, SectionHeader, Text, TextField } from '@/components/ui';
 import { usePreferences, useProfile } from '@/features/auth/hooks';
+import { env } from '@/lib/env';
 import { WEEKDAY_SHORT } from '@/lib/format';
 import { toAppError } from '@/lib/errors';
 import { qk } from '@/lib/query-client';
@@ -96,6 +97,16 @@ export default function Settings() {
       <Card style={{ gap: 10 }}>
         <Button label="Sair da conta" variant="secondary" icon="log-out-outline" onPress={() => { void authService.signOut().then(() => qc.clear()); }} testID="sign-out" />
       </Card>
+
+      {env.privacyUrl || env.termsUrl ? (
+        <>
+          <SectionHeader title="Privacidade e termos" />
+          <Card style={{ gap: 10 }}>
+            {env.privacyUrl ? <Button label="Política de privacidade" variant="secondary" icon="shield-checkmark-outline" onPress={() => { void Linking.openURL(env.privacyUrl); }} testID="open-privacy" /> : null}
+            {env.termsUrl ? <Button label="Termos de uso" variant="secondary" icon="document-text-outline" onPress={() => { void Linking.openURL(env.termsUrl); }} testID="open-terms" /> : null}
+          </Card>
+        </>
+      ) : null}
 
       <SectionHeader title="Zona de risco" />
       <Card style={{ gap: 10, borderColor: 'transparent' }}>
