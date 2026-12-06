@@ -22,9 +22,10 @@ on:
 permissions:
   contents: read
 
+# Um grupo por commit: builds de commits diferentes (ou reexecuções de runs antigos) não se cancelam entre si.
 concurrency:
-  group: android-preview-${{ github.ref }}
-  cancel-in-progress: true
+  group: android-preview-${{ github.sha }}
+  cancel-in-progress: false
 
 jobs:
   apk:
