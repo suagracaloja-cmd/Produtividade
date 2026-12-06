@@ -1,0 +1,62 @@
+# Integração contínua do OLVE. Nada aqui usa segredos: o e2e roda contra o backend LOCAL (PGlite) e o npm audit só consulta o registro.
+name: CI
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Tipos, lint, conteúdo, testes e dependências
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run content:check
+      - name: Seed do banco está em dia com o conteúdo?
+        run: |
+          npm run content:build
+          git diff --exit-code -- supabase/seed || { echo "::error::supabase/seed desatualizado: rode 'npm run content:build' e faça commit"; exit 1; }
+      - run: npm test
+      - name: Dependências de produção sem vulnerabilidades altas/críticas
+        run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    name: E2E web (Chromium e perfil Pixel 7 emulado)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright (mesma versão usada nos testes locais)
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - run: npm run e2e -- --skip-build --device="Pixel 7"
+      - name: Capturas de tela (diagnóstico)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-capturas
+          path: .e2e-out/
+          if-no-files-found: ignore
