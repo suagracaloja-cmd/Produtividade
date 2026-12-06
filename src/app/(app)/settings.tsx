@@ -31,7 +31,7 @@ export default function Settings() {
   const [deleting, setDeleting] = useState(false);
 
   const save = useMutation({
-    mutationFn: (patch: Partial<Omit<Preferences, 'user_id' | 'language' | 'notifications_enabled'>>) => profileService.updatePreferences(uid, patch),
+    mutationFn: (patch: Partial<Omit<Preferences, 'user_id' | 'language'>>) => profileService.updatePreferences(uid, patch),
     onSuccess: (data) => { qc.setQueryData([...qk.prefs, uid], data); setSaved(true); setError(null); },
     onError: (e) => { setError(toAppError(e).message); setSaved(false); },
   });

@@ -10,5 +10,6 @@ export const TOOLS: Tool[] = [
   { key: 'practice', title: 'Laboratório de prática', description: 'Comunicação, entrevistas e escrita com autoavaliação.', icon: 'chatbubbles-outline', route: '/practice' },
   { key: 'politics', title: 'Ciência Política', description: 'Conceitos, leituras e casos com perspectivas plurais.', icon: 'business-outline', route: '/politics' },
   { key: 'personal', title: 'Desenvolvimento pessoal', description: 'Hábitos e metas no seu ritmo, sem culpa.', icon: 'leaf-outline', route: '/personal' },
+  { key: 'history', title: 'Histórico', description: 'Aulas, exercícios e sessões de estudo, em ordem.', icon: 'time-outline', route: '/history' },
   { key: 'portfolio', title: 'Portfólio', description: 'Registre projetos e evidências do que você construiu.', icon: 'briefcase-outline', route: '/portfolio' },
 ];

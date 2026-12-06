@@ -2,7 +2,7 @@ import { unwrap } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import type {
   Academy, Achievement, Assessment, AssessmentAttempt, AssessmentResult, CompleteLessonResult, Competency, Course, Enrollment,
-  Exercise, ExerciseFeedback, Lesson, LessonLite, LessonProgress, Module, Unit,
+  Exercise, ExerciseFeedback, HistoryEvent, Lesson, LessonLite, LessonProgress, Module, SearchHit, Unit,
 } from '@/types/db';
 
 export interface Catalog { academies: Academy[]; courses: Course[]; units: Unit[]; modules: Module[]; lessons: LessonLite[] }
@@ -70,5 +70,13 @@ export const learningService = {
   },
   async listAchievements(): Promise<Achievement[]> {
     return unwrap(await supabase.from('achievements').select('id, achievement_type, title, earned_at').order('earned_at', { ascending: false })) ?? [];
+  },
+  /** Busca em cursos e aulas publicados (RLS decide o que aparece). A consulta já chega normalizada (2–80 caracteres). */
+  async searchContent(query: string, limit = 30): Promise<SearchHit[]> {
+    return (unwrap(await supabase.rpc('search_content', { p_query: query, p_limit: limit })) ?? []) as SearchHit[];
+  },
+  /** Linha do tempo do próprio usuário; `before` = occurred_at do último item já carregado (paginação). */
+  async listHistory(before: string | null, limit = 30): Promise<HistoryEvent[]> {
+    return (unwrap(await supabase.rpc('learning_history', { p_before: before, p_limit: limit })) ?? []) as HistoryEvent[];
   },
 };

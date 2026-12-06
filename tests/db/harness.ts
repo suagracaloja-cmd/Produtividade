@@ -26,6 +26,30 @@ const SUPABASE_BOOTSTRAP = `
   grant usage on schema auth to anon, authenticated, service_role;
   grant execute on function auth.uid() to anon, authenticated, service_role;
   grant usage on schema public to anon, authenticated, service_role;
+
+  -- Stub MÍNIMO do Storage do Supabase (buckets/objects com RLS ligado e storage.foldername), só para exercitar as POLÍTICAS
+  -- das migrations. O comportamento real do Storage (upload, MIME, tamanho, URL assinada) é validado no job
+  -- "Supabase local" do CI (tests/integration), que sobe a stack de verdade.
+  create schema storage;
+  create table storage.buckets (
+    id text primary key, name text not null, public boolean not null default false,
+    file_size_limit bigint, allowed_mime_types text[]
+  );
+  create table storage.objects (
+    id uuid primary key default gen_random_uuid(),
+    bucket_id text references storage.buckets (id),
+    name text,
+    owner uuid default auth.uid(),
+    metadata jsonb,
+    unique (bucket_id, name)
+  );
+  alter table storage.objects enable row level security;
+  create function storage.foldername(name text) returns text[] language sql immutable as $$
+    select _parts[1:array_length(_parts, 1) - 1] from (select string_to_array(name, '/') as _parts) s
+  $$;
+  grant usage on schema storage to anon, authenticated, service_role;
+  grant select, insert, update, delete on storage.objects to authenticated;
+  grant select on storage.buckets to authenticated;
 `;
 
 export type Role = 'anon' | 'authenticated' | 'service_role' | 'postgres';

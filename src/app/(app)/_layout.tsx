@@ -25,6 +25,8 @@ export default function AppLayout() {
         <Stack.Screen name="lesson/[id]" options={{ title: 'Aula' }} />
         <Stack.Screen name="article/[id]" options={{ title: 'Notícia' }} />
         <Stack.Screen name="settings" options={{ title: 'Configurações' }} />
+        <Stack.Screen name="search" options={{ title: 'Buscar' }} />
+        <Stack.Screen name="history" options={{ title: 'Histórico' }} />
         <Stack.Screen name="review" options={{ title: 'Revisão' }} />
         <Stack.Screen name="assessment/[courseId]" options={{ title: 'Avaliação' }} />
         <Stack.Screen name="assessment/result/[id]" options={{ title: 'Resultado' }} />

@@ -4,7 +4,7 @@ export type AcademySlug = 'corporate' | 'backend' | 'english' | 'communication' 
 export interface Profile { id: string; full_name: string | null; avatar_url: string | null; onboarding_completed_at: string | null }
 export interface Preferences {
   user_id: string; theme: 'system' | 'light' | 'dark'; text_size: 'normal' | 'large' | 'xlarge'; language: string;
-  daily_available_minutes: number; preferred_study_days: number[]; notifications_enabled: boolean; priorities_json: Record<string, number>;
+  daily_available_minutes: number; preferred_study_days: number[]; notifications_enabled: boolean; reminder_minutes: number; priorities_json: Record<string, number>;
 }
 export interface Goal { id: string; title: string; description: string | null; category: string; target_date: string | null; status: 'active' | 'achieved' | 'paused' | 'dropped'; created_at: string }
 
@@ -82,3 +82,9 @@ export interface AiUsage { usage_date: string; requests: number; input_tokens: n
 export interface PoliticalConcept { id: string; term: string; definition: string; historical_context: string | null; related_concepts_json: string[]; references_json: { title: string; url?: string }[] }
 export interface PoliticalReading { id: string; title: string; author: string; description: string; source_url: string | null; reading_type: string; publication_date: string | null }
 export interface PoliticalCase { id: string; title: string; historical_period: string | null; description: string; perspectives_json: { label: string; view: string }[]; references_json: { title: string; url?: string }[] }
+
+/** Retorno de `search_content` (nunca inclui gabarito). */
+export interface SearchHit { kind: 'course' | 'lesson'; id: string; course_id: string; academy_id: string; title: string; snippet: string; score: number }
+/** Retorno de `learning_history`: linha do tempo do próprio usuário. */
+export type HistoryKind = 'lesson_completed' | 'exercise' | 'assessment' | 'study_session';
+export interface HistoryEvent { kind: HistoryKind; occurred_at: string; ref_id: string; course_id: string | null; title: string; detail: Record<string, unknown> }

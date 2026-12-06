@@ -83,6 +83,31 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
       log('concluir aula responde sem erro', !/Algo deu errado/.test(await text()));
     });
 
+    await flow('busca de conteúdos', async () => {
+      await go('/learn');
+      await T('open-search').click(); await page.waitForTimeout(900);
+      log('busca abre pelo atalho da aba Aprender', (await T('search-input').count()) === 1);
+      await T('search-input').fill('a'); await page.waitForTimeout(800);
+      log('menos de 2 letras não consulta', /O que você quer aprender/.test(await text()));
+      await T('search-input').fill('LOGICA'); await page.waitForTimeout(1800);
+      const hits = await TP('hit-').count();
+      log('busca ignora acento e caixa e acha cursos/aulas reais', hits >= 1 && (await T('search-results').count()) === 1, `${hits} resultados`);
+      await shot('busca');
+      await T('search-input').fill('zzqxjw'); await page.waitForTimeout(1800);
+      log('busca sem resultado explica', /Nada encontrado/.test(await text()));
+      await T('search-input').fill('lógica'); await page.waitForTimeout(1800);
+      await TP('hit-').first().click(); await page.waitForTimeout(1800);
+      log('resultado abre o curso ou a aula', /\/(course|lesson)\//.test(page.url()) && !/Algo deu errado/.test(await text()), page.url().replace(base, ''));
+    });
+
+    await flow('histórico de aprendizagem', async () => {
+      await go('/history', 2200);
+      const t = await text();
+      log('histórico mostra a atividade de hoje', /Seu histórico/.test(t) && /Hoje/.test(t), `${await TP('history-').count()} cartões`);
+      log('histórico lista os exercícios respondidos', (await T('history-exercise').count()) >= 1);
+      await shot('historico');
+    });
+
     await flow('diagnóstico', async () => {
       await go('/diagnostic');
       for (let i = 0; i < 4; i++) { await TP('diag-option-').first().click(); await page.waitForTimeout(800); await T('diagnostic-next').click(); await page.waitForTimeout(500); }
@@ -190,7 +215,7 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
     await flow('sem rolagem horizontal em telas pequenas (360×640)', async () => {
       await page.setViewportSize({ width: 360, height: 640 });
       const bad = [];
-      for (const route of ['/', '/learn', '/planner', '/concursos', '/politics', '/personal', '/portfolio', '/settings']) {
+      for (const route of ['/', '/learn', '/search', '/history', '/planner', '/concursos', '/politics', '/personal', '/portfolio', '/settings']) {
         await go(route, 1500);
         const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (over > 1) bad.push(`${route}(+${over}px)`);

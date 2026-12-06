@@ -10,7 +10,7 @@ Este documento é o roteiro para **você** (ou o Claude, depois que o host do pr
 | Lógica das Edge Functions (parser de RSS, SSRF, regras do gateway de IA, categorias) | módulos puros testados com provedor/feeds simulados; parser lido contra os 14 feeds reais (`docs/NEWS.md`) | o `index.ts` de cada função (Deno + supabase-js) não roda nos testes |
 | Consultas do app e das funções × esquema | `tests/db/schema-drift.test.ts` (já pegou `profiles.display_name`) | análise estática |
 | UI ponta a ponta | `npm run e2e` contra um backend local que emula PostgREST/GoTrue | emulação, não é o serviço real |
-| Compatibilidade com Supabase hospedado | as 10 migrations não criam extensões nem dependem de `pg_cron`/`pg_net` (o agendamento fica fora do SQL, em `SETUP.md` §5); `supabase/config.toml` usa Postgres 17 | revisão estática: nenhuma migration foi aplicada num projeto real |
+| Compatibilidade com Supabase hospedado | as 11 migrations não criam extensões nem dependem de `pg_cron`/`pg_net` (o agendamento fica fora do SQL, em `SETUP.md` §5); `supabase/config.toml` usa Postgres 17 | revisão estática: nenhuma migration foi aplicada num projeto real |
 
 Para fechar a lacuna existe o validador **`npm run supabase:validate`**: ele testa, por HTTP, o projeto real e imprime PASS/FAIL/WARN/SKIP.
 Ele tem uma **trava**: só roda se você digitar o ref do projeto-alvo em `OLVE_VALIDATION_PROJECT_REF` e ele coincidir com a `SUPABASE_URL`
@@ -38,12 +38,12 @@ CLI="npx supabase@3.5.0"
 **1. Vincular e conferir o alvo**
 ```bash
 $CLI link --project-ref $REF
-$CLI migration list --remote=$REF          # esperado: 10 migrations locais, nenhuma aplicada ainda no remoto
+$CLI migration list --remote=$REF          # esperado: 11 migrations locais, nenhuma aplicada ainda no remoto
 ```
 
 **2. Esquema + seed** — primeiro o ensaio (não grava nada):
 ```bash
-$CLI db push --remote=$REF --dry-run       # deve listar as 10 migrations, 20261206000100 … 20261206001000
+$CLI db push --remote=$REF --dry-run       # deve listar as 11 migrations, 20261206000100 … 20261206001000
 $CLI db push --remote=$REF --include-seed  # aplica as migrations e os seeds de supabase/seed (config.toml → [db.seed])
 ```
 Alternativa se `--include-seed` falhar ou o arquivo for grande demais para o seu link: aplique só as migrations (`db push --remote=$REF`) e rode os seeds no *SQL Editor* do Dashboard, **um por vez**,
