@@ -3,6 +3,16 @@
 Estado em 2026-12-06: **nenhum build foi gerado e nada rodou em aparelho.** O ambiente do Claude não tem login no EAS, Android SDK nem aparelho.
 Os comandos e flags abaixo foram conferidos no `--help` real do `eas-cli` 28.2.0 e do Supabase CLI 3.5.0; o `expo-doctor` e o `expo prebuild` do projeto foram executados (o que provaram está em [`ANDROID.md`](ANDROID.md)). **Não foi conferido contra o serviço do EAS** (sem login): por exemplo, o nome do campo JSON do link do APK abaixo vem da documentação do EAS, não de uma execução.
 
+## 0. Atalho: APK de preview pelo GitHub Actions (sem EAS, sem conta Expo, sem custo)
+
+O workflow [`android-preview.yml`](../.github/workflows/android-preview.yml) compila um APK **arm64-v8a** no runner do GitHub (repositório público = minutos gratuitos) a cada push em `claude/**` ou manualmente
+(Actions → *Android preview (APK)* → *Run workflow*). O APK sai como **artefato do run** (retenção de 14 dias; baixar exige estar logado no GitHub). O resumo do run mostra tamanho, SHA-256, assinatura e permissões (`aapt2`).
+
+* **Assinatura:** a chave de *debug* do template do Expo. Instala e atualiza por cima de builds anteriores; **não serve para a Play Store** (para isso use o EAS, abaixo).
+* **Sem Supabase** (variáveis `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` não definidas no repositório): o app abre em **modo demonstração offline** — catálogo de cursos, aulas e exercícios corrigidos no aparelho, com progresso salvo localmente. Login, planejador, jornal, concursos e Professor IA **exigem o servidor** e não aparecem.
+  O modo é ligado só pelo workflow (`EXPO_PUBLIC_DEMO_MODE=1`); sem a flag o código e o conteúdo da demonstração **não entram** no bundle (conferido no bytecode Hermes exportado). O conteúdo embutido inclui os gabaritos — que já são públicos neste repositório.
+* **Com Supabase:** defina as duas variáveis em *Settings → Secrets and variables → Actions → Variables* (valores públicos; nunca a chave `service_role`) e rode o workflow de novo: o APK passa a usar o servidor.
+
 ## 1. O que falta, exatamente, para o EAS
 
 | # | O que falta | Quem | Como saber que está feito |

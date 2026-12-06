@@ -19,6 +19,14 @@ import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
+/**
+ * Modo demonstração (APK de preview, sem Supabase). O Metro troca `process.env.EXPO_PUBLIC_DEMO_MODE` por um literal no build e
+ * remove o ramo morto: sem a variável, NADA do demo (nem o conteúdo/gabaritos embutidos) entra no bundle. Mantenha a comparação aqui,
+ * inline, para a eliminação funcionar (não passe por `env`).
+ */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const DemoApp: React.ComponentType | null = process.env.EXPO_PUBLIC_DEMO_MODE === '1' ? require('@/features/demo/DemoApp').DemoApp : null;
+
 function Gate() {
   const { colors, scheme } = useTheme();
   useAuthBootstrap();
@@ -57,6 +65,8 @@ export default function RootLayout() {
           <QueryClientProvider client={client}>
             <Gate />
           </QueryClientProvider>
+        ) : DemoApp ? (
+          <DemoApp />
         ) : (
           <ConfigMissing />
         )}

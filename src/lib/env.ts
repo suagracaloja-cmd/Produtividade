@@ -16,4 +16,6 @@ export const env = {
   privacyUrl: httpsOnly(process.env.EXPO_PUBLIC_PRIVACY_URL),
   termsUrl: httpsOnly(process.env.EXPO_PUBLIC_TERMS_URL),
   isSupabaseConfigured: /^https?:\/\//.test(url) && anon.length > 20,
+  /** Só o APK de preview liga isto (workflow android-preview). Sem Supabase, abre o modo demonstração offline em vez da tela de configuração. */
+  demoMode: process.env.EXPO_PUBLIC_DEMO_MODE === '1',
 };
