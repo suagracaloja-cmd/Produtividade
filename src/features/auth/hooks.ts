@@ -38,3 +38,8 @@ export function usePreferences() {
   }, [q.data, setTheme, setTextSize]);
   return q;
 }
+
+export function useGoals() {
+  const uid = useUserId();
+  return useQuery({ queryKey: [...qk.goals, uid], queryFn: () => profileService.listGoals(), enabled: !!uid });
+}

@@ -47,3 +47,21 @@ export function useEnroll() {
     onSuccess: () => { void qc.invalidateQueries({ queryKey: qk.enrollments }); void qc.invalidateQueries({ queryKey: ['dashboard'] }); },
   });
 }
+
+/** Invalida tudo que depende de progresso de aprendizagem. */
+export function useInvalidateLearning() {
+  const qc = useQueryClient();
+  return () => Promise.all([
+    qc.invalidateQueries({ queryKey: qk.progress }), qc.invalidateQueries({ queryKey: qk.enrollments }), qc.invalidateQueries({ queryKey: qk.reviews }),
+    qc.invalidateQueries({ queryKey: qk.competencies }), qc.invalidateQueries({ queryKey: qk.achievements }), qc.invalidateQueries({ queryKey: ['dashboard'] }),
+  ]);
+}
+export function useLesson(id: string) {
+  return useQuery({ queryKey: qk.lesson(id), queryFn: () => learningService.getLesson(id), enabled: !!id, staleTime: 10 * 60_000 });
+}
+export function useExercises(lessonId: string) {
+  return useQuery({ queryKey: qk.exercises(lessonId), queryFn: () => learningService.listExercises(lessonId), enabled: !!lessonId, staleTime: 10 * 60_000 });
+}
+export function useAssessment(courseId: string) {
+  return useQuery({ queryKey: qk.assessment(courseId), queryFn: () => learningService.getAssessmentForCourse(courseId), enabled: !!courseId, staleTime: 10 * 60_000 });
+}

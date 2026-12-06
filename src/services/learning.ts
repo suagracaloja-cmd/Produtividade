@@ -53,6 +53,9 @@ export const learningService = {
     const rows = unwrap(await supabase.from('assessments').select('id, course_id, slug, title, description, passing_score, questions_json').eq('course_id', courseId).limit(1));
     return (rows?.[0] as Assessment | undefined) ?? null;
   },
+  async getAssessment(id: string): Promise<Assessment> {
+    return unwrap(await supabase.from('assessments').select('id, course_id, slug, title, description, passing_score, questions_json').eq('id', id).single()) as Assessment;
+  },
   async submitAssessment(assessmentId: string, answers: Record<string, unknown>): Promise<AssessmentResult> {
     return unwrap(await supabase.rpc('submit_assessment', { p_assessment_id: assessmentId, p_answers: answers }));
   },
