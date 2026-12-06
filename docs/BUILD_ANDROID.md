@@ -25,7 +25,7 @@ O workflow [`android-preview.yml`](../.github/workflows/android-preview.yml) com
 | 5 | Projeto Supabase para apontar o APK de preview | você — [`SUPABASE_VALIDATION.md`](SUPABASE_VALIDATION.md) | sem isso o app abre em “Configuração ausente” |
 
 Já pronto no repositório: `eas.json` (perfis `preview` → APK interno, ambiente `preview`; `production` → AAB, ambiente `production`, `autoIncrement`), `app.json` (`app.olve.mobile`,
-`versionCode 1`, permissão própria só `INTERNET` (+ `POST_NOTIFICATIONS` e `RECEIVE_BOOT_COMPLETED` dos lembretes locais, e `ACCESS_NETWORK_STATE` das bibliotecas), `allowBackup:false`, esquema `olve://`), `expo-doctor` com 18/20 verificações aprovadas (as 2 restantes precisam de `exp.host`/diretório do React Native e **não rodaram** no sandbox — rode na sua máquina).
+`versionCode 1`, permissão própria só `INTERNET` (+ `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` e `WAKE_LOCK` dos lembretes locais, e `ACCESS_NETWORK_STATE` das bibliotecas), `allowBackup:false`, esquema `olve://`), `expo-doctor` com 18/20 verificações aprovadas (as 2 restantes precisam de `exp.host`/diretório do React Native e **não rodaram** no sandbox — rode na sua máquina).
 
 ## 2. Configurar o EAS (uma vez)
 
@@ -84,7 +84,7 @@ scripts/android-device-check.sh olve-preview.apk      # instala e mede; sem o AP
 Grava `.device-out/<data>/relatorio.md` (ignorado pelo git) com: modelo/Android/RAM, versão instalada, **permissões realmente registradas** e as do APK (se `aapt2` existir),
 abertura a frio (mediana de 3, meta < 3 s), memória (PSS), `FATAL EXCEPTION` e erros do React Native/Hermes no logcat, e uma captura de tela.
 ⚠️ O script foi testado apenas contra um `adb` simulado (lógica de leitura das saídas); **nunca foi executado em aparelho real** — se algum campo vier vazio, abra `logcat-completo.txt` e me diga.
-Critério: 0 `FATAL EXCEPTION`; permissões = `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED` (nenhuma outra); mediana de abertura a frio < 3 s no aparelho de entrada.
+Critério: 0 `FATAL EXCEPTION`; permissões = `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK` (nenhuma outra); mediana de abertura a frio < 3 s no aparelho de entrada.
 
 ### 5.2 Comandos úteis para o checklist manual (os itens estão em [`ANDROID.md`](ANDROID.md))
 ```bash

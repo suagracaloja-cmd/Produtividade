@@ -387,7 +387,7 @@ async function main() {
       const newPassword = `Nova-${randomUUID()}`;
       let link = '';
       await check('POST /auth/v1/recover envia o e-mail de recuperação', async () => {
-        const r = await call('POST', '/auth/v1/recover', { body: { email: A.email, gotrue_meta_security: {} } });
+        const r = await call('POST', `/auth/v1/recover?redirect_to=${encodeURIComponent('olve://reset-password')}`, { body: { email: A.email, gotrue_meta_security: {} } }); // o app envia exatamente este redirectTo (services/auth.ts)
         if (r.status !== 200) return ['FAIL', `HTTP ${r.status} ${msg(r)}`];
         for (let i = 0; i < 20 && !link; i++) {
           await new Promise((res) => setTimeout(res, 500));

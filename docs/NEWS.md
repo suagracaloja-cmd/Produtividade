@@ -90,6 +90,7 @@ Como reproduzir no seu computador: `npm run news:verify`. Dentro do sandbox de b
 
 * **O que este teste prova:** o parser/normalizador lê os 14 feeds reais, as datas são as publicadas, não há data inventada e a deduplicação por URL canônica é necessária e funciona na amostra.
 * **O que ainda NÃO foi provado:** a coleta **gravando no Supabase** (Edge Function em Deno + `pg_cron`/`pg_net`, RLS de leitura no app). Por isso as 14 fontes continuam `verification_status = 'unverified'` no seed: só viram `ok` quando o pipeline real coletar com sucesso (`refreshSource`). Depois do primeiro ciclo: `select slug, verification_status, last_success_at, last_error from news_sources order by slug;`.
+* **Achado no stack real do Supabase (CI, 2026-12-06):** com a coleta gravando de verdade, 6 das 6 fontes do G1 falharam com `URI too long`: a deduplicação consultava `in.(…)` com 100 URLs de ~110 caracteres na própria URL da requisição, acima do limite de ~8 KB do gateway. Correção: os lotes agora também respeitam um orçamento de **4 000 caracteres codificados** (`chunkUrls`, com teste de regressão). Foi o primeiro defeito que só apareceu fora do PGlite/mocks.
 * Feeds mudam: a verificação vale para o instante do teste. O pipeline trata mudança futura (feed vazio/abandonado = falha visível, notícias antigas preservadas).
 
 ## Testes
