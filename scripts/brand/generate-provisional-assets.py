@@ -86,18 +86,23 @@ def main():
     play = Image.alpha_composite(solid(1024, GREEN), glyph_layer(1024, 0.56)).resize((512, 512), Image.LANCZOS)
     save(play, STORE / "play-icon-512.png")
 
-    # Play: imagem de destaque 1024×500, SEM transparência
+    # Play: imagem de destaque 1024×500, SEM transparência. O Google recomenda NÃO repetir a marca do ícone aqui
+    # (aparecem lado a lado) e manter o foco no centro, longe das zonas de corte: por isso só texto centralizado.
     W, H = 1024, 500
-    fg = Image.new("RGBA", (W, H), GREEN)
-    mark = glyph_layer(380, 0.62).convert("RGBA")
-    fg.alpha_composite(mark, (70, (H - 380) // 2))
+    fg = Image.new("RGB", (W, H), GREEN[:3])
     d = ImageDraw.Draw(fg)
-    title = ImageFont.truetype(str(FONT), 104)
-    sub = ImageFont.truetype(str(INTER), 34)
-    d.text((470, 150), "OLVE", font=title, fill=CREAM)
-    d.text((474, 285), "Estude, evolua e planeje.", font=sub, fill=LIME)
-    d.text((474, 335), "Cursos, concursos e carreira.", font=sub, fill=CREAM)
-    save(fg.convert("RGB"), STORE / "play-feature-graphic-1024x500.png")
+    title = ImageFont.truetype(str(FONT), 66)
+    sub = ImageFont.truetype(str(INTER), 30)
+
+    def centered(y, text, font, fill):
+        l, t, r, b = d.textbbox((0, 0), text, font=font)
+        assert r - l <= W * 0.8, f"texto largo demais para a zona central: {text!r} ({r - l}px)"
+        d.text(((W - (r - l)) / 2 - l, y), text, font=font, fill=fill)
+
+    centered(165, "Estude. Evolua. Planeje.", title, CREAM[:3])
+    d.rounded_rectangle((W / 2 - 48, 277, W / 2 + 48, 285), radius=4, fill=LIME[:3])
+    centered(312, "Cursos, concursos e carreira, em português", sub, LIME[:3])
+    save(fg, STORE / "play-feature-graphic-1024x500.png")
 
 
 if __name__ == "__main__":
