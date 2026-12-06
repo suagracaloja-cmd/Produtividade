@@ -23,6 +23,7 @@ mostra estado vazio e o horário/erro da última tentativa — nunca conteúdo i
 |---|---|---|
 | Duplicata no mesmo feed | descartada por URL canônica | `refresh.test.ts` |
 | Mesma matéria em duas fontes (G1 geral × política, Agência Brasil geral × editoria) | mesma URL canônica (sem `utm_*`, `fbclid`, fragmento…) → `UNIQUE(original_url)`; só a primeira entra; corrida entre execuções é absorvida por `upsert … ignoreDuplicates` | `refresh.test.ts` (“a mesma matéria em duas fontes”) |
+| Mesma matéria na capa e na editoria (G1 geral × G1 Política…) | mesma linha, mas com a categoria **mais específica**: fontes específicas são coletadas antes das gerais e, se a geral já tinha gravado, `promoteCategory` troca `geral`/`brasil` pela editoria (nunca rebaixa nem sobrescreve uma editoria já definida). O relatório de cada fonte traz `recategorized` | `refresh.test.ts` (“categoria da matéria que sai na capa e na editoria”) |
 | Mesma matéria com URLs realmente diferentes | **não** é unificada (publicadores diferentes são tratados como textos diferentes; `content_hash` existe para auditoria, sem unicidade entre fontes) | — |
 | Cache | as notícias coletadas ficam no banco; o app lê do banco (TanStack Query) e nunca da internet; resumos de IA são gravados uma vez por artigo (`news_summaries.article_id` único) | `gateway.test.ts` |
 | Frequência | `min_interval_minutes` por fonte (60–180; mínimo do banco 15) e agendador a cada 15 min; falhas dobram o intervalo (máx. 24 h) | `normalize-schedule.test.ts`, `refresh.test.ts` |
@@ -60,19 +61,39 @@ que é consequência da normalização — `<link>` vira elemento vazio em HTML 
 últimos 30 dias), então o pipeline descartaria tudo como `too_old`. Foi removido e substituído por `https://agenciabrasil.ebc.com.br/rss/saude/feed.xml`
 (`agencia-brasil-saude`, categoria `ciencia`). Esse erro de atualidade só apareceu ao conferir as datas item a item.
 
+### Teste do parser real contra os feeds reais (2026-12-06, 19:45 UTC)
+
+`npm run news:verify` rodou com **bytes originais** dos 14 feeds, usando o mesmo `fetchFeedText`/`parseFeed`/`normalizeItem` da Edge Function: **14/14 fontes com itens aceitos**.
+
+| Fonte (slug) | Itens | Aceitos | Rejeitados | Item mais recente (UTC) |
+|---|---|---|---|---|
+| agencia-brasil-ultimas | 10 | 10 | – | 2026-12-06 18:24 |
+| agencia-brasil-politica | 10 | 10 | – | 2026-12-06 18:24 |
+| agencia-brasil-economia | 10 | 10 | – | 2026-12-06 12:41 |
+| agencia-brasil-internacional | 10 | 10 | – | 2026-12-06 19:39 |
+| agencia-brasil-educacao | 10 | 10 | – | 2026-12-06 14:33 |
+| agencia-brasil-saude | 10 | 10 | – | 2026-12-05 17:34 |
+| bbc-brasil | 31 | 30 | `too_old`: 1 | 2026-12-06 19:00 |
+| g1-geral / -politica / -economia / -mundo / -tecnologia / -educacao | 100 cada | 100 cada | – | 2026-12-06 (12:18 a 19:41) |
+| camara-noticias | 20 | 20 | – | 2026-12-04 21:46 |
+
+Análise dos 710 itens aceitos (script descartável, mesmo parser; não escreve em banco):
+
+* **630 URLs canônicas únicas** → 69 URLs aparecem em mais de uma fonte (G1 capa × editoria, Agência Brasil últimas × Política/Educação). É exatamente o caso que `UNIQUE(original_url)` resolve.
+* **0** itens com data futura, **0** com mais de 30 dias aceitos, **0** links não-`https`, **0** com parâmetros de rastreamento restantes, **0** títulos curtos ou com HTML residual. `content_hash` igual com URLs diferentes: **0** (a limitação “URLs diferentes não são unificadas” não se manifestou nesta amostra).
+* Hosts finais: `g1.globo.com` 600, `agenciabrasil.ebc.com.br` 60, `www.bbc.com` 30, `www.camara.leg.br` 20 — os 4 hosts liberados a `assertSafeFeedUrl` e coerentes com as `baseUrl` das fontes.
+* **Achado → correção:** 15 das 69 matérias repetidas estavam numa fonte geral **e** numa específica; com “quem chega primeiro vence” (e coleta concorrente) uma matéria de política podia ficar como `geral` e sumir do filtro Política. Corrigido (linha “capa e editoria” acima). Outras 54 matérias saem em **duas editorias** (ex.: G1 Economia × Tecnologia, 20 casos): o app tem **uma** categoria por matéria, então vale a primeira editoria coletada — decisão simples e estável, registrada aqui; se quiser múltiplas categorias, é mudança de modelo (tabela de rótulos).
+
+Como reproduzir no seu computador: `npm run news:verify`. Dentro do sandbox de build o `fetch` nativo do Node ignora o proxy do ambiente; lá, use `NODE_USE_ENV_PROXY=1 npm run news:verify` (e os 4 hosts precisam estar liberados na rede do ambiente). Em uma máquina comum nada disso é necessário.
+
 ### Status honesto
 
-* **Todas as 14 continuam `verification_status = 'unverified'` no seed.** Só passam a `ok` quando o pipeline real coletar com sucesso (`refreshSource`).
-* **Teste do parser real contra os feeds reais** (o que falta): rode na sua máquina, com internet,
-  `npm run news:verify` (ou `npm run news:verify -- g1-economia`). O script usa o mesmo `parseFeed`/`normalizeItem` da Edge Function, não escreve em nenhum banco
-  e imprime, por fonte, itens lidos/aceitos/rejeitados (com motivo) e a data do mais recente; sai com código 1 se alguma fonte não tiver nenhum item aceito.
-  **Ele ainda não foi executado com sucesso por nós**: em 2026-12-06 rodamos `npm run news:verify` no sandbox e as 14 fontes deram `fetch failed`; `curl` confirmou que o
-  proxy de saída do sandbox recusa o túnel para esses hosts (`CONNECT … 403`) — é política do ambiente, não defeito das fontes, e não foi contornada. Sem esse resultado,
-  "fontes verificadas" vale só para disponibilidade e atualidade (verificação externa acima).
-* Após o primeiro ciclo no Supabase: `select slug, verification_status, last_success_at, last_error from news_sources order by slug;`.
+* **O que este teste prova:** o parser/normalizador lê os 14 feeds reais, as datas são as publicadas, não há data inventada e a deduplicação por URL canônica é necessária e funciona na amostra.
+* **O que ainda NÃO foi provado:** a coleta **gravando no Supabase** (Edge Function em Deno + `pg_cron`/`pg_net`, RLS de leitura no app). Por isso as 14 fontes continuam `verification_status = 'unverified'` no seed: só viram `ok` quando o pipeline real coletar com sucesso (`refreshSource`). Depois do primeiro ciclo: `select slug, verification_status, last_success_at, last_error from news_sources order by slug;`.
+* Feeds mudam: a verificação vale para o instante do teste. O pipeline trata mudança futura (feed vazio/abandonado = falha visível, notícias antigas preservadas).
 
 ## Testes
 
 `supabase/functions/_shared/news/__tests__` cobre: parser (RSS/Atom/RDF, CDATA, entidades), normalização/canonicalização, datas, deduplicação,
 frequência/backoff, falha preservando notícias antigas, **feed vazio/abandonado = falha**, download seguro (redirecionamentos revalidados, laço, limite de bytes, charset),
-catálogo de fontes (14, slugs e URLs únicos, anti-SSRF, frequência válida, G1 Ciência fora). **Não** foi testada contra feeds reais em bytes originais (rede bloqueada no build): use `npm run news:verify`.
+catálogo de fontes (14, slugs e URLs únicos, anti-SSRF, frequência válida, G1 Ciência fora). A coleta contra feeds reais é verificada à parte por `npm run news:verify` (resultado acima); o teste automatizado usa feeds simulados.

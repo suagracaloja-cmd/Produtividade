@@ -1,4 +1,11 @@
 export const MAX_FAILURES_BEFORE_DISABLE = 12;
+
+/**
+ * Categorias de fontes "gerais" (capa/últimas). Uma mesma matéria costuma sair no feed geral e no da editoria; como
+ * `original_url` é único, só uma linha existe — e ela deve carregar a categoria MAIS específica, nunca a geral.
+ */
+export const GENERIC_CATEGORIES = ['geral', 'brasil'] as const;
+export const isGenericCategory = (category: string) => (GENERIC_CATEGORIES as readonly string[]).includes(category);
 const DAY = 24 * 60;
 
 export interface SchedulableSource {

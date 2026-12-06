@@ -1,5 +1,6 @@
 import type { ArticleRow } from './normalize.ts';
 import type { NewsSourceRow, NewsStore } from './refresh.ts';
+import { GENERIC_CATEGORIES } from './schedule.ts';
 
 /** Subconjunto estrutural do cliente supabase-js usado aqui (evita acoplar o módulo ao pacote e facilita testes). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -33,6 +34,15 @@ export function supabaseNewsStore(client: SupabaseLike): NewsStore {
       for (const part of chunks(rows, CHUNK)) {
         // ignoreDuplicates: uma corrida entre execuções não derruba a coleta (UNIQUE em original_url e em source+external_id)
         const data = must(await client.from('news_articles').upsert(part, { onConflict: 'original_url', ignoreDuplicates: true }).select('id')) as { id: string }[] | null;
+        n += data?.length ?? 0;
+      }
+      return n;
+    },
+    async promoteCategory(urls, category) {
+      let n = 0;
+      for (const part of chunks(urls, CHUNK)) {
+        // só linhas ainda em categoria geral: uma categoria específica já definida nunca é sobrescrita (idempotente)
+        const data = must(await client.from('news_articles').update({ category }).in('original_url', part).in('category', [...GENERIC_CATEGORIES]).select('id')) as { id: string }[] | null;
         n += data?.length ?? 0;
       }
       return n;

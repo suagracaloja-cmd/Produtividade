@@ -17,6 +17,11 @@ function memoryStore(sources: NewsSourceRow[], preset: string[] = []) {
     async listSources() { return [...state.values()]; },
     async existingUrls(urls) { return new Set(urls.filter((u) => articles.has(u))); },
     async insertArticles(rows) { rows.forEach((r) => articles.set(r.original_url, r)); return rows.length; },
+    async promoteCategory(urls, category) {
+      let n = 0;
+      for (const u of urls) { const a = articles.get(u); if (a && (a.category === 'geral' || a.category === 'brasil')) { a.category = category; n++; } }
+      return n;
+    },
     async markSuccess(id, at) { Object.assign(state.get(id)!, { last_fetched_at: at.toISOString(), consecutive_failures: 0, last_error: null, verification: 'ok' }); },
     async markFailure(id, at, error, failures, disable) { Object.assign(state.get(id)!, { last_fetched_at: at.toISOString(), last_error: error, consecutive_failures: failures, verification: 'failing', ...(disable ? { is_active: false } : {}) }); },
   };
@@ -147,7 +152,60 @@ describe('refreshAll — saúde das fontes e deduplicação', () => {
   });
 });
 
+describe('refreshAll — categoria da matéria que sai na capa e na editoria', () => {
+  const link = 'https://feed.test/m/1';
+  const feedOf = (url: string) => rss(`<item><title>Matéria que sai na capa e na editoria</title><link>${link}</link><guid>${link}</guid><pubDate>2026-03-10T10:00:00Z</pubDate></item>`).replace('<title>t</title>', `<title>${url}</title>`);
+  const geral = src({ id: 'g', slug: 'capa', feed_url: 'https://feed.test/capa.xml', category: 'geral' });
+  const pol = src({ id: 'p', slug: 'pol', feed_url: 'https://feed.test/pol.xml', category: 'politica' });
+  const eco = src({ id: 'e', slug: 'eco', feed_url: 'https://feed.test/eco.xml', category: 'economia' });
+  const fetchText = async (url: string) => ({ status: 200, text: feedOf(url) });
+
+  it('no mesmo ciclo, a editoria vence a capa mesmo que a capa seja listada (e coletada) primeiro', async () => {
+    const m = memoryStore([geral, pol]);
+    await refreshAll({ store: m.store, now: () => NOW, fetchText }, { force: true, concurrency: 1 });
+    expect(m.articles.get(link)!.category).toBe('politica');
+  });
+
+  it('capa coletada em um ciclo anterior: a editoria depois PROMOVE a categoria e reporta recategorized', async () => {
+    const m = memoryStore([geral, pol]);
+    await refreshAll({ store: m.store, now: () => NOW, fetchText }, { force: true, onlySlug: 'capa' });
+    expect(m.articles.get(link)!.category).toBe('geral');
+    const r = await refreshAll({ store: m.store, now: () => NOW, fetchText }, { force: true, onlySlug: 'pol' });
+    expect(m.articles.get(link)!.category).toBe('politica');
+    expect(r.sources[0]).toMatchObject({ outcome: 'ok', inserted: 0, duplicates: 1, recategorized: 1 });
+  });
+
+  it('a capa nunca rebaixa uma editoria, e a segunda editoria não sobrescreve a primeira (estável)', async () => {
+    const m = memoryStore([geral, pol, eco]);
+    await refreshAll({ store: m.store, now: () => NOW, fetchText }, { force: true, onlySlug: 'pol' });
+    await refreshAll({ store: m.store, now: () => NOW, fetchText }, { force: true, onlySlug: 'capa' });
+    await refreshAll({ store: m.store, now: () => NOW, fetchText }, { force: true, onlySlug: 'eco' });
+    expect(m.articles.get(link)!.category).toBe('politica');
+  });
+
+  it('erro ao recategorizar não derruba a coleta (refinamento, não requisito)', async () => {
+    const m = memoryStore([geral, pol]);
+    await refreshAll({ store: m.store, now: () => NOW, fetchText }, { force: true, onlySlug: 'capa' });
+    m.store.promoteCategory = async () => { throw new Error('boom'); };
+    const r = await refreshAll({ store: m.store, now: () => NOW, fetchText }, { force: true, onlySlug: 'pol' });
+    expect(r.sources[0]).toMatchObject({ outcome: 'ok', recategorized: 0 });
+    expect(m.state.get('p')).toMatchObject({ verification: 'ok' });
+  });
+});
+
 describe('supabaseNewsStore (contra um cliente simulado)', () => {
+  it('promoteCategory só atualiza linhas ainda em categoria geral, em lotes', async () => {
+    const calls: { set?: unknown; inCols: [string, string[]][] }[] = [];
+    const client = { from: () => { const c: { set?: unknown; inCols: [string, string[]][] } = { inCols: [] }; calls.push(c); const chain: any = { update: (u: unknown) => { c.set = u; return chain; }, in: (col: string, v: string[]) => { c.inCols.push([col, v]); return chain; }, select: async () => ({ data: [{ id: 'x' }], error: null }) }; return chain; } };
+    const urls = Array.from({ length: 250 }, (_, i) => `https://feed.test/m/${i}`);
+    const n = await supabaseNewsStore(client).promoteCategory(urls, 'politica');
+    expect(n).toBe(3); // 3 lotes de ≤ 100, um "id" simulado por lote
+    expect(calls).toHaveLength(3);
+    for (const c of calls) {
+      expect(c.set).toEqual({ category: 'politica' });
+      expect(c.inCols[1]).toEqual(['category', ['geral', 'brasil']]);
+    }
+  });
   it('propaga erros do PostgREST como exceção', async () => {
     const client = { from: () => ({ select: async () => ({ data: null, error: { message: 'permission denied' } }) }) };
     await expect(supabaseNewsStore(client).listSources()).rejects.toThrow('permission denied');
