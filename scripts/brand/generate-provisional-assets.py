@@ -10,6 +10,7 @@ docs/PUBLICACAO_CHECKLIST.md) — ou ajuste as constantes abaixo e rode de novo.
 Uso (na raiz do repositório; precisa de Pillow e de `npm install` feito, por causa da fonte):
     python3 scripts/brand/generate-provisional-assets.py
 """
+import math
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -45,6 +46,17 @@ def glyph_layer(size: int, glyph_height_ratio: float, color=CREAM, dot=True) -> 
     return layer
 
 
+def assert_in_safe_zone(layer: Image.Image, name: str) -> None:
+    """Falha se algum pixel opaco ficar fora do círculo de segurança do ícone adaptativo (diâmetro 66/108 do lado)."""
+    alpha = layer.split()[-1]
+    w, h = layer.size
+    px = alpha.load()
+    limit = w * 66 / 108 / 2
+    far = max(math.hypot(x - w / 2, y - h / 2) for y in range(0, h, 2) for x in range(0, w, 2) if px[x, y] > 128)
+    print(f"  zona segura de {name}: pixel mais distante {far:.0f}px, limite {limit:.0f}px")
+    assert far <= limit, f"{name}: desenho fora da zona segura ({far:.0f}px > {limit:.0f}px)"
+
+
 def solid(size: int, color) -> Image.Image:
     return Image.new("RGBA", (size, size), color)
 
@@ -68,11 +80,15 @@ def main():
     icon = Image.alpha_composite(solid(1024, GREEN), glyph_layer(1024, 0.56))
     save(icon, IMG / "icon.png", flatten=True)
 
-    # Android adaptativo: 1024², zona segura = círculo central de 66/108 ≈ 61% → glifo com ≈ 54% da altura (pixel mais distante ≈ 280 px < 313 px de raio seguro, em 1024²)
+    # Android adaptativo: 1024², zona segura = círculo central de 66/108 ≈ 61% → glifo com 50% da altura (pixel mais distante ≈ 260 px < 313 px de raio seguro, em 1024²)
     save(solid(1024, GREEN), IMG / "android-icon-background.png")
-    save(glyph_layer(1024, 0.54), IMG / "android-icon-foreground.png")
+    foreground = glyph_layer(1024, 0.50)
+    assert_in_safe_zone(foreground, "android-icon-foreground")
+    save(foreground, IMG / "android-icon-foreground.png")
     # monocromático (Android 13 "ícones temáticos"): só a silhueta, sem o ponto de acento; o sistema pinta a cor
-    save(glyph_layer(1024, 0.54, color=(255, 255, 255, 255), dot=False), IMG / "android-icon-monochrome.png")
+    mono = glyph_layer(1024, 0.50, color=(255, 255, 255, 255), dot=False)
+    assert_in_safe_zone(mono, "android-icon-monochrome")
+    save(mono, IMG / "android-icon-monochrome.png")
 
     # splash: glifo creme sobre transparente (o plugin aplica o fundo #0E3B2E); quadrado para escalar sem distorcer
     save(glyph_layer(1024, 0.62), IMG / "splash-icon.png")

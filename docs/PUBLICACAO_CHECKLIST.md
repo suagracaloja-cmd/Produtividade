@@ -75,7 +75,7 @@ genérico; splash em branco). Um APK de preview sairia assim. Agora são um “O
 `#CDE88A` (tokens de `src/theme/tokens.ts`). **Não é a marca definitiva — é um substituto digno para teste.** Como trocar:
 
 * Substitua os arquivos mantendo nomes e tamanhos, **ou** ajuste as constantes do script e rode `python3 scripts/brand/generate-provisional-assets.py` (precisa de Pillow e `npm install`).
-* `icon.png` 1024² **sem transparência** (iOS); camadas adaptativas do Android 1024² com o desenho **dentro do círculo central de 66/108 ≈ 61 %** (o script mede: pixel mais distante a 280 px do centro, limite 313 px);
+* `icon.png` 1024² **sem transparência** (iOS); camadas adaptativas do Android 1024² com o desenho **dentro do círculo central de 66/108 ≈ 61 %** (o script mede e **falha** se sair: pixel mais distante a ≈ 260 px do centro, limite 313 px);
   `android-icon-monochrome.png` só silhueta (o Android 13+ pinta a cor do tema); `splash-icon.png` desenho sobre transparente (o fundo `#0E3B2E` vem do `app.json`); `favicon.png` 48².
 * `app.json › expo-splash-screen › imageWidth` passou de 76 para 200 junto com o novo splash (o PNG anterior era 228×213 em branco).
 * Se a marca definitiva tiver outra cor de fundo, altere também `android.adaptiveIcon.backgroundColor` e o `backgroundColor` do splash no `app.json`.
