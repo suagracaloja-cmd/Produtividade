@@ -28,6 +28,18 @@ export default function AppLayout() {
         <Stack.Screen name="review" options={{ title: 'Revisão' }} />
         <Stack.Screen name="assessment/[courseId]" options={{ title: 'Avaliação' }} />
         <Stack.Screen name="assessment/result/[id]" options={{ title: 'Resultado' }} />
+        <Stack.Screen name="planner" options={{ title: 'Planejamento' }} />
+        <Stack.Screen name="diagnostic" options={{ title: 'Diagnóstico' }} />
+        <Stack.Screen name="politics" options={{ title: 'Ciência Política' }} />
+        <Stack.Screen name="personal" options={{ title: 'Desenvolvimento pessoal' }} />
+        <Stack.Screen name="portfolio" options={{ title: 'Portfólio' }} />
+        <Stack.Screen name="concursos/index" options={{ title: 'Concursos' }} />
+        <Stack.Screen name="concursos/[id]" options={{ title: 'Concurso' }} />
+        <Stack.Screen name="concursos/practice" options={{ title: 'Simulado' }} />
+        <Stack.Screen name="concursos/errors" options={{ title: 'Caderno de erros' }} />
+        <Stack.Screen name="practice/index" options={{ title: 'Laboratório de prática' }} />
+        <Stack.Screen name="practice/[kind]" options={{ title: 'Prática' }} />
+        <Stack.Screen name="practice/prompt/[id]" options={{ title: 'Exercício de prática' }} />
       </Stack.Protected>
     </Stack>
   );

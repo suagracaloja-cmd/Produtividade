@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { Badge, Card, Chip, EmptyState, ErrorState, Loading, ProgressBar, Screen, Text } from '@/components/ui';
 import { useLearningState } from '@/features/learning/hooks';
+import { ToolsGrid } from '@/features/tools/ToolsGrid';
 import { formatMinutes } from '@/lib/format';
 
 const DIFFICULTY = { beginner: 'Iniciante', intermediate: 'Intermediário', advanced: 'Avançado' } as const;
@@ -49,6 +50,7 @@ export default function Learn() {
           </Card>
         );
       })}
+      <ToolsGrid />
     </Screen>
   );
 }

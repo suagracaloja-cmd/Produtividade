@@ -88,7 +88,7 @@ export default function Dashboard() {
       {notice ? <Banner tone={notice.tone} message={notice.text} /> : null}
 
       <View style={{ gap: 8 }}>
-        <SectionHeader title="Seu dia" />
+        <SectionHeader title="Seu dia" action="Planejamento" onAction={() => router.push('/planner')} />
         <Card>
           {tasks.isLoading ? <Text color="textMuted">Carregando tarefas…</Text> : null}
           {tasks.isError ? <ErrorState error={tasks.error} onRetry={() => tasks.refetch()} /> : null}

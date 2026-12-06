@@ -27,6 +27,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" options={{ title: 'Início', tabBarIcon: tab('home-outline', 'home'), tabBarButtonTestID: 'tab-home' }} />
       <Tabs.Screen name="learn" options={{ title: 'Aprender', tabBarIcon: tab('school-outline', 'school'), tabBarButtonTestID: 'tab-learn' }} />
       <Tabs.Screen name="news" options={{ title: 'Notícias', tabBarIcon: tab('newspaper-outline', 'newspaper'), tabBarButtonTestID: 'tab-news' }} />
+      <Tabs.Screen name="tutor" options={{ title: 'Professor IA', tabBarIcon: tab('sparkles-outline', 'sparkles'), tabBarButtonTestID: 'tab-tutor' }} />
       <Tabs.Screen name="profile" options={{ title: 'Perfil', tabBarIcon: tab('person-outline', 'person'), tabBarButtonTestID: 'tab-profile' }} />
     </Tabs>
   );
