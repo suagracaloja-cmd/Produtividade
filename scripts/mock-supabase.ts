@@ -4,6 +4,8 @@
  *
  *   npm run dev:mock   →  http://127.0.0.1:54321
  *
+ * Também atende o essencial do Storage (upload/URL assinada/remoção) com as políticas RLS reais de `storage.objects`; os bytes ficam em memória.
+ *
  * O que NÃO é: um Supabase de verdade. Não valida assinatura de JWT, não envia e-mails (cadastro é
  * confirmado automaticamente) e não executa Edge Functions (o ai-gateway responde 501 `ai_not_configured`,
  * exatamente como a função real sem provedor). Use APENAS em desenvolvimento/verificação.

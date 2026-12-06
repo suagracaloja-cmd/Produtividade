@@ -77,6 +77,24 @@ const count = async (table: string, query: string, token: string): Promise<numbe
   return asArray(await rest('GET', table, `select=id${query ? '&' + query : ''}`, { token })).length;
 };
 
+/** PNG 8×8 válido (imagem de teste do avatar). */
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGPgs9bDihiGlgQAmG0dwWwAlagAAAAASUVORK5CYII=', 'base64');
+interface SResp { status: number; body: any; bytes: number }
+/** Storage do Supabase (corpo binário). `body` JSON é enviado como JSON. */
+async function storage(method: string, path: string, opts: { token?: string; raw?: Buffer; json?: unknown; contentType?: string; upsert?: boolean; timeoutMs?: number } = {}): Promise<SResp> {
+  const headers: Record<string, string> = { apikey: ANON };
+  if (opts.token) headers.authorization = `Bearer ${opts.token}`;
+  let body: BodyInit | undefined;
+  if (opts.raw) { body = opts.raw as unknown as BodyInit; headers['content-type'] = opts.contentType ?? 'application/octet-stream'; if (opts.upsert) headers['x-upsert'] = 'true'; }
+  else if (opts.json !== undefined) { body = JSON.stringify(opts.json); headers['content-type'] = 'application/json'; }
+  const res = await fetch(`${BASE}/storage/v1${path}`, { method, headers, body, signal: AbortSignal.timeout(opts.timeoutMs ?? 30_000) });
+  const buf = Buffer.from(await res.arrayBuffer());
+  let parsed: any = null;
+  try { parsed = JSON.parse(buf.toString('utf8')); } catch { /* binário ou vazio */ }
+  return { status: res.status, body: parsed, bytes: buf.length };
+}
+const smsg = (r: SResp) => JSON.stringify(r.body ?? '').slice(0, 160);
+
 interface Account { label: string; email: string; password: string; token: string; refresh: string; id: string; created: boolean }
 
 async function acquire(label: 'A' | 'B'): Promise<Account | null> {
@@ -287,6 +305,118 @@ async function main() {
         await check('artigos foram gravados e são legíveis por usuários', async () => { const n = await count('news_articles', '', A.token); return n > 0 ? ['PASS', `${n} artigos`] : ['FAIL', 'nenhum artigo']; });
         await check('segunda coleta sem force respeita o intervalo mínimo (não duplica)', async () => { const r = await nr(CRON, {}, 150_000); return r.status === 200 && r.body?.inserted === 0 ? ['PASS', `skipped=${r.body.skipped}`] : ['FAIL', `HTTP ${r.status} inserted=${r.body?.inserted}`]; });
         await check('status das fontes reflete a coleta', async () => { const r = await rpc('get_news_status', {}, A.token); return r.status === 200 && r.body?.sources_ok > 0 ? ['PASS', JSON.stringify(r.body).slice(0, 140)] : ['FAIL', msg(r)]; });
+      }
+    }
+
+    // ----------------------------------------------------------------------------------------------
+    section('7b. Busca, histórico, lembretes e foto de perfil (migration 0011)');
+    await check('anon não executa search_content nem learning_history', async () => {
+      const a = await rpc('search_content', { p_query: 'programação' }); const b = await rpc('learning_history', {});
+      return a.status >= 400 && b.status >= 400 ? ['PASS', `HTTP ${a.status}/${b.status}`] : ['FAIL', `HTTP ${a.status}/${b.status}`];
+    });
+    await check('search_content acha cursos e aulas', async () => {
+      const r = await rpc('search_content', { p_query: 'programação' }, A.token);
+      const kinds = new Set(asArray(r).map((h) => h.kind));
+      return r.status === 200 && asArray(r).length > 0 && kinds.has('course') ? ['PASS', `${asArray(r).length} resultados (${[...kinds].join(',')})`] : ['FAIL', `HTTP ${r.status} ${msg(r)}`];
+    });
+    await check('a busca ignora acentos e maiúsculas ("PROGRAMACAO" = "programação")', async () => {
+      const a = asArray(await rpc('search_content', { p_query: 'programação', p_limit: 50 }, A.token)).length;
+      const b = asArray(await rpc('search_content', { p_query: 'PROGRAMACAO', p_limit: 50 }, A.token)).length;
+      return a > 0 && a === b ? ['PASS', `${a} = ${b}`] : ['FAIL', `${a} × ${b}`];
+    });
+    await check('curingas digitados são texto literal ("%%" não casa tudo)', async () => { const r = await rpc('search_content', { p_query: '%%' }, A.token); return r.status === 200 && asArray(r).length === 0 ? true : ['FAIL', `HTTP ${r.status}, ${asArray(r).length} resultados`]; });
+    await check('consulta curta demais é recusada com olve:invalid_input', async () => { const r = await rpc('search_content', { p_query: 'a' }, A.token); return r.status >= 400 && /olve:invalid_input/.test(msg(r)) ? ['PASS', `HTTP ${r.status}`] : ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+    await check('learning_history lista as ações do próprio usuário e só dele', async () => {
+      const a = await rpc('learning_history', { p_limit: 50 }, A.token); const b = await rpc('learning_history', { p_limit: 50 }, B.token);
+      const kinds = new Set(asArray(a).map((e) => e.kind));
+      return a.status === 200 && asArray(a).length > 0 && b.status === 200 && asArray(b).length === 0 ? ['PASS', `A: ${asArray(a).length} eventos (${[...kinds].join(',')}); B: 0`] : ['FAIL', `A HTTP ${a.status} ${asArray(a).length}; B HTTP ${b.status} ${asArray(b).length}`];
+    });
+    await check('lembrete: A grava o horário; valor fora de 0–1439 e a linha de B são recusados', async () => {
+      const ok = await rest('PATCH', 'user_preferences', `user_id=eq.${A.id}`, { token: A.token, body: { reminder_minutes: 540, notifications_enabled: true }, headers: { prefer: 'return=representation' } });
+      const bad = await rest('PATCH', 'user_preferences', `user_id=eq.${A.id}`, { token: A.token, body: { reminder_minutes: 1500 } });
+      await rest('PATCH', 'user_preferences', `user_id=eq.${A.id}`, { token: B.token, body: { reminder_minutes: 5 } });
+      const now = asArray(await rest('GET', 'user_preferences', `select=reminder_minutes,notifications_enabled&user_id=eq.${A.id}`, { token: A.token }))[0];
+      return asArray(ok).length === 1 && bad.status >= 400 && now?.reminder_minutes === 540 && now?.notifications_enabled === true ? ['PASS', `HTTP ${bad.status} para 1500`] : ['FAIL', `ok=${asArray(ok).length} bad=${bad.status} agora=${JSON.stringify(now)}`];
+    });
+
+    const myPath = `${A.id}/avatar`;
+    await check('Storage: anon não envia foto', async () => { const r = await storage('POST', `/object/avatars/${myPath}`, { raw: PNG, contentType: 'image/png' }); return r.status >= 400 ? ['PASS', `HTTP ${r.status}`] : ['FAIL', `HTTP ${r.status}`]; });
+    await check('Storage: A envia a própria foto (png) em <uid>/avatar', async () => { const r = await storage('POST', `/object/avatars/${myPath}`, { token: A.token, raw: PNG, contentType: 'image/png', upsert: true }); return r.status === 200 ? ['PASS', smsg(r)] : ['FAIL', `HTTP ${r.status} ${smsg(r)}`]; });
+    await check('Storage: reenviar (upsert) substitui sem erro', async () => { const r = await storage('POST', `/object/avatars/${myPath}`, { token: A.token, raw: PNG, contentType: 'image/png', upsert: true }); return r.status === 200 ? true : ['FAIL', `HTTP ${r.status} ${smsg(r)}`]; });
+    await check('Storage: URL assinada de A entrega a imagem enviada', async () => {
+      const r = await storage('POST', `/object/sign/avatars/${myPath}`, { token: A.token, json: { expiresIn: 60 } });
+      const signed = r.body?.signedURL as string | undefined;
+      if (r.status !== 200 || !signed) return ['FAIL', `HTTP ${r.status} ${smsg(r)}`];
+      const img = await fetch(signed.startsWith('http') ? signed : `${BASE}/storage/v1${signed}`);
+      const bytes = Buffer.from(await img.arrayBuffer());
+      return img.status === 200 && bytes.equals(PNG) ? ['PASS', `${bytes.length} bytes idênticos`] : ['FAIL', `HTTP ${img.status}, ${bytes.length} bytes`];
+    });
+    await check('Storage: o bucket é privado (sem token não há leitura direta)', async () => { const r = await storage('GET', `/object/avatars/${myPath}`); const pub = await storage('GET', `/object/public/avatars/${myPath}`); return r.status >= 400 && pub.status >= 400 ? ['PASS', `HTTP ${r.status}/${pub.status}`] : ['FAIL', `HTTP ${r.status}/${pub.status}`]; });
+    await check('Storage: B não consegue assinar nem baixar a foto de A', async () => {
+      const sign = await storage('POST', `/object/sign/avatars/${myPath}`, { token: B.token, json: { expiresIn: 60 } });
+      const get = await storage('GET', `/object/authenticated/avatars/${myPath}`, { token: B.token });
+      return sign.status >= 400 && get.status >= 400 ? ['PASS', `HTTP ${sign.status}/${get.status}`] : ['FAIL', `sign ${sign.status}, get ${get.status}`];
+    });
+    await check('Storage: B não grava na pasta de A e A não grava fora de <uid>/avatar', async () => {
+      const intoA = await storage('POST', `/object/avatars/${myPath}`, { token: B.token, raw: PNG, contentType: 'image/png', upsert: true });
+      const elsewhere = await storage('POST', `/object/avatars/${A.id}/outra-coisa`, { token: A.token, raw: PNG, contentType: 'image/png' });
+      const intoB = await storage('POST', `/object/avatars/${B.id}/avatar`, { token: A.token, raw: PNG, contentType: 'image/png', upsert: true });
+      return intoA.status >= 400 && elsewhere.status >= 400 && intoB.status >= 400 ? ['PASS', `HTTP ${intoA.status}/${elsewhere.status}/${intoB.status}`] : ['FAIL', `B→A ${intoA.status}, fora ${elsewhere.status}, A→B ${intoB.status}`];
+    });
+    await check('Storage: tipo não permitido (text/plain) é recusado', async () => { const r = await storage('POST', `/object/avatars/${myPath}`, { token: A.token, raw: Buffer.from('não sou imagem'), contentType: 'text/plain', upsert: true }); return r.status >= 400 ? ['PASS', `HTTP ${r.status}`] : ['FAIL', `HTTP ${r.status}`]; });
+    await check('Storage: arquivo acima de 2 MB é recusado', async () => { const r = await storage('POST', `/object/avatars/${myPath}`, { token: A.token, raw: Buffer.alloc(2 * 1024 * 1024 + 1, 1), contentType: 'image/png', upsert: true, timeoutMs: 60_000 }); return r.status >= 400 ? ['PASS', `HTTP ${r.status}`] : ['FAIL', `HTTP ${r.status}`]; });
+    await check('perfil: avatar_path só aceita a própria pasta (CHECK) e B não altera o de A', async () => {
+      const own = await rest('PATCH', 'profiles', `id=eq.${A.id}`, { token: A.token, body: { avatar_path: myPath, avatar_updated_at: new Date().toISOString() }, headers: { prefer: 'return=representation' } });
+      const alheio = await rest('PATCH', 'profiles', `id=eq.${A.id}`, { token: A.token, body: { avatar_path: `${B.id}/avatar` } });
+      await rest('PATCH', 'profiles', `id=eq.${A.id}`, { token: B.token, body: { avatar_path: null } });
+      const now = asArray(await rest('GET', 'profiles', `select=avatar_path&id=eq.${A.id}`, { token: A.token }))[0]?.avatar_path;
+      return asArray(own).length === 1 && alheio.status >= 400 && now === myPath ? ['PASS', `HTTP ${alheio.status} para o caminho alheio`] : ['FAIL', `own=${asArray(own).length} alheio=${alheio.status} agora=${now}`];
+    });
+    await check('Storage: A remove a própria foto e a URL assinada deixa de existir', async () => {
+      const del = await storage('DELETE', '/object/avatars', { token: A.token, json: { prefixes: [myPath] } });
+      const sign = await storage('POST', `/object/sign/avatars/${myPath}`, { token: A.token, json: { expiresIn: 60 } });
+      await rest('PATCH', 'profiles', `id=eq.${A.id}`, { token: A.token, body: { avatar_path: null, avatar_updated_at: null } });
+      return del.status === 200 && sign.status >= 400 ? ['PASS', `remoção HTTP ${del.status}; assinatura HTTP ${sign.status}`] : ['FAIL', `remoção ${del.status} ${smsg(del)}; assinatura ${sign.status}`];
+    });
+
+    // ----------------------------------------------------------------------------------------------
+    section('7c. Recuperação de senha (e-mail real do stack local)');
+    const MAILPIT = (process.env.MAILPIT_URL ?? '').replace(/\/+$/, '');
+    if (!MAILPIT) record('recuperar senha ponta a ponta', 'SKIP', 'informe MAILPIT_URL (stack local: http://127.0.0.1:54324) para ler o e-mail de recuperação');
+    else {
+      const newPassword = `Nova-${randomUUID()}`;
+      let link = '';
+      await check('POST /auth/v1/recover envia o e-mail de recuperação', async () => {
+        const r = await call('POST', '/auth/v1/recover', { body: { email: A.email, gotrue_meta_security: {} } });
+        if (r.status !== 200) return ['FAIL', `HTTP ${r.status} ${msg(r)}`];
+        for (let i = 0; i < 20 && !link; i++) {
+          await new Promise((res) => setTimeout(res, 500));
+          const list = await (await fetch(`${MAILPIT}/api/v1/messages`)).json().catch(() => null) as any;
+          const m = (list?.messages ?? []).find((x: any) => (x.To ?? []).some((t: any) => String(t.Address).toLowerCase() === A.email.toLowerCase()));
+          if (!m) continue;
+          const body = await (await fetch(`${MAILPIT}/api/v1/message/${m.ID}`)).json() as any;
+          link = /https?:\/\/[^\s"'<>]+\/auth\/v1\/verify\?[^\s"'<>]+/.exec(String(body.HTML ?? '') + ' ' + String(body.Text ?? ''))?.[0]?.replace(/&amp;/g, '&') ?? '';
+        }
+        return link ? ['PASS', 'e-mail recebido com o link de recuperação'] : ['FAIL', 'nenhum e-mail para a conta chegou ao Mailpit'];
+      });
+      if (link) {
+        let recoveryToken = '';
+        await check('o link de recuperação devolve uma sessão de recuperação (redirect com access_token)', async () => {
+          const res = await fetch(link, { redirect: 'manual', headers: { apikey: ANON } });
+          const loc = res.headers.get('location') ?? '';
+          const frag = new URLSearchParams(loc.split('#')[1] ?? '');
+          recoveryToken = frag.get('access_token') ?? '';
+          return recoveryToken && frag.get('type') === 'recovery' && loc.startsWith('olve://reset-password') ? ['PASS', `redireciona para ${loc.split('#')[0]}`] : ['FAIL', `HTTP ${res.status} Location=${loc.slice(0, 120)}`];
+        });
+        if (recoveryToken) {
+          await check('PUT /auth/v1/user define a nova senha', async () => { const r = await call('PUT', '/auth/v1/user', { token: recoveryToken, body: { password: newPassword } }); return r.status === 200 ? true : ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+          await check('a senha antiga deixa de valer e a nova entra', async () => {
+            const old = await call('POST', '/auth/v1/token?grant_type=password', { body: { email: A.email, password: A.password } });
+            const now = await call('POST', '/auth/v1/token?grant_type=password', { body: { email: A.email, password: newPassword } });
+            if (now.status === 200 && now.body?.access_token) { A.token = now.body.access_token; A.password = newPassword; }
+            return old.status >= 400 && now.status === 200 ? ['PASS', `antiga HTTP ${old.status}; nova HTTP ${now.status}`] : ['FAIL', `antiga ${old.status}; nova ${now.status} ${msg(now)}`];
+          });
+        }
       }
     }
 
