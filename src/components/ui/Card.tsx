@@ -15,7 +15,7 @@ export function Card({ tone = 'surface', onPress, padded = true, style, children
   const base = [styles.card, { backgroundColor: bg, borderRadius: radius.lg, borderColor: tone === 'hero' ? colors.hero : colors.border }, padded && styles.padded, style];
   if (onPress) {
     return (
-      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} style={({ pressed }) => [base, { opacity: pressed ? 0.9 : 1 }]}>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} testID={rest.testID} style={({ pressed }) => [base, { opacity: pressed ? 0.9 : 1 }]}>
         {children}
       </Pressable>
     );
