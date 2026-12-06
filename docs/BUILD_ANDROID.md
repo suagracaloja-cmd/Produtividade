@@ -6,7 +6,8 @@ Os comandos e flags abaixo foram conferidos no `--help` real do `eas-cli` 28.2.0
 ## 0. Atalho: APK de preview pelo GitHub Actions (sem EAS, sem conta Expo, sem custo)
 
 O workflow [`android-preview.yml`](../.github/workflows/android-preview.yml) compila um APK **arm64-v8a** no runner do GitHub (repositório público = minutos gratuitos) a cada push em `claude/**` ou manualmente
-(Actions → *Android preview (APK)* → *Run workflow*). O APK sai como **artefato do run** (retenção de 14 dias; baixar exige estar logado no GitHub). O resumo do run mostra tamanho, SHA-256, assinatura e permissões (`aapt2`).
+(Actions → *Android preview (APK)* → *Run workflow*). O APK sai como **artefato do run** (retenção de 14 dias; baixar exige estar logado no GitHub) e também como **pré-lançamento público** com link fixo, sem login:
+`https://github.com/<dono>/<repositório>/releases/download/preview-latest/olve-preview.apk` (substituído a cada build; apague o release em *Releases* se não quiser o link público). O passo *Validar o APK* falha o build se o arquivo estiver corrompido, sem assinatura válida, sem o pacote `app.olve.mobile` ou sem `arm64-v8a`. O resumo do run mostra tamanho, SHA-256, assinatura e permissões (`aapt2`).
 
 * **Assinatura:** a chave de *debug* do template do Expo. Instala e atualiza por cima de builds anteriores; **não serve para a Play Store** (para isso use o EAS, abaixo).
 * **Sem Supabase** (variáveis `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` não definidas no repositório): o app abre em **modo demonstração offline** — catálogo de cursos, aulas e exercícios corrigidos no aparelho, com progresso salvo localmente. Login, planejador, jornal, concursos e Professor IA **exigem o servidor** e não aparecem.

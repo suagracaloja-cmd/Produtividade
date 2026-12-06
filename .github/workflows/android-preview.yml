@@ -31,6 +31,8 @@ jobs:
     name: Compilar APK de preview
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write # só para publicar o pré-lançamento "preview-latest" (link direto do APK)
     env:
       CI: '1'
       EXPO_NO_TELEMETRY: '1'
@@ -119,3 +121,44 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
+
+      - name: Validar o APK (falha se estiver inválido)
+        run: |
+          set -euo pipefail
+          APK=$(ls dist/olve-preview-*.apk)
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          unzip -tq "$APK"
+          "$BT/apksigner" verify "$APK"
+          "$BT/aapt2" dump badging "$APK" > badging.txt
+          grep -q "package: name='app.olve.mobile'" badging.txt
+          grep -q "native-code: 'arm64-v8a'" badging.txt
+          test "$(stat -c %s "$APK")" -gt 20000000
+
+      - name: Publicar link direto (pré-lançamento no GitHub Releases)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHA7=$(git rev-parse --short HEAD)
+          mkdir -p release
+          cp "dist/olve-preview-$SHA7.apk" release/olve-preview.apk
+          SIZE=$(du -h release/olve-preview.apk | cut -f1)
+          SHA=$(sha256sum release/olve-preview.apk | cut -d' ' -f1)
+          if [ -n "$EXPO_PUBLIC_SUPABASE_URL" ]; then BACKEND="Supabase configurado"; else BACKEND="modo demonstração offline (sem Supabase)"; fi
+          cat > release/notes.md <<NOTES
+          APK de PRÉ-VISUALIZAÇÃO do OLVE (Android, arm64-v8a) — commit $SHA7 — $SIZE.
+
+          - Backend: $BACKEND
+          - SHA-256: $SHA
+          - Assinatura: chave de debug do Expo (instala e atualiza por cima; não serve para a Play Store).
+
+          Instalar: baixe o arquivo olve-preview.apk no celular, abra-o e permita "instalar apps desconhecidos" para o navegador/Arquivos quando o Android pedir.
+
+          Este pré-lançamento é substituído a cada novo build; apague-o em Releases se não quiser o link público.
+          NOTES
+          sed -i 's/^          //' release/notes.md
+          gh release delete preview-latest --cleanup-tag --yes 2>/dev/null || true
+          gh release create preview-latest release/olve-preview.apk \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "OLVE preview ($SHA7)" --notes-file release/notes.md
+          echo "Link direto: https://github.com/$GITHUB_REPOSITORY/releases/download/preview-latest/olve-preview.apk" | tee -a "$GITHUB_STEP_SUMMARY"
