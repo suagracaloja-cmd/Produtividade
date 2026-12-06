@@ -57,8 +57,13 @@ export async function refreshSource(src: NewsSourceRow, deps: RefreshDeps): Prom
       seen.add(n.row.original_url);
       rows.push(n.row);
     }
-    if (feed.items.length > 0 && rows.length === 0 && (rejected.no_url ?? 0) + (rejected.bad_date ?? 0) === feed.items.length) {
-      return await fail('Feed sem itens utilizáveis (links ou datas ausentes)');
+    // Um feed que "responde 200" mas não entrega nada aproveitável NÃO é uma fonte saudável: sem isto o feed abandonado do G1
+    // Ciência (último item em 2024) seria marcado 'ok' para sempre.
+    if (feed.items.length === 0) return await fail('Feed vazio (nenhum item)');
+    if (rows.length === 0) {
+      const newest = Math.max(...feed.items.map((it) => Date.parse(it.published ?? '')).filter(Number.isFinite), -Infinity);
+      if ((rejected.too_old ?? 0) > 0 && Number.isFinite(newest)) return await fail(`Feed desatualizado: item mais recente de ${new Date(newest).toISOString().slice(0, 10)}`);
+      return await fail('Feed sem itens utilizáveis (links, títulos ou datas ausentes ou inválidos)');
     }
     const existing = await deps.store.existingUrls(rows.map((r) => r.original_url));
     const fresh = rows.filter((r) => !existing.has(r.original_url));

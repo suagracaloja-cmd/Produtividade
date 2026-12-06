@@ -7,12 +7,26 @@ mostra estado vazio e o horário/erro da última tentativa — nunca conteúdo i
 
 1. Agendador (`pg_cron` + `pg_net`, ver `SETUP.md`) chama a função com `x-cron-secret`.
 2. Seleciona fontes **vencidas** (`min_interval_minutes`, com *backoff* exponencial após falhas: intervalo × 2^falhas, máx. 24 h).
-3. Busca o feed (https, timeout 12 s, ≤ 2 MB, *User-Agent* identificado; hosts privados/locais bloqueados — SSRF).
+3. Busca o feed (`_shared/news/fetch.ts`): https, prazo total de 12 s, ≤ 2 MB, *User-Agent* identificado; hosts privados/locais bloqueados (SSRF) **a cada
+   redirecionamento** (até 3 saltos, revalidados um a um — antes só a URL inicial era validada); decodifica pelo charset do cabeçalho ou do prólogo XML (feeds em ISO-8859-1).
 4. Interpreta RSS 2.0 / Atom / RDF; remove HTML; só aceita links `http(s)`; URL canônica sem parâmetros de rastreamento.
 5. Data: somente a **data publicada real** do feed. Item sem data válida, no futuro (> 1 h) ou com mais de 30 dias é descartado (`bad_date`/`too_old`).
 6. Deduplicação por `original_url` e `content_hash` (SHA-256). Resumos exibidos = trecho do próprio feed.
-7. Sucesso: `last_success_at`, `verification_status='ok'`, falhas zeradas. Falha: `last_error`, `failures+1`; **notícias antigas são preservadas**;
-   após 12 falhas seguidas a fonte é desativada (reativável).
+7. Sucesso (pelo menos 1 item aproveitável): `last_success_at`, `verification_status='ok'`, falhas zeradas. **Falha** (`last_error`, `failures+1`, backoff): erro de rede/HTTP,
+   HTML no lugar do feed, **feed vazio**, **feed desatualizado** (só itens com mais de 30 dias — o erro registra a data real do item mais recente, ex.: "Feed desatualizado:
+   item mais recente de 2024-08-09") ou sem itens utilizáveis. **Notícias antigas são preservadas** em qualquer falha; após 12 falhas seguidas a fonte é desativada (reativável:
+   `update news_sources set is_active = true, consecutive_failures = 0 where slug = '…'`).
+
+### Deduplicação, cache e frequência
+
+| Aspecto | Como funciona | Onde é testado |
+|---|---|---|
+| Duplicata no mesmo feed | descartada por URL canônica | `refresh.test.ts` |
+| Mesma matéria em duas fontes (G1 geral × política, Agência Brasil geral × editoria) | mesma URL canônica (sem `utm_*`, `fbclid`, fragmento…) → `UNIQUE(original_url)`; só a primeira entra; corrida entre execuções é absorvida por `upsert … ignoreDuplicates` | `refresh.test.ts` (“a mesma matéria em duas fontes”) |
+| Mesma matéria com URLs realmente diferentes | **não** é unificada (publicadores diferentes são tratados como textos diferentes; `content_hash` existe para auditoria, sem unicidade entre fontes) | — |
+| Cache | as notícias coletadas ficam no banco; o app lê do banco (TanStack Query) e nunca da internet; resumos de IA são gravados uma vez por artigo (`news_summaries.article_id` único) | `gateway.test.ts` |
+| Frequência | `min_interval_minutes` por fonte (60–180; mínimo do banco 15) e agendador a cada 15 min; falhas dobram o intervalo (máx. 24 h) | `normalize-schedule.test.ts`, `refresh.test.ts` |
+| Sem GET condicional | não usamos ETag/If-Modified-Since: com ≥ 60 min entre coletas e feeds ≤ 2 MB o custo é baixo; é uma otimização possível | — |
 
 ## O que o app mostra
 
@@ -52,11 +66,13 @@ que é consequência da normalização — `<link>` vira elemento vazio em HTML 
 * **Teste do parser real contra os feeds reais** (o que falta): rode na sua máquina, com internet,
   `npm run news:verify` (ou `npm run news:verify -- g1-economia`). O script usa o mesmo `parseFeed`/`normalizeItem` da Edge Function, não escreve em nenhum banco
   e imprime, por fonte, itens lidos/aceitos/rejeitados (com motivo) e a data do mais recente; sai com código 1 se alguma fonte não tiver nenhum item aceito.
-  **Ele ainda não foi executado com sucesso por nós** (o sandbox de build não alcança esses hosts); sem esse resultado, "fontes verificadas" vale só para
-  disponibilidade e atualidade.
+  **Ele ainda não foi executado com sucesso por nós**: em 2026-12-06 rodamos `npm run news:verify` no sandbox e as 14 fontes deram `fetch failed`; `curl` confirmou que o
+  proxy de saída do sandbox recusa o túnel para esses hosts (`CONNECT … 403`) — é política do ambiente, não defeito das fontes, e não foi contornada. Sem esse resultado,
+  "fontes verificadas" vale só para disponibilidade e atualidade (verificação externa acima).
 * Após o primeiro ciclo no Supabase: `select slug, verification_status, last_success_at, last_error from news_sources order by slug;`.
 
 ## Testes
 
 `supabase/functions/_shared/news/__tests__` cobre: parser (RSS/Atom/RDF, CDATA, entidades), normalização/canonicalização, datas, deduplicação,
-frequência/backoff, falha preservando notícias antigas, SSRF e limites. **Não** foi testada contra feeds reais em bytes originais (rede bloqueada no build): use `npm run news:verify`.
+frequência/backoff, falha preservando notícias antigas, **feed vazio/abandonado = falha**, download seguro (redirecionamentos revalidados, laço, limite de bytes, charset),
+catálogo de fontes (14, slugs e URLs únicos, anti-SSRF, frequência válida, G1 Ciência fora). **Não** foi testada contra feeds reais em bytes originais (rede bloqueada no build): use `npm run news:verify`.

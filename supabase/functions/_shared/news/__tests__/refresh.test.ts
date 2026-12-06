@@ -91,6 +91,62 @@ describe('refreshAll', () => {
   });
 });
 
+describe('refreshAll — saúde das fontes e deduplicação', () => {
+  const run = (m: ReturnType<typeof memoryStore>, text: string) =>
+    refreshAll({ store: m.store, now: () => NOW, fetchText: async () => ({ status: 200, text }) }, { force: true });
+
+  it('feed ABANDONADO (só itens antigos) conta como falha com a data real do item mais recente — não "ok"', async () => {
+    const m = memoryStore([src()]);
+    const r = await run(m, rss(item(1, '2024-08-09T12:00:00Z') + item(2, '2024-08-01T12:00:00Z')));
+    expect(r.sources[0]).toMatchObject({ outcome: 'failed', reason: 'Feed desatualizado: item mais recente de 2024-08-09' });
+    expect(m.state.get('s1')).toMatchObject({ verification: 'failing', consecutive_failures: 1 });
+    expect(m.articles.size).toBe(0);
+  });
+
+  it('feed vazio conta como falha', async () => {
+    const m = memoryStore([src()]);
+    const r = await run(m, rss(''));
+    expect(r.sources[0]).toMatchObject({ outcome: 'failed', reason: 'Feed vazio (nenhum item)' });
+  });
+
+  it('feed só com itens sem data ou sem link conta como falha (nunca inventamos data)', async () => {
+    const m = memoryStore([src()]);
+    const semData = '<item><title>Matéria sem data alguma</title><link>https://feed.test/m/9</link></item>';
+    const r = await run(m, rss(semData));
+    expect(r.sources[0]!.outcome).toBe('failed');
+    expect(m.articles.size).toBe(0);
+  });
+
+  it('feed com 1 item novo e vários antigos continua ok (só o novo entra)', async () => {
+    const m = memoryStore([src()]);
+    const r = await run(m, rss(item(1) + item(2, '2024-01-01T00:00:00Z')));
+    expect(r.sources[0]).toMatchObject({ outcome: 'ok', inserted: 1, rejected: { too_old: 1 } });
+  });
+
+  it('a mesma matéria em duas fontes (mesma URL, com rastreamento diferente) é gravada uma única vez', async () => {
+    const m = memoryStore([src({ id: 's1', slug: 'a' }), src({ id: 's2', slug: 'b', feed_url: 'https://feed.test/b.xml' })]);
+    const mk = (link: string) => rss(`<item><title>Matéria compartilhada entre fontes</title><link>${link}</link><guid>${link}</guid><pubDate>2026-03-10T10:00:00Z</pubDate></item>`);
+    const fetchText = async (url: string) => ({ status: 200, text: url.endsWith('b.xml') ? mk('https://feed.test/m/1?utm_source=rss&fbclid=abc#topo') : mk('https://feed.test/m/1?utm_medium=x') });
+    const r = await refreshAll({ store: m.store, now: () => NOW, fetchText }, { force: true, concurrency: 1 });
+    expect(m.articles.size).toBe(1);
+    expect([...m.articles.keys()]).toEqual(['https://feed.test/m/1']);
+    expect(r.sources.map((x) => x.inserted).sort()).toEqual([0, 1]);
+  });
+
+  it('o ciclo seguinte à falha respeita o backoff exponencial (não martela a fonte quebrada)', async () => {
+    const m = memoryStore([src()]);
+    const fetchText = jest.fn(async () => ({ status: 500, text: '' }));
+    let now = NOW;
+    const deps = { store: m.store, now: () => now, fetchText };
+    await refreshAll(deps);                                           // falha 1 → intervalo efetivo 120 min
+    now = new Date(NOW.getTime() + 90 * 60_000);
+    expect((await refreshAll(deps)).skipped).toBe(1);                 // 90 min < 120 min
+    now = new Date(NOW.getTime() + 121 * 60_000);
+    expect((await refreshAll(deps)).failed).toBe(1);                  // venceu
+    expect(fetchText).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('supabaseNewsStore (contra um cliente simulado)', () => {
   it('propaga erros do PostgREST como exceção', async () => {
     const client = { from: () => ({ select: async () => ({ data: null, error: { message: 'permission denied' } }) }) };

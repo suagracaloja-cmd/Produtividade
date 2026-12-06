@@ -48,3 +48,6 @@ example
 
 # relatórios de validação (podem conter detalhes do ambiente)
 .validation-out/
+
+# backups locais (git bundle)
+.backup/

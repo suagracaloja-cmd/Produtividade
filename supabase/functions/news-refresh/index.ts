@@ -1,11 +1,10 @@
 // Edge Function (Deno): coleta de notícias via RSS/Atom. Chamada pelo agendador com o cabeçalho x-cron-secret.
 // Variáveis (injetadas/configuradas no Supabase, NUNCA no app): SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, CRON_SECRET.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { fetchFeedText } from '../_shared/news/fetch.ts';
 import { refreshAll } from '../_shared/news/refresh.ts';
 import { supabaseNewsStore } from '../_shared/news/supabase-store.ts';
 
-const MAX_BYTES = 2 * 1024 * 1024;
-const TIMEOUT_MS = 12_000;
 const UA = 'OLVE-NewsReader/1.0 (leitor de RSS educacional; respeita o intervalo mínimo por fonte)';
 
 const json = (status: number, body: unknown) =>
@@ -19,29 +18,11 @@ function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-async function fetchText(url: string): Promise<{ status: number; text: string }> {
-  const res = await fetch(url, {
-    redirect: 'follow',
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-    headers: { 'user-agent': UA, accept: 'application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.1' },
-  });
-  // lê no máximo MAX_BYTES (um feed gigante ou malicioso não pode estourar a memória)
-  const reader = res.body?.getReader();
-  if (!reader) return { status: res.status, text: '' };
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.length;
-    if (total > MAX_BYTES) { await reader.cancel(); throw new Error('Feed maior que o limite de 2 MB'); }
-    chunks.push(value);
-  }
-  const all = new Uint8Array(total);
-  let off = 0;
-  for (const c of chunks) { all.set(c, off); off += c.length; }
-  return { status: res.status, text: new TextDecoder('utf-8').decode(all) };
-}
+// download com limite de 2 MB, prazo de 12 s e revalidação (https + host público) a cada redirecionamento
+const fetchText = async (url: string) => {
+  const r = await fetchFeedText(url, { userAgent: UA });
+  return { status: r.status, text: r.text };
+};
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json(405, { code: 'method_not_allowed' });
