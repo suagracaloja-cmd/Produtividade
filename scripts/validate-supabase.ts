@@ -1,0 +1,313 @@
+/* Uso:
+ *   SUPABASE_URL=https://REF.supabase.co SUPABASE_ANON_KEY=… [CRON_SECRET=…] [EXPECT_AI=configured|unconfigured|any] \
+ *     npm run supabase:validate -- --yes
+ *
+ * Validação de ponta a ponta contra um projeto Supabase REAL (somente HTTP, só a chave pública/anon): acesso anônimo, Auth,
+ * isolamento por RLS entre dois usuários, gabaritos, seed do currículo, fluxo de aprendizagem (RPCs) e Edge Functions
+ * (ai-gateway, news-refresh). Imprime PASS/FAIL/WARN/SKIP por verificação, grava .validation-out/supabase-<data>.json e sai com
+ * código 1 se algo FALHAR. Nada aqui marca uma integração como pronta: só o resultado real da execução conta.
+ *
+ * ATENÇÃO — use um projeto de VALIDAÇÃO/homologação, não o de produção: o script cria 2 usuários descartáveis
+ * (olve-validate-…@example.com; mude com EMAIL_DOMAIN se o Auth rejeitar o domínio), grava dados de teste e, no fim, apaga as contas (delete_my_account) — o que exige
+ * "Confirm email" DESLIGADO no Auth durante a validação (senão o cadastro não devolve sessão e o script para com SKIP).
+ * Para usar contas já confirmadas: A_EMAIL/A_PASSWORD e B_EMAIL/B_PASSWORD (nesse caso nada é apagado, só os dados de teste).
+ * Com CRON_SECRET o script também executa o news-refresh (faz requisições reais às 14 fontes e grava artigos).
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+
+type Status = 'PASS' | 'FAIL' | 'WARN' | 'SKIP';
+interface Result { area: string; name: string; status: Status; detail: string }
+
+const BASE = (process.env.SUPABASE_URL ?? process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').replace(/\/+$/, '');
+const ANON = process.env.SUPABASE_ANON_KEY ?? process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
+const CRON = process.env.CRON_SECRET ?? '';
+/** VALIDATE_AGAINST_MOCK=1: apontado para `npm run dev:mock` (só para testar este script). O backend local não verifica assinatura de JWT, não roda Edge Functions nem remove contas do GoTrue; essas verificações viram SKIP. */
+const MOCK = process.env.VALIDATE_AGAINST_MOCK === '1';
+const EMAIL_DOMAIN = process.env.EMAIL_DOMAIN ?? 'example.com';
+const EXPECT_AI = (process.env.EXPECT_AI ?? 'any') as 'configured' | 'unconfigured' | 'any';
+const results: Result[] = [];
+let area = '';
+const section = (a: string) => { area = a; console.log(`\n== ${a}`); };
+
+function record(name: string, status: Status, detail = ''): boolean {
+  results.push({ area, name, status, detail });
+  console.log(`${status.padEnd(4)} ${name}${detail ? ' — ' + detail.slice(0, 220) : ''}`);
+  return status === 'PASS';
+}
+async function check(name: string, fn: () => Promise<[Status, string?] | boolean | void>): Promise<boolean> {
+  try {
+    const r = await fn();
+    if (Array.isArray(r)) return record(name, r[0], r[1] ?? '');
+    if (typeof r === 'boolean') return record(name, r ? 'PASS' : 'FAIL');
+    return record(name, 'PASS');
+  } catch (e) { return record(name, 'FAIL', 'EXCEÇÃO: ' + (e instanceof Error ? e.message : String(e))); }
+}
+
+/** Verificação que só faz sentido contra um Supabase real. */
+async function realOnly(name: string, why: string, fn: () => Promise<[Status, string?] | boolean | void>): Promise<boolean> {
+  if (MOCK) return record(name, 'SKIP', `só vale contra Supabase real (${why})`);
+  return check(name, fn);
+}
+
+interface Resp { status: number; body: any; headers: Headers }
+async function call(method: string, path: string, opts: { token?: string; body?: unknown; headers?: Record<string, string>; timeoutMs?: number } = {}): Promise<Resp> {
+  const headers: Record<string, string> = { apikey: ANON, accept: 'application/json', ...(opts.headers ?? {}) };
+  if (opts.token) headers.authorization = `Bearer ${opts.token}`;
+  if (opts.body !== undefined) headers['content-type'] = 'application/json';
+  const res = await fetch(BASE + path, { method, headers, body: opts.body === undefined ? undefined : JSON.stringify(opts.body), signal: AbortSignal.timeout(opts.timeoutMs ?? 20_000) });
+  const text = await res.text();
+  let body: any = text;
+  try { body = text ? JSON.parse(text) : null; } catch { /* mantém texto */ }
+  return { status: res.status, body, headers: res.headers };
+}
+const rest = (method: string, table: string, query = '', o: Parameters<typeof call>[2] = {}) => call(method, `/rest/v1/${table}${query ? '?' + query : ''}`, o);
+const rpc = (fn: string, args: Record<string, unknown>, token?: string) => call('POST', `/rest/v1/rpc/${fn}`, { token, body: args });
+const denied = (r: Resp) => r.status === 401 || r.status === 403 || r.status === 404 || (r.status === 200 && Array.isArray(r.body) && r.body.length === 0);
+const msg = (r: Resp) => (typeof r.body === 'string' ? r.body : JSON.stringify(r.body)).slice(0, 160);
+const asArray = (r: Resp): any[] => (Array.isArray(r.body) ? r.body : []);
+const isUuid = (v: unknown) => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const count = async (table: string, query: string, token: string): Promise<number> => {
+  const r = await rest('GET', table, `select=id&limit=1${query ? '&' + query : ''}`, { token, headers: { prefer: 'count=exact' } });
+  const m = /\/(\d+)$/.exec(r.headers.get('content-range') ?? '');
+  if (m) return Number(m[1]);
+  // servidor sem total exato (ex.: backend local de verificação): conta as linhas
+  return asArray(await rest('GET', table, `select=id${query ? '&' + query : ''}`, { token })).length;
+};
+
+interface Account { label: string; email: string; password: string; token: string; refresh: string; id: string; created: boolean }
+
+async function acquire(label: 'A' | 'B'): Promise<Account | null> {
+  const given = { email: process.env[`${label}_EMAIL`], password: process.env[`${label}_PASSWORD`] };
+  if (given.email && given.password) {
+    const r = await call('POST', '/auth/v1/token?grant_type=password', { body: given });
+    if (r.status !== 200 || !r.body?.access_token) { record(`entrar com a conta ${label} informada`, 'FAIL', `HTTP ${r.status} ${msg(r)}`); return null; }
+    record(`entrar com a conta ${label} informada`, 'PASS');
+    return { label, email: given.email, password: given.password, token: r.body.access_token, refresh: r.body.refresh_token, id: r.body.user.id, created: false };
+  }
+  const email = `olve-validate-${label.toLowerCase()}-${randomUUID().slice(0, 8)}@${EMAIL_DOMAIN}`;
+  const password = `Val-${randomUUID()}`;
+  const r = await call('POST', '/auth/v1/signup', { body: { email, password, data: { full_name: `Validação ${label}` } } });
+  if (r.status === 429) { record(`cadastrar usuário ${label}`, 'SKIP', 'limite de cadastros/e-mails do Auth atingido (429): aguarde ou forneça A_EMAIL/A_PASSWORD'); return null; }
+  if (r.status === 422 && /invalid/i.test(msg(r))) { record(`cadastrar usuário ${label}`, 'SKIP', `o Auth rejeitou o e-mail de teste (${msg(r)}): defina EMAIL_DOMAIN com um domínio aceito ou informe A_EMAIL/A_PASSWORD e B_EMAIL/B_PASSWORD`); return null; }
+  if (r.status !== 200) { record(`cadastrar usuário ${label}`, 'FAIL', `HTTP ${r.status} ${msg(r)}`); return null; }
+  if (!r.body?.access_token) {
+    record(`cadastrar usuário ${label}`, 'SKIP', 'o cadastro não devolveu sessão: "Confirm email" está ligado. Desligue-o neste projeto de validação ou informe contas confirmadas (A_EMAIL/A_PASSWORD, B_EMAIL/B_PASSWORD)');
+    return null;
+  }
+  record(`cadastrar usuário ${label}`, 'PASS');
+  return { label, email, password, token: r.body.access_token, refresh: r.body.refresh_token, id: r.body.user.id, created: true };
+}
+
+async function main() {
+  if (!/^https?:\/\//.test(BASE) || ANON.length < 20) {
+    console.error('Defina SUPABASE_URL e SUPABASE_ANON_KEY (a chave pública anon/publishable; NUNCA a service_role).');
+    process.exit(2);
+  }
+  if (!process.argv.includes('--yes') && process.env.OLVE_VALIDATE_YES !== '1') {
+    console.error(`Este script vai, em ${new URL(BASE).host}: criar 2 usuários descartáveis, gravar dados de teste e apagar as contas ao final.\nUse um projeto de VALIDAÇÃO. Reexecute com --yes para confirmar.`);
+    process.exit(2);
+  }
+  console.log(`Validando ${new URL(BASE).host} em ${new Date().toISOString()} (EXPECT_AI=${EXPECT_AI}; CRON_SECRET ${CRON ? 'informado' : 'não informado'})`);
+
+  // ------------------------------------------------------------------------------------------------
+  section('1. Acesso anônimo (grants + RLS)');
+  for (const table of ['courses', 'profiles', 'exercise_keys', 'exam_question_keys', 'study_tasks', 'news_articles']) {
+    await check(`anon não lê ${table}`, async () => { const r = await rest('GET', table, 'select=*&limit=1'); return denied(r) ? ['PASS', `HTTP ${r.status}`] : ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+  }
+  for (const [fn, args] of [['get_dashboard_summary', {}], ['check_rate_limit', { p_key: 'x', p_max: 1, p_window_seconds: 60 }], ['reserve_ai_request', { p_user: randomUUID(), p_daily_limit: 1 }], ['delete_my_account', {}]] as const) {
+    await check(`anon não executa rpc ${fn}`, async () => { const r = await rpc(fn, args as Record<string, unknown>); return r.status >= 400 ? ['PASS', `HTTP ${r.status}`] : ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+  }
+
+  // ------------------------------------------------------------------------------------------------
+  section('2. Autenticação');
+  const A = await acquire('A');
+  const B = A ? await acquire('B') : null;
+  if (!A || !B) {
+    record('demais verificações autenticadas', 'SKIP', 'sem duas contas utilizáveis (veja o motivo acima)');
+  } else {
+    await check('login com senha errada é recusado', async () => { const r = await call('POST', '/auth/v1/token?grant_type=password', { body: { email: A.email, password: 'senha-errada-' + randomUUID() } }); return r.status === 400 || r.status === 401 ? ['PASS', `HTTP ${r.status}`] : ['FAIL', `HTTP ${r.status}`]; });
+    await check('login com a senha certa devolve sessão', async () => { const r = await call('POST', '/auth/v1/token?grant_type=password', { body: { email: A.email, password: A.password } }); if (r.status === 200 && r.body?.access_token) { A.token = r.body.access_token; A.refresh = r.body.refresh_token; return true; } return ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+    await check('renovação de sessão (refresh token)', async () => { const r = await call('POST', '/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: A.refresh } }); if (r.status === 200 && r.body?.access_token) { A.token = r.body.access_token; A.refresh = r.body.refresh_token; return true; } return ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+    await check('GET /auth/v1/user devolve a própria conta', async () => { const r = await call('GET', '/auth/v1/user', { token: A.token }); return r.status === 200 && r.body?.id === A.id; });
+    await realOnly('JWT adulterado é recusado', 'o backend local não verifica assinatura', async () => { const parts = A.token.split('.'); const bad = `${parts[0]}.${parts[1]}.${'x'.repeat(Math.max(parts[2]?.length ?? 8, 8))}`; const r = await rest('GET', 'profiles', 'select=id', { token: bad }); return r.status === 401 || r.status === 403 ? ['PASS', `HTTP ${r.status}`] : ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+    await check('gatilho criou perfil e preferências no cadastro', async () => {
+      const p = await rest('GET', 'profiles', `select=id,full_name&id=eq.${A.id}`, { token: A.token });
+      const u = await rest('GET', 'user_preferences', `select=user_id&user_id=eq.${A.id}`, { token: A.token });
+      return asArray(p).length === 1 && asArray(u).length === 1 ? ['PASS', `full_name=${asArray(p)[0]?.full_name}`] : ['FAIL', `perfil ${asArray(p).length}, preferências ${asArray(u).length}`];
+    });
+
+    // ----------------------------------------------------------------------------------------------
+    section('3. Isolamento por RLS (A × B)');
+    const today = new Date().toISOString().slice(0, 10);
+    let taskId = '';
+    await check('A cria a própria tarefa', async () => {
+      const r = await rest('POST', 'study_tasks', '', { token: A.token, body: { user_id: A.id, title: 'tarefa de validação', category: 'other', scheduled_date: today, estimated_minutes: 15 }, headers: { prefer: 'return=representation' } });
+      taskId = asArray(r)[0]?.id ?? '';
+      return isUuid(taskId) ? true : ['FAIL', `HTTP ${r.status} ${msg(r)}`];
+    });
+    if (taskId) {
+      await check('A lê a própria tarefa', async () => asArray(await rest('GET', 'study_tasks', `select=id&id=eq.${taskId}`, { token: A.token })).length === 1);
+      await check('B NÃO lê a tarefa de A', async () => { const r = await rest('GET', 'study_tasks', `select=id&id=eq.${taskId}`, { token: B.token }); return asArray(r).length === 0 ? ['PASS', `HTTP ${r.status}`] : ['FAIL', 'vazou: ' + msg(r)]; });
+      await check('B NÃO altera a tarefa de A', async () => {
+        await rest('PATCH', 'study_tasks', `id=eq.${taskId}`, { token: B.token, body: { title: 'invadida' } });
+        const r = await rest('GET', 'study_tasks', `select=title&id=eq.${taskId}`, { token: A.token });
+        return asArray(r)[0]?.title === 'tarefa de validação' ? true : ['FAIL', 'título mudou: ' + msg(r)];
+      });
+      await check('B NÃO apaga a tarefa de A', async () => {
+        await rest('DELETE', 'study_tasks', `id=eq.${taskId}`, { token: B.token });
+        return asArray(await rest('GET', 'study_tasks', `select=id&id=eq.${taskId}`, { token: A.token })).length === 1;
+      });
+      await check('B NÃO cria tarefa em nome de A', async () => {
+        const r = await rest('POST', 'study_tasks', '', { token: B.token, body: { user_id: A.id, title: 'forjada', category: 'other', scheduled_date: today, estimated_minutes: 5 }, headers: { prefer: 'return=representation' } });
+        const mine = asArray(await rest('GET', 'study_tasks', `select=id&user_id=eq.${A.id}`, { token: A.token })).length;
+        return r.status >= 400 && mine === 1 ? ['PASS', `HTTP ${r.status}`] : ['FAIL', `HTTP ${r.status}; A tem ${mine} tarefas`];
+      });
+      await check('A NÃO transfere a tarefa para B (troca de user_id)', async () => {
+        await rest('PATCH', 'study_tasks', `id=eq.${taskId}`, { token: A.token, body: { user_id: B.id } });
+        const stillA = asArray(await rest('GET', 'study_tasks', `select=id&id=eq.${taskId}`, { token: A.token })).length === 1;
+        const bSees = asArray(await rest('GET', 'study_tasks', `select=id&id=eq.${taskId}`, { token: B.token })).length === 1;
+        return stillA && !bSees;
+      });
+    }
+    await check('B NÃO lê nem altera o perfil de A', async () => {
+      const r = await rest('GET', 'profiles', `select=id&id=eq.${A.id}`, { token: B.token });
+      await rest('PATCH', 'profiles', `id=eq.${A.id}`, { token: B.token, body: { full_name: 'invadido' } });
+      const name = asArray(await rest('GET', 'profiles', `select=full_name&id=eq.${A.id}`, { token: A.token }))[0]?.full_name;
+      return asArray(r).length === 0 && name === 'Validação A' ? true : ['FAIL', `leu ${asArray(r).length}; nome agora ${name}`];
+    });
+    await check('A não consegue conceder conquistas/competências a si mesma', async () => {
+      const r = await rest('POST', 'achievements', '', { token: A.token, body: { user_id: A.id, achievement_type: 'x', title: 'forjada' } });
+      const c = await rest('POST', 'user_competencies', '', { token: A.token, body: { user_id: A.id, competency: 'x', current_level: 'proficient' } });
+      return r.status >= 400 && c.status >= 400 ? ['PASS', `HTTP ${r.status}/${c.status}`] : ['FAIL', `achievements ${r.status}, competencies ${c.status}`];
+    });
+
+    // ----------------------------------------------------------------------------------------------
+    section('4. Gabaritos');
+    for (const t of ['exercise_keys', 'assessment_keys', 'exam_question_keys', 'diagnostic_keys']) {
+      await check(`usuário autenticado não lê ${t}`, async () => { const r = await rest('GET', t, 'select=*&limit=1', { token: A.token }); return denied(r) ? ['PASS', `HTTP ${r.status}`] : ['FAIL', 'vazou: ' + msg(r)]; });
+    }
+    await check('exercises não expõe colunas de resposta', async () => {
+      const r = await rest('GET', 'exercises', 'select=*&limit=5', { token: A.token });
+      const keys = new Set(asArray(r).flatMap((x) => Object.keys(x)));
+      const leaks = ['correct', 'correct_answer', 'answer', 'accepted', 'solution', 'answer_key'].filter((k) => keys.has(k));
+      return asArray(r).length > 0 && leaks.length === 0 ? ['PASS', `colunas: ${[...keys].join(',')}`] : ['FAIL', asArray(r).length ? `expõe: ${leaks.join(',')}` : 'sem exercícios (seed não aplicado?)'];
+    });
+
+    // ----------------------------------------------------------------------------------------------
+    section('5. Seed do currículo e das fontes');
+    const atLeast = async (name: string, table: string, query: string, min: number) => check(name, async () => { const n = await count(table, query, A.token); return n >= min ? ['PASS', `${n} (esperado ≥ ${min})`] : ['FAIL', `${n} (esperado ≥ ${min}) — seed incompleto?`]; });
+    await atLeast('8 academias ativas', 'academies', 'is_active=eq.true', 8);
+    await atLeast('≥ 18 cursos publicados', 'courses', 'status=eq.published', 18);
+    await atLeast('≥ 107 aulas', 'lessons', '', 107);
+    await atLeast('≥ 431 exercícios', 'exercises', '', 431);
+    await atLeast('Escola de Política: 8 níveis (N1–N8)', 'courses', 'level_code=in.(N1,N2,N3,N4,N5,N6,N7,N8)', 8);
+    await atLeast('≥ 91 questões de concurso', 'exam_questions', '', 91);
+    await atLeast('14 fontes de notícias cadastradas', 'news_sources', '', 14);
+
+    // ----------------------------------------------------------------------------------------------
+    section('6. Fluxo de aprendizagem (RPCs)');
+    let courseId = ''; let lessonId = '';
+    await check('curso "logica-programacao" existe', async () => { const r = await rest('GET', 'courses', 'select=id&slug=eq.logica-programacao', { token: A.token }); courseId = asArray(r)[0]?.id ?? ''; return isUuid(courseId); });
+    if (courseId) {
+      await check('enroll_in_course matricula e é idempotente', async () => {
+        const r1 = await rpc('enroll_in_course', { p_course_id: courseId }, A.token);
+        const r2 = await rpc('enroll_in_course', { p_course_id: courseId }, A.token);
+        const n = await count('user_enrollments', `course_id=eq.${courseId}`, A.token);
+        return r1.status === 200 && r2.status === 200 && n === 1 ? true : ['FAIL', `HTTP ${r1.status}/${r2.status}, matrículas=${n} ${msg(r1)}`];
+      });
+      await check('B não vê a matrícula de A', async () => (await count('user_enrollments', '', B.token)) === 0);
+      const m = asArray(await rest('GET', 'course_modules', `select=id&course_id=eq.${courseId}&order=display_order&limit=1`, { token: A.token }))[0]?.id;
+      lessonId = m ? asArray(await rest('GET', 'lessons', `select=id&module_id=eq.${m}&order=display_order&limit=1`, { token: A.token }))[0]?.id ?? '' : '';
+      await check('start_lesson inicia a primeira aula', async () => { const r = await rpc('start_lesson', { p_lesson_id: lessonId }, A.token); return r.status === 200 ? ['PASS'] : ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+      const ex = lessonId ? asArray(await rest('GET', 'exercises', `select=id,exercise_type&lesson_id=eq.${lessonId}&exercise_type=eq.multiple_choice&order=display_order&limit=1`, { token: A.token }))[0] : null;
+      if (ex) {
+        await check('submit_exercise_attempt corrige no servidor e devolve gabarito só depois', async () => {
+          const r = await rpc('submit_exercise_attempt', { p_exercise_id: ex.id, p_answer: { choice: 0 }, p_context: 'lesson' }, A.token);
+          return r.status === 200 && typeof r.body?.is_correct === 'boolean' && typeof r.body?.explanation === 'string' ? ['PASS', `is_correct=${r.body.is_correct}`] : ['FAIL', `HTTP ${r.status} ${msg(r)}`];
+        });
+        await check('B não vê as tentativas de A', async () => (await count('exercise_attempts', '', B.token)) === 0);
+      } else record('submit_exercise_attempt', 'SKIP', 'a primeira aula não tem exercício de múltipla escolha');
+      await check('complete_lesson responde com regra de prática', async () => { const r = await rpc('complete_lesson', { p_lesson_id: lessonId }, A.token); return r.status === 200 && typeof r.body?.completed === 'boolean' ? ['PASS', `completed=${r.body.completed}${r.body.reason ? ' (' + r.body.reason + ')' : ''}`] : ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+    }
+    await check('get_dashboard_summary responde', async () => { const r = await rpc('get_dashboard_summary', {}, A.token); return r.status === 200 && r.body && typeof r.body === 'object'; });
+    await check('concursos: submit_exam_answer corrige e devolve explicação', async () => {
+      const q = asArray(await rest('GET', 'exam_questions', 'select=id&limit=1', { token: A.token }))[0]?.id;
+      if (!q) return ['FAIL', 'sem questões'];
+      const r = await rpc('submit_exam_answer', { p_question_id: q, p_selected: 'a' }, A.token);
+      return r.status === 200 && typeof r.body?.is_correct === 'boolean' ? ['PASS'] : ['FAIL', `HTTP ${r.status} ${msg(r)}`];
+    });
+    await check('get_news_status responde para usuário autenticado', async () => { const r = await rpc('get_news_status', {}, A.token); return r.status === 200 && typeof r.body?.sources_total === 'number' ? ['PASS', JSON.stringify(r.body).slice(0, 120)] : ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+
+    // ----------------------------------------------------------------------------------------------
+    section('7. Edge Functions');
+    const gw = (token: string | undefined, body: unknown) => call('POST', '/functions/v1/ai-gateway', { token, body, timeoutMs: 60_000 });
+    await realOnly('ai-gateway sem sessão → 401', 'o backend local não executa Edge Functions', async () => { const r = await gw(undefined, { task: 'tutor_chat', message: 'oi' }); return r.status === 401 ? true : ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+    await realOnly('ai-gateway com a chave anon (sem usuário) → 401', 'o backend local não executa Edge Functions', async () => { const r = await gw(ANON.split('.').length === 3 ? ANON : 'sb-anon-nao-e-jwt', { task: 'tutor_chat', message: 'oi' }); return r.status === 401 ? true : ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+    await realOnly('ai-gateway rejeita tarefa desconhecida → 400', 'o backend local não executa Edge Functions', async () => { const r = await gw(A.token, { task: 'nope' }); return r.status === 400 ? true : ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+    let conversationId = '';
+    await realOnly(`ai-gateway tutor_chat (EXPECT_AI=${EXPECT_AI})`, 'o backend local não executa Edge Functions', async () => {
+      const r = await gw(A.token, { task: 'tutor_chat', message: 'Explique em duas frases o que é uma variável em programação.' });
+      if (r.status === 501) return EXPECT_AI === 'configured' ? ['FAIL', 'esperava provedor configurado, mas respondeu ai_not_configured (501)'] : ['PASS', '501 ai_not_configured — IA não configurada, como esperado'];
+      if (r.status === 200) {
+        conversationId = r.body?.conversation_id ?? '';
+        const ok = isUuid(conversationId) && typeof r.body?.message?.content === 'string' && r.body.message.content.length > 10;
+        if (EXPECT_AI === 'unconfigured') return ['FAIL', 'esperava 501, mas a IA respondeu (provedor configurado)'];
+        return ok ? ['PASS', `resposta de ${r.body.message.content.length} caracteres; uso ${JSON.stringify(r.body.usage)}`] : ['FAIL', 'formato inesperado: ' + msg(r)];
+      }
+      return ['FAIL', `HTTP ${r.status} ${msg(r)} — com provedor configurado, 500 aqui costuma ser erro de consulta/permissão: veja os logs da função`];
+    });
+    if (conversationId) {
+      await check('B não lê as mensagens da conversa de A', async () => asArray(await rest('GET', 'ai_messages', `select=id&conversation_id=eq.${conversationId}`, { token: B.token })).length === 0);
+      await check('A lê as próprias mensagens (usuário + assistente)', async () => asArray(await rest('GET', 'ai_messages', `select=id&conversation_id=eq.${conversationId}`, { token: A.token })).length === 2);
+      await check('B não consegue continuar a conversa de A pelo gateway', async () => { const r = await gw(B.token, { task: 'tutor_chat', message: 'continuação', conversation_id: conversationId }); return r.status !== 200 ? ['PASS', `HTTP ${r.status}`] : ['FAIL', 'o gateway aceitou conversa de outro usuário']; });
+    }
+    const jwtLike = ANON.split('.').length === 3;
+    const nr = (secret: string | undefined, body: unknown = {}, timeoutMs = 30_000) =>
+      call('POST', '/functions/v1/news-refresh', { token: jwtLike ? ANON : undefined, headers: secret === undefined ? {} : { 'x-cron-secret': secret }, body, timeoutMs });
+    await realOnly('news-refresh sem segredo → 401', 'o backend local não executa Edge Functions', async () => { const r = await nr(undefined); return r.status === 401 ? ['PASS'] : r.status === 503 ? ['FAIL', 'CRON_SECRET não está configurado na função (503)'] : ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+    await realOnly('news-refresh com segredo errado → 401', 'o backend local não executa Edge Functions', async () => { const r = await nr('segredo-errado-' + randomUUID()); return r.status === 401 ? true : ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+    await realOnly('news-refresh só aceita POST', 'o backend local não executa Edge Functions', async () => { const r = await call('GET', '/functions/v1/news-refresh', { token: jwtLike ? ANON : undefined }); return r.status === 405 || r.status === 401 ? ['PASS', `HTTP ${r.status}`] : ['FAIL', `HTTP ${r.status}`]; });
+    if (MOCK) record('news-refresh autorizado (coleta real das 14 fontes)', 'SKIP', 'só vale contra Supabase real');
+    else if (!CRON) record('news-refresh autorizado (coleta real das 14 fontes)', 'SKIP', 'informe CRON_SECRET para executar a coleta real');
+    else {
+      let report: any = null;
+      await check('news-refresh com segredo correto executa a coleta', async () => {
+        const r = await nr(CRON, { force: true }, 150_000);
+        report = r.body;
+        return r.status === 200 && Array.isArray(r.body?.sources) ? ['PASS', `fontes=${r.body.sources.length} inseridos=${r.body.inserted} falhas=${r.body.failed}`] : ['FAIL', `HTTP ${r.status} ${msg(r)}`];
+      });
+      if (report?.sources) {
+        const failed = report.sources.filter((s: any) => s.outcome === 'failed');
+        record('todas as 14 fontes coletaram', failed.length === 0 ? 'PASS' : 'WARN', failed.length ? failed.map((s: any) => `${s.slug}: ${s.reason}`).join(' | ') : `${report.sources.length} fontes ok`);
+        await check('artigos foram gravados e são legíveis por usuários', async () => { const n = await count('news_articles', '', A.token); return n > 0 ? ['PASS', `${n} artigos`] : ['FAIL', 'nenhum artigo']; });
+        await check('segunda coleta sem force respeita o intervalo mínimo (não duplica)', async () => { const r = await nr(CRON, {}, 150_000); return r.status === 200 && r.body?.inserted === 0 ? ['PASS', `skipped=${r.body.skipped}`] : ['FAIL', `HTTP ${r.status} inserted=${r.body?.inserted}`]; });
+        await check('status das fontes reflete a coleta', async () => { const r = await rpc('get_news_status', {}, A.token); return r.status === 200 && r.body?.sources_ok > 0 ? ['PASS', JSON.stringify(r.body).slice(0, 140)] : ['FAIL', msg(r)]; });
+      }
+    }
+
+    // ----------------------------------------------------------------------------------------------
+    section('8. Limpeza e exclusão de conta');
+    for (const acc of [A, B]) {
+      if (acc.created) {
+        await check(`delete_my_account apaga a conta ${acc.label}`, async () => { const r = await rpc('delete_my_account', {}, acc.token); return r.status === 204 || r.status === 200 ? true : ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
+        await realOnly(`conta ${acc.label} não consegue mais entrar`, 'o backend local não remove contas do GoTrue', async () => { const r = await call('POST', '/auth/v1/token?grant_type=password', { body: { email: acc.email, password: acc.password } }); return r.status === 400 || r.status === 401 ? ['PASS', `HTTP ${r.status}`] : ['FAIL', `HTTP ${r.status}`]; });
+        await check(`dados da conta ${acc.label} foram removidos`, async () => { const r = await rest('GET', 'study_tasks', `select=id&user_id=eq.${acc.id}`, { token: acc.token }); return denied(r) ? ['PASS', `HTTP ${r.status}`] : ['FAIL', msg(r)]; });
+      } else {
+        if (acc.label === 'A' && taskId) await rest('DELETE', 'study_tasks', `id=eq.${taskId}`, { token: acc.token });
+        record(`conta ${acc.label} informada por você: mantida`, 'SKIP', 'apenas a tarefa de teste foi removida; mensagens de IA e matrícula de teste permanecem');
+      }
+    }
+  }
+
+  // --------------------------------------------------------------------------------------------------
+  const by = (s: Status) => results.filter((r) => r.status === s).length;
+  console.log(`\nResumo: ${by('PASS')} PASS · ${by('FAIL')} FAIL · ${by('WARN')} WARN · ${by('SKIP')} SKIP`);
+  if (by('SKIP')) console.log('Atenção: itens SKIP NÃO foram validados.');
+  mkdirSync('.validation-out', { recursive: true });
+  const file = `.validation-out/supabase-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+  writeFileSync(file, JSON.stringify({ host: new URL(BASE).host, at: new Date().toISOString(), expectAi: EXPECT_AI, results }, null, 2));
+  console.log('Relatório:', file);
+  process.exit(by('FAIL') ? 1 : 0);
+}
+void main();
