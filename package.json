@@ -10,8 +10,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "jest",
-    "test:db": "jest --selectProjects db",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:db": "node --experimental-vm-modules node_modules/jest/bin/jest.js --selectProjects db",
     "content:build": "tsx scripts/build-seed.ts",
     "content:check": "tsx scripts/build-seed.ts --check"
   },
