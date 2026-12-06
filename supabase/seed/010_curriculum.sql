@@ -2456,7 +2456,7 @@ on conflict (id) do update set title = excluded.title, passing_score = excluded.
 insert into public.assessment_keys (assessment_id, keys_json) values ('b260811b-3767-58b1-ac67-96b6a9a1aa01', '{"q1":{"answer_key":{"correct":"b"},"explanation":"Com I, usa-se am: I am from Brazil."},"q2":{"answer_key":{"correct":"b"},"explanation":"Consoante + y vira -ies na 3ª pessoa: studies."},"q3":{"answer_key":{"accepted":["boxes"],"numeric":false,"tolerance":0},"explanation":"Palavras terminadas em x levam -es: boxes."},"q4":{"answer_key":{"correct":"b"},"explanation":"Dias da semana usam on."},"q5":{"answer_key":{"correct":"a"},"explanation":"Com doesn''t o verbo fica no infinitivo: She doesn''t like coffee."},"q6":{"answer_key":{"correct":"b"},"explanation":"Singular: There is a supermarket near here."},"q7":{"answer_key":{"correct":false},"explanation":"Falso. Can é verbo modal e não muda: She can swim."},"q8":{"answer_key":{"pairs":{"1":"a","2":"b","3":"c"}},"explanation":"A resposta curta repete o verbo auxiliar usado na pergunta."}}'::jsonb)
 on conflict (assessment_id) do update set keys_json = excluded.keys_json;
 
-insert into public.courses (id, academy_id, slug, title, description, syllabus, objectives, difficulty, level_code, estimated_minutes, display_order, status, published_at) values ('d082f7e8-aa41-56b3-8e9b-a7256c06f184', '63f16322-fb1c-55be-9080-edcce46f037b', 'ciencia-politica-fundamentos', 'Fundamentos de ciência política', 'Uma introdução plural e apartidária: o que é política, Estado, regimes e sistemas de governo, separação de poderes, eleições, panorama das ideologias e como analisar informações políticas com evidências.', 'Conceitos de poder e política; Estado, formas de Estado e de governo; regimes políticos e sistemas de governo; separação dos poderes e Constituição; sistemas eleitorais e partidos; panorama descritivo das principais ideologias e suas críticas; análise crítica de fatos, argumentos e fontes. O curso não recomenda partidos, candidatos ou ideologias.', array['Distinguir fatos, valores, hipóteses e argumentos em debates políticos','Explicar Estado, regime e sistema de governo com exemplos','Descrever a separação de poderes e a estrutura política brasileira','Compreender como funcionam os sistemas eleitorais','Apresentar o melhor argumento de diferentes correntes de pensamento, com fontes']::text[], 'beginner', null, 86, 1, 'published', now())
+insert into public.courses (id, academy_id, slug, title, description, syllabus, objectives, difficulty, level_code, estimated_minutes, display_order, status, published_at) values ('d082f7e8-aa41-56b3-8e9b-a7256c06f184', '63f16322-fb1c-55be-9080-edcce46f037b', 'ciencia-politica-fundamentos', 'Fundamentos de ciência política', 'Uma introdução plural e apartidária: o que é política, Estado, regimes e sistemas de governo, separação de poderes, eleições, panorama das ideologias e como analisar informações políticas com evidências.', 'Conceitos de poder e política; Estado, formas de Estado e de governo; regimes políticos e sistemas de governo; separação dos poderes e Constituição; sistemas eleitorais e partidos; panorama descritivo das principais ideologias e suas críticas; análise crítica de fatos, argumentos e fontes. O curso não recomenda partidos, candidatos ou ideologias.', array['Distinguir fatos, valores, hipóteses e argumentos em debates políticos','Explicar Estado, regime e sistema de governo com exemplos','Descrever a separação de poderes e a estrutura política brasileira','Compreender como funcionam os sistemas eleitorais','Apresentar o melhor argumento de diferentes correntes de pensamento, com fontes']::text[], 'beginner', 'N1', 86, 1, 'published', now())
 on conflict (id) do update set title = excluded.title, description = excluded.description, syllabus = excluded.syllabus, objectives = excluded.objectives, difficulty = excluded.difficulty, level_code = excluded.level_code, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, status = 'published';
 
 insert into public.course_units (id, course_id, title, description, display_order) values ('67f1a2cc-3fb7-5be4-9592-384432e76293', 'd082f7e8-aa41-56b3-8e9b-a7256c06f184', 'Conceitos e instituições', 'Poder, Estado, regimes, poderes e eleições.', 1)
@@ -2795,6 +2795,2733 @@ on conflict (exercise_id) do update set answer_key = excluded.answer_key, explan
 insert into public.assessments (id, course_id, slug, title, description, passing_score, questions_json) values ('254945f5-832a-5c8b-a44c-fe3dcd448e97', 'd082f7e8-aa41-56b3-8e9b-a7256c06f184', 'avaliacao-ciencia-politica-fundamentos', 'Avaliação final — Fundamentos de ciência política', 'Avaliação final de Fundamentos de ciência política', 0.7, '[{"id":"q1","exercise_type":"multiple_choice","question":"Qual afirmação é empírica (de fato) e pode ser verificada com dados?","options_json":[{"id":"a","text":"O governo deve reduzir impostos"},{"id":"b","text":"A taxa de desemprego no 3º trimestre foi X%, segundo o IBGE"},{"id":"c","text":"Todos merecem moradia"},{"id":"d","text":"A política é suja"}]},{"id":"q2","exercise_type":"multiple_choice","question":"Qual dos itens descreve a forma de governo?","options_json":[{"id":"a","text":"Unitário ou federal"},{"id":"b","text":"República ou monarquia"},{"id":"c","text":"Democracia ou autoritarismo"},{"id":"d","text":"Majoritário ou proporcional"}]},{"id":"q3","exercise_type":"true_false","question":"No parlamentarismo, o chefe de governo depende da confiança do parlamento.","options_json":null},{"id":"q4","exercise_type":"multiple_choice","question":"O que representa o sistema de \"freios e contrapesos\"?","options_json":[{"id":"a","text":"Cada poder limita e controla os demais"},{"id":"b","text":"Um poder domina os outros"},{"id":"c","text":"Os poderes não podem interagir"},{"id":"d","text":"Apenas o Judiciário limita os outros"}]},{"id":"q5","exercise_type":"matching","question":"Associe o cargo ao tipo de sistema eleitoral predominante:","options_json":{"left":[{"id":"1","text":"Governador"},{"id":"2","text":"Vereador"},{"id":"3","text":"Prefeito"}],"right":[{"id":"b","text":"Proporcional"},{"id":"c","text":"Majoritário"},{"id":"a","text":"Majoritário"}]}},{"id":"q6","exercise_type":"true_false","question":"O eixo esquerda-direita captura perfeitamente todas as posições e tem o mesmo significado em qualquer país.","options_json":null},{"id":"q7","exercise_type":"multiple_choice","question":"Qual atitude é mais adequada ao avaliar uma notícia política?","options_json":[{"id":"a","text":"Compartilhar rapidamente se concordar"},{"id":"b","text":"Checar a fonte primária e comparar fontes diversas"},{"id":"c","text":"Confiar apenas no título"},{"id":"d","text":"Ignorar a data"}]}]'::jsonb)
 on conflict (id) do update set title = excluded.title, passing_score = excluded.passing_score, questions_json = excluded.questions_json;
 insert into public.assessment_keys (assessment_id, keys_json) values ('254945f5-832a-5c8b-a44c-fe3dcd448e97', '{"q1":{"answer_key":{"correct":"b"},"explanation":"Afirmações de fato podem ser verificadas em fontes e dados; as demais expressam valores ou opiniões."},"q2":{"answer_key":{"correct":"b"},"explanation":"República e monarquia são formas de governo; unitário/federal são formas de Estado."},"q3":{"answer_key":{"correct":true},"explanation":"Verdadeiro. O governo pode cair por voto de desconfiança."},"q4":{"answer_key":{"correct":"a"},"explanation":"Freios e contrapesos distribuem controles recíprocos entre os poderes."},"q5":{"answer_key":{"pairs":{"1":"a","2":"b","3":"c"}},"explanation":"Cargos executivos são majoritários; cargos legislativos municipais e estaduais, proporcionais."},"q6":{"answer_key":{"correct":false},"explanation":"Falso. É uma simplificação cujo significado varia com o contexto."},"q7":{"answer_key":{"correct":"b"},"explanation":"Checar fontes primárias e múltiplas fontes reduz o risco de desinformação."}}'::jsonb)
+on conflict (assessment_id) do update set keys_json = excluded.keys_json;
+
+insert into public.courses (id, academy_id, slug, title, description, syllabus, objectives, difficulty, level_code, estimated_minutes, display_order, status, published_at) values ('ec0f4616-bdcf-58e6-add1-c5d2cc13525f', '63f16322-fb1c-55be-9080-edcce46f037b', 'pol-n2-ideologias', 'Ideologias e pensamentos políticos', 'As grandes correntes do pensamento político apresentadas pelo seu melhor argumento: origem histórica, autores, princípios, variações internas, críticas e aplicações. Sem caricaturas e sem indicar qual escolher.', 'Liberalismo; conservadorismo; socialismo, comunismo e social-democracia; anarquismo e libertarianismo; nacionalismo, progressismo, feminismo, ecologismo, democracia cristã, republicanismo e populismo; método para comparar ideologias com justiça intelectual.', array['Explicar cada corrente como seus próprios defensores a explicariam','Relacionar correntes a autores, contextos históricos e aplicações práticas','Distinguir variações internas de uma mesma corrente','Apresentar críticas relevantes feitas por outras correntes e as respostas dadas','Comparar ideologias por critérios explícitos, sem espantalhos']::text[], 'beginner', 'N2', 91, 2, 'published', now())
+on conflict (id) do update set title = excluded.title, description = excluded.description, syllabus = excluded.syllabus, objectives = excluded.objectives, difficulty = excluded.difficulty, level_code = excluded.level_code, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, status = 'published';
+
+insert into public.course_units (id, course_id, title, description, display_order) values ('4c0b64f9-7e28-5b81-931e-656a0e46b936', 'ec0f4616-bdcf-58e6-add1-c5d2cc13525f', 'As grandes correntes', 'Origem, princípios, variações, críticas e aplicações.', 1)
+on conflict (id) do update set title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('f496021b-f88c-52f0-818a-ad2263befe00', 'ec0f4616-bdcf-58e6-add1-c5d2cc13525f', '4c0b64f9-7e28-5b81-931e-656a0e46b936', 'Liberalismo e conservadorismo', null, 1)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('17cd17df-ad72-5807-b069-65132c86277b', 'f496021b-f88c-52f0-818a-ad2263befe00', 'pol2-liberalismo', 'Liberalismo: liberdade individual, direitos e limites ao poder', array['Explicar os princípios centrais do liberalismo','Diferenciar liberalismo clássico e liberalismo social','Apresentar críticas e aplicações']::text[], '{}'::text[], '## A ideia central
+
+O **liberalismo** nasce entre os séculos XVII e XVIII, em oposição ao poder absoluto de reis e a privilégios herdados. Sua pergunta fundadora é: **como proteger a liberdade de cada pessoa diante do poder?** A resposta típica combina **direitos individuais**, **governo limitado por leis**, **separação de poderes** e **consentimento dos governados**.
+
+### Autores e ideias
+
+- **John Locke** (1632–1704): defende direitos naturais à vida, à liberdade e à propriedade; o governo existe para protegê-los e perde legitimidade se os viola.
+- **Adam Smith** (1723–1790): argumenta que a livre troca em mercados, sob regras justas, pode gerar prosperidade.
+- **Benjamin Constant** (1767–1830): distingue a `liberdade dos antigos` (participar do poder) da `liberdade dos modernos` (viver sem interferência arbitrária).
+- **John Stuart Mill** (1806–1873): formula o **princípio do dano**: o poder só pode ser exercido contra a vontade de alguém para impedir dano a terceiros.
+
+### Variações internas
+
+- **Liberalismo clássico:** foco em liberdades civis, propriedade, Estado enxuto e livre mercado.
+- **Liberalismo social ou igualitário:** sustenta que liberdade real exige condições mínimas (educação, saúde, oportunidades). **John Rawls** propõe que as desigualdades só se justificam se beneficiarem os menos favorecidos.
+- **Neoliberalismo:** termo usado tanto por defensores quanto por críticos para a defesa de mercados, desregulação e disciplina fiscal; seu sentido varia muito conforme quem fala.
+
+### Críticas e respostas
+
+- **Esquerda:** a liberdade formal pouco vale sem condições materiais; o mercado produz desigualdades que viram poder.
+- **Comunitaristas:** o indivíduo isolado é uma abstração; somos formados por comunidades.
+- **Conservadores:** a tradição e as instituições importam mais do que a escolha individual.
+- **Resposta liberal:** direitos iguais e Estado de Direito protegem justamente quem não tem poder; as variantes sociais incorporam parte das críticas.
+
+### Aplicações históricas
+
+Declarações de direitos, constituições escritas, liberdade de imprensa e de religião, independência do Judiciário e abertura comercial são heranças do pensamento liberal, aceitas em graus diferentes por correntes variadas.', null, 'Escreva em 5 linhas o princípio do dano de Mill e aplique-o a um caso concreto (por exemplo, restrições em espaço público). Depois escreva uma objeção que um comunitarista faria.', 'O liberalismo prioriza liberdade individual, direitos e poder limitado por leis. Tem variantes (clássico, social) e críticas de esquerda, conservadoras e comunitaristas. Suas instituições (constituições, Estado de Direito) foram amplamente incorporadas.', 14, 1, '[{"title":"Locke, J. — Segundo Tratado sobre o Governo Civil (1689)"},{"title":"Mill, J. S. — Sobre a Liberdade (1859)"},{"title":"Rawls, J. — Uma Teoria da Justiça (1971)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('90eb3452-d2d4-501c-bbed-ddf12b05fa5b', '17cd17df-ad72-5807-b069-65132c86277b', 'multiple_choice', 'Segundo o princípio do dano de Mill, quando o poder pode ser exercido contra a vontade de um indivíduo?', '[{"id":"a","text":"Sempre que a maioria desejar"},{"id":"b","text":"Para impedir dano a terceiros"},{"id":"c","text":"Para proteger a pessoa dela mesma em qualquer caso"},{"id":"d","text":"Apenas em tempos de guerra"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('90eb3452-d2d4-501c-bbed-ddf12b05fa5b', '{"correct":"b"}'::jsonb, 'Mill defende que a coerção só se justifica para evitar dano a outros, não para impor o que a maioria considera melhor ao indivíduo.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('1120b334-6f3b-5f42-8ca0-931ef1095ff2', '17cd17df-ad72-5807-b069-65132c86277b', 'multiple_choice', 'Qual variante do liberalismo sustenta que liberdade real exige condições mínimas como educação e saúde?', '[{"id":"a","text":"Liberalismo clássico estrito"},{"id":"b","text":"Liberalismo social ou igualitário"},{"id":"c","text":"Anarquismo"},{"id":"d","text":"Absolutismo esclarecido"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('1120b334-6f3b-5f42-8ca0-931ef1095ff2', '{"correct":"b"}'::jsonb, 'O liberalismo social ou igualitário (como em Rawls) liga a liberdade efetiva a condições materiais mínimas.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('2e5b08f8-79b5-5e14-8208-a224cbe6e8c3', '17cd17df-ad72-5807-b069-65132c86277b', 'true_false', 'Todos os liberais defendem exatamente o mesmo grau de intervenção do Estado na economia.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('2e5b08f8-79b5-5e14-8208-a224cbe6e8c3', '{"correct":false}'::jsonb, 'Falso. Há variações importantes: clássicos defendem Estado mais enxuto; liberais sociais aceitam mais redistribuição e serviços públicos.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('865994a5-0235-5bf8-9142-48014b0c2adf', '17cd17df-ad72-5807-b069-65132c86277b', 'open_response', 'Escolha uma crítica ao liberalismo (de esquerda, conservadora ou comunitarista) e apresente-a em sua versão mais forte. Depois escreva a resposta que um liberal daria.', null, '["Apresenta a crítica de forma fiel, sem caricatura","Indica de que tradição ela vem","Formula uma resposta liberal plausível","Não declara um lado vencedor"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('865994a5-0235-5bf8-9142-48014b0c2adf', '{"model_answer":"Exemplo: críticos de esquerda dizem que direitos formais não bastam quando há desigualdade extrema, pois ela converte-se em poder político. Um liberal social responderia que justamente por isso o Estado deve garantir educação, saúde e oportunidades, enquanto um liberal clássico responderia que a prosperidade gerada pelo mercado, sob regras iguais, beneficia os mais pobres no longo prazo.","criteria":["Apresenta a crítica de forma fiel, sem caricatura","Indica de que tradição ela vem","Formula uma resposta liberal plausível","Não declara um lado vencedor"]}'::jsonb, 'Exemplo: críticos de esquerda dizem que direitos formais não bastam quando há desigualdade extrema, pois ela converte-se em poder político. Um liberal social responderia que justamente por isso o Estado deve garantir educação, saúde e oportunidades, enquanto um liberal clássico responderia que a prosperidade gerada pelo mercado, sob regras iguais, beneficia os mais pobres no longo prazo.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('71e1e3a1-66dc-5e53-9644-c978c9a86700', 'f496021b-f88c-52f0-818a-ad2263befe00', 'pol2-conservadorismo', 'Conservadorismo: tradição, prudência e mudança gradual', array['Explicar o argumento conservador em favor da prudência','Distinguir variantes do conservadorismo','Reconhecer críticas e usos do termo']::text[], '{}'::text[], '## A ideia central
+
+O **conservadorismo** moderno surge como reação às rupturas da Revolução Francesa. **Edmund Burke** (1729–1797) sustenta que instituições, costumes e hábitos carregam **conhecimento acumulado** por gerações, e que reformas devem ser feitas com **prudência**, preservando o que funciona. Não é oposição a toda mudança: é desconfiança de mudanças **rápidas, abstratas e totais**.
+
+### Princípios frequentes
+
+- **Prudência e cautela:** consequências imprevistas são comuns em engenharia social de grande escala.
+- **Instituições intermediárias:** família, comunidade, associações e igrejas formam pessoas e limitam o poder do Estado.
+- **Tradição como fonte de sabedoria prática:** **Michael Oakeshott** critica o `racionalismo na política`, que trata a sociedade como problema técnico a ser resolvido por planos.
+- **Ordem e autoridade legítima:** sem ordem, a liberdade fica ameaçada.
+
+### Variações internas
+
+- **Conservadorismo tradicionalista:** valoriza religião e hierarquias herdadas (**Joseph de Maistre**).
+- **Liberal-conservador:** combina mercado e instituições estáveis.
+- **Conservadorismo social e cultural:** destaca valores morais e identidade.
+- **Conservadorismo de Estado ou paternalista:** aceita que o Estado proteja a comunidade (tradição de `um só país`, no Reino Unido).
+
+### Um termo relativo
+
+Conservar o quê? Depende do lugar e da época. Em um país com forte tradição republicana, conservar pode significar defender a república; em outro, a monarquia. Por isso, `conservador` descreve uma **atitude** diante da mudança, além de um conjunto de ideias.
+
+### Críticas e respostas
+
+- **Progressistas:** a tradição pode preservar injustiças (escravidão, exclusão); sem mudanças rápidas, direitos não avançam.
+- **Radicais:** o apego às instituições protege quem já tem poder.
+- **Resposta conservadora:** o ônus da prova deve recair sobre quem propõe mudar; reformas graduais acumulam ganhos com menos riscos, e muitos avanços vieram de reformas por etapas.', null, 'Pense em uma reforma que você conhece (educação, trabalho, política). Escreva como um conservador prudente avaliaria os riscos e como um reformista defenderia a mudança.', 'O conservadorismo valoriza prudência, instituições e conhecimento acumulado, preferindo mudanças graduais. Tem variantes (tradicionalista, liberal-conservador, social) e enfrenta a crítica de que pode preservar injustiças.', 12, 2, '[{"title":"Burke, E. — Reflexões sobre a Revolução em França (1790)"},{"title":"Oakeshott, M. — Rationalism in Politics and Other Essays (1962)"},{"title":"Heywood, A. — Political Ideologies: An Introduction (Palgrave)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('bd911833-5776-5d94-b683-4bb0900bddf1', '71e1e3a1-66dc-5e53-9644-c978c9a86700', 'multiple_choice', 'Para Burke, qual é o principal valor ao pensar mudanças políticas?', '[{"id":"a","text":"Rapidez para romper com o passado"},{"id":"b","text":"Prudência, preservando o que funciona"},{"id":"c","text":"Abolição das instituições"},{"id":"d","text":"Obediência a qualquer governo"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('bd911833-5776-5d94-b683-4bb0900bddf1', '{"correct":"b"}'::jsonb, 'Burke defende reformas prudentes e graduais, desconfiando de rupturas totais que ignoram o conhecimento embutido nas instituições.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('fa82e7c6-7421-5378-a91e-835c50e1a4ce', '71e1e3a1-66dc-5e53-9644-c978c9a86700', 'multiple_choice', 'O que significa dizer que «conservador» é um termo relativo?', '[{"id":"a","text":"Ele nunca muda de significado"},{"id":"b","text":"O que se conserva depende do lugar e da época"},{"id":"c","text":"Só existe na Europa"},{"id":"d","text":"Só se aplica a religião"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('fa82e7c6-7421-5378-a91e-835c50e1a4ce', '{"correct":"b"}'::jsonb, 'Conservar a república ou a monarquia, por exemplo, depende do contexto: o termo descreve uma atitude diante da mudança.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('f9692a64-daaa-5096-b7a8-f18b5a832d63', '71e1e3a1-66dc-5e53-9644-c978c9a86700', 'true_false', 'Conservadores são, por definição, contrários a qualquer reforma.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('f9692a64-daaa-5096-b7a8-f18b5a832d63', '{"correct":false}'::jsonb, 'Falso. A posição clássica é a preferência por reformas graduais e prudentes, não a rejeição de toda mudança.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('82640a9d-a9c8-5474-8c63-8914d2bcb7d9', '71e1e3a1-66dc-5e53-9644-c978c9a86700', 'open_response', 'Apresente o argumento conservador sobre reformas rápidas e a objeção progressista, ambos em sua melhor versão.', null, '["Explica o risco de consequências imprevistas","Apresenta a objeção sobre injustiças preservadas","Usa um exemplo concreto","Evita ridicularizar qualquer lado"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('82640a9d-a9c8-5474-8c63-8914d2bcb7d9', '{"model_answer":"Conservadores argumentam que sistemas sociais são complexos e que mudanças amplas geram efeitos imprevistos; por isso preferem reformas em etapas, avaliando resultados. Progressistas respondem que a espera mantém injustiças reais, como a exclusão de grupos de direitos, e que mudanças de grande escala foram necessárias para ampliar a cidadania. Um exemplo comum é a ampliação do voto, defendida por reformistas e discutida em seu ritmo por correntes prudentes.","criteria":["Explica o risco de consequências imprevistas","Apresenta a objeção sobre injustiças preservadas","Usa um exemplo concreto","Evita ridicularizar qualquer lado"]}'::jsonb, 'Conservadores argumentam que sistemas sociais são complexos e que mudanças amplas geram efeitos imprevistos; por isso preferem reformas em etapas, avaliando resultados. Progressistas respondem que a espera mantém injustiças reais, como a exclusão de grupos de direitos, e que mudanças de grande escala foram necessárias para ampliar a cidadania. Um exemplo comum é a ampliação do voto, defendida por reformistas e discutida em seu ritmo por correntes prudentes.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('a18378ef-58f8-5c17-99a3-7d9c2a565531', 'ec0f4616-bdcf-58e6-add1-c5d2cc13525f', '4c0b64f9-7e28-5b81-931e-656a0e46b936', 'Socialismo, comunismo, social-democracia, anarquismo e libertarianismo', null, 2)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('ba967bf8-a978-5590-a433-e9d992ed5ff8', 'a18378ef-58f8-5c17-99a3-7d9c2a565531', 'pol2-socialismo-comunismo-socialdemocracia', 'Socialismo, comunismo e social-democracia', array['Distinguir socialismo, comunismo e social-democracia','Explicar as ideias de Marx e as vertentes reformista e revolucionária','Apresentar críticas e defesas com precisão histórica']::text[], '{}'::text[], '## Origem
+
+O socialismo surge com a **Revolução Industrial**, diante de longas jornadas, pobreza urbana e concentração de riqueza. Seu núcleo é a ideia de que a **igualdade** e a **cooperação** devem organizar a economia e a sociedade, reduzindo o poder do capital privado sobre a vida das pessoas.
+
+### Marx e Engels
+
+**Karl Marx** e **Friedrich Engels** (*Manifesto Comunista*, 1848; *O Capital*, 1867) propõem o **materialismo histórico**: as formas de organização da produção moldam a política e as ideias. A sociedade capitalista teria duas classes principais (burguesia, que detém os meios de produção, e proletariado, que vende sua força de trabalho). A **mais-valia** seria a parcela do trabalho não paga. A superação do capitalismo levaria à propriedade coletiva dos meios de produção.
+
+### Três caminhos que não se confundem
+
+- **Socialismo:** termo amplo para correntes que defendem propriedade social ou forte controle democrático da economia.
+- **Comunismo:** na teoria de Marx, uma sociedade sem classes e sem Estado; na prática do século XX, passou a designar o movimento ligado a **Lênin** (partido de vanguarda, revolução de 1917) e regimes de partido único (URSS, China, Cuba).
+- **Social-democracia:** vertente **reformista** (Eduard Bernstein), que busca o socialismo ou a justiça social por meio da **democracia eleitoral**, com mercado regulado, sindicatos fortes e **Estado de bem-estar** (modelo nórdico, Relatório Beveridge de 1942 no Reino Unido).
+
+### Críticas e respostas
+
+- **Liberais** (como Hayek): planejar a economia exige informações que nenhum governo possui e ameaça liberdades; regimes de partido único violaram direitos políticos e humanos de forma documentada.
+- **Críticos de esquerda da social-democracia:** o reformismo acomoda o capitalismo em vez de superá-lo.
+- **Defesas:** socialistas democráticos afirmam que os regimes de partido único traíram o ideal, e que a experiência nórdica mostra ser possível combinar mercado, serviços universais e democracia.
+
+### Aplicações
+
+Direitos trabalhistas, saúde e educação públicas, previdência e impostos progressivos são, em boa medida, heranças históricas das pressões socialistas e social-democratas, hoje aceitas em graus variados por correntes distintas.', null, 'Monte uma tabela com três colunas (socialismo democrático, comunismo de partido único, social-democracia) e compare: propriedade dos meios de produção, método de chegar ao poder e papel das eleições.', 'Socialismo, comunismo e social-democracia compartilham a ênfase na igualdade, mas diferem em método e instituições. A crítica liberal aponta riscos à liberdade e à eficiência; os defensores apontam conquistas sociais e distinguem experiências democráticas de regimes de partido único.', 15, 1, '[{"title":"Marx, K.; Engels, F. — Manifesto Comunista (1848)"},{"title":"Bernstein, E. — Socialismo Evolucionário (1899)"},{"title":"Hayek, F. — O Caminho da Servidão (1944)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('56319e44-f8fa-522d-9d47-ae5c9e2dbe79', 'ba967bf8-a978-5590-a433-e9d992ed5ff8', 'multiple_choice', 'Quem defendeu uma via reformista, buscando justiça social por meio da democracia eleitoral?', '[{"id":"a","text":"Lênin"},{"id":"b","text":"Eduard Bernstein"},{"id":"c","text":"Bakunin"},{"id":"d","text":"Mussolini"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('56319e44-f8fa-522d-9d47-ae5c9e2dbe79', '{"correct":"b"}'::jsonb, 'Bernstein é associado à vertente reformista, base da social-democracia, em contraste com a via revolucionária leninista.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('c20a5427-bf15-572d-b79f-0ebfe74bec09', 'ba967bf8-a978-5590-a433-e9d992ed5ff8', 'matching', 'Associe o termo à descrição:', '{"left":[{"id":"1","text":"Materialismo histórico"},{"id":"2","text":"Mais-valia"},{"id":"3","text":"Estado de bem-estar"}],"right":[{"id":"b","text":"Parcela do trabalho não paga ao trabalhador, segundo Marx"},{"id":"c","text":"Serviços e proteção sociais universais, ligados à social-democracia"},{"id":"a","text":"As formas de produção moldam política e ideias"}]}'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('c20a5427-bf15-572d-b79f-0ebfe74bec09', '{"pairs":{"1":"a","2":"b","3":"c"}}'::jsonb, 'Os três conceitos aparecem na tradição marxista e social-democrata e ajudam a distinguir diagnósticos e propostas.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('9ee01037-bea7-588e-b319-801aa63a4d68', 'ba967bf8-a978-5590-a433-e9d992ed5ff8', 'true_false', 'Na teoria de Marx, o comunismo é uma sociedade sem classes e sem Estado; os regimes de partido único do século XX são outra coisa.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('9ee01037-bea7-588e-b319-801aa63a4d68', '{"correct":true}'::jsonb, 'Verdadeiro. A distinção entre o ideal teórico e os regimes históricos é central para discutir as críticas e as defesas.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('11d2368a-eb0c-5e85-b90f-b40ded781c7e', 'ba967bf8-a978-5590-a433-e9d992ed5ff8', 'open_response', 'Escreva a crítica liberal ao planejamento central da economia e a resposta de um socialista democrático, ambas em sua melhor versão.', null, '["Apresenta o problema do conhecimento e das liberdades","Apresenta a distinção entre democracia e partido único","Cita exemplos ou conceitos","Mantém tom analítico"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('11d2368a-eb0c-5e85-b90f-b40ded781c7e', '{"model_answer":"Liberais como Hayek afirmam que preços e escolhas dispersas transmitem informação que planejadores não conseguem reunir, e que concentrar poder econômico e político ameaça liberdades. Socialistas democráticos respondem que o problema está na ausência de democracia e pluralismo nos regimes de partido único, e que economias mistas com forte regulação e serviços universais mostram ser possível combinar mercado, igualdade de oportunidades e liberdades civis.","criteria":["Apresenta o problema do conhecimento e das liberdades","Apresenta a distinção entre democracia e partido único","Cita exemplos ou conceitos","Mantém tom analítico"]}'::jsonb, 'Liberais como Hayek afirmam que preços e escolhas dispersas transmitem informação que planejadores não conseguem reunir, e que concentrar poder econômico e político ameaça liberdades. Socialistas democráticos respondem que o problema está na ausência de democracia e pluralismo nos regimes de partido único, e que economias mistas com forte regulação e serviços universais mostram ser possível combinar mercado, igualdade de oportunidades e liberdades civis.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('d40272b4-17a7-50a0-98a2-fc1beaf11d23', 'a18378ef-58f8-5c17-99a3-7d9c2a565531', 'pol2-anarquismo-libertarianismo', 'Anarquismo e libertarianismo', array['Explicar a crítica à autoridade coercitiva nessas correntes','Distinguir anarquismo e libertarianismo','Apresentar críticas e respostas']::text[], '{}'::text[], '## Duas famílias que se confundem
+
+Ambas desconfiam do poder estatal, mas partem de valores e propostas diferentes.
+
+### Anarquismo
+
+O **anarquismo** rejeita hierarquias coercitivas, em especial o Estado, e propõe organização **voluntária, federativa e cooperativa**. Autores clássicos: **Proudhon** (1809–1865; `a propriedade é um roubo`, em sentido polêmico contra rendas sem trabalho), **Bakunin** (1814–1876) e **Kropotkin** (1842–1921), que em *Apoio Mútuo* defende que a cooperação é fator de evolução tão importante quanto a competição.
+
+Variantes: **mutualista**, **coletivista**, **comunista** (sem propriedade privada dos meios de produção), **sindicalista** (organização a partir dos sindicatos) e **individualista**.
+
+### Libertarianismo
+
+O **libertarianismo** contemporâneo prioriza a **liberdade individual**, a **propriedade de si mesmo** e o **princípio da não agressão**. **Robert Nozick** (*Anarquia, Estado e Utopia*, 1974) defende um **Estado mínimo**, limitado a proteger contra força, fraude e roubo. Outros, como **Murray Rothbard**, vão além e defendem a ausência do Estado com serviços providos em mercado (anarcocapitalismo).
+
+### Atenção ao vocabulário
+
+A palavra `libertário` na tradição europeia designou anarquistas de esquerda; nos EUA, a partir do século XX, passou a nomear defensores de mercados livres e Estado mínimo. Ler o autor e seu contexto evita confusões.
+
+### Críticas e respostas
+
+- **Problema da ação coletiva e dos bens públicos:** sem alguma autoridade, como financiar defesa, ambiente, infraestrutura? Respostas: cooperativas, contratos, comunidades voluntárias ou, no libertarianismo, serviços privados.
+- **Poder privado:** a ausência de Estado pode deixar espaço para dominação de grupos mais fortes. Anarquistas respondem com federações e controle direto; libertários, com direitos de propriedade e concorrência.
+- **Escala:** sociedades complexas podem exigir coordenação ampla. Defensores citam experiências locais, cooperativas e comunidades como provas parciais.
+
+### Aplicações
+
+Influenciaram movimentos sindicais, cooperativas, defesa de liberdades civis, debates sobre privacidade, descentralização e mercados abertos.', null, 'Escolha um serviço público (segurança, saneamento ou iluminação). Escreva como um anarquista cooperativista e como um libertário propondo Estado mínimo o organizariam, e quais dificuldades cada um enfrentaria.', 'Anarquismo (vertente de esquerda) rejeita hierarquias coercitivas e propõe cooperação voluntária; libertarianismo prioriza propriedade de si, não agressão e Estado mínimo ou nenhum. Ambos enfrentam críticas sobre ação coletiva e poder privado.', 12, 2, '[{"title":"Kropotkin, P. — Apoio Mútuo: um fator de evolução (1902)"},{"title":"Nozick, R. — Anarquia, Estado e Utopia (1974)"},{"title":"Heywood, A. — Political Ideologies: An Introduction (Palgrave)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('d1935a8e-eb64-5a16-83a3-7b371503fb90', 'd40272b4-17a7-50a0-98a2-fc1beaf11d23', 'multiple_choice', 'Qual obra defende o Estado mínimo limitado a proteger contra força, fraude e roubo?', '[{"id":"a","text":"Apoio Mútuo"},{"id":"b","text":"Anarquia, Estado e Utopia"},{"id":"c","text":"O Capital"},{"id":"d","text":"Reflexões sobre a Revolução em França"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('d1935a8e-eb64-5a16-83a3-7b371503fb90', '{"correct":"b"}'::jsonb, 'Nozick, em Anarquia, Estado e Utopia (1974), defende o Estado mínimo como o único moralmente justificável.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('ea458de4-36b1-5d35-9e3b-06ebff8fedfb', 'd40272b4-17a7-50a0-98a2-fc1beaf11d23', 'multiple_choice', 'Qual ideia é central em Kropotkin?', '[{"id":"a","text":"A cooperação como fator de evolução"},{"id":"b","text":"A superioridade da monarquia"},{"id":"c","text":"O livre mercado sem regras"},{"id":"d","text":"A obediência ao partido"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('ea458de4-36b1-5d35-9e3b-06ebff8fedfb', '{"correct":"a"}'::jsonb, 'Em Apoio Mútuo, Kropotkin sustenta que a cooperação é um fator evolutivo tão relevante quanto a competição.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('15b8730f-86eb-5e20-ad5e-216b798cbd96', 'd40272b4-17a7-50a0-98a2-fc1beaf11d23', 'true_false', 'O termo «libertário» sempre significou defesa do Estado mínimo e do livre mercado.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('15b8730f-86eb-5e20-ad5e-216b798cbd96', '{"correct":false}'::jsonb, 'Falso. Na tradição europeia, designou anarquistas de esquerda; o sentido de defesa do Estado mínimo se consolidou sobretudo nos EUA.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('5a0448a0-b2a1-56e8-b684-fb8b5a32c77b', 'd40272b4-17a7-50a0-98a2-fc1beaf11d23', 'open_response', 'Explique por que a questão dos bens públicos é um desafio para o anarquismo e para o libertarianismo, e como cada corrente poderia responder.', null, '["Define bem público e problema de carona","Apresenta uma resposta anarquista","Apresenta uma resposta libertária","Aponta limites das respostas"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('5a0448a0-b2a1-56e8-b684-fb8b5a32c77b', '{"model_answer":"Bens públicos beneficiam todos, mesmo quem não paga, o que gera o problema do carona (free rider). Anarquistas propõem cooperativas, federações e normas comunitárias para financiar e gerir tais bens. Libertários propõem contratos, associações voluntárias e provisão privada, ou um Estado mínimo para itens essenciais. Críticos respondem que a escala e o número de beneficiários tornam difícil sustentar essas soluções sem alguma coerção.","criteria":["Define bem público e problema de carona","Apresenta uma resposta anarquista","Apresenta uma resposta libertária","Aponta limites das respostas"]}'::jsonb, 'Bens públicos beneficiam todos, mesmo quem não paga, o que gera o problema do carona (free rider). Anarquistas propõem cooperativas, federações e normas comunitárias para financiar e gerir tais bens. Libertários propõem contratos, associações voluntárias e provisão privada, ou um Estado mínimo para itens essenciais. Críticos respondem que a escala e o número de beneficiários tornam difícil sustentar essas soluções sem alguma coerção.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('c6d5f0e1-d290-58df-8127-885f67029628', 'ec0f4616-bdcf-58e6-add1-c5d2cc13525f', '4c0b64f9-7e28-5b81-931e-656a0e46b936', 'Nacionalismo, progressismo e outras correntes', null, 3)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('01605c78-4d10-5074-ae31-da1ad5cc22d2', 'c6d5f0e1-d290-58df-8127-885f67029628', 'pol2-nacionalismo-progressismo', 'Nacionalismo e progressismo', array['Distinguir nacionalismo cívico e étnico','Explicar a ideia de progresso e o progressismo','Reconhecer usos legítimos, críticas e riscos de cada termo']::text[], '{}'::text[], '## Nacionalismo
+
+O **nacionalismo** sustenta que a **nação** é a comunidade política relevante e que deve ter autodeterminação. Para **Benedict Anderson**, nações são **comunidades imaginadas**: não por serem falsas, mas porque seus membros nunca se conhecem e, ainda assim, sentem pertencer ao mesmo grupo. **Ernest Gellner** relaciona o nacionalismo à industrialização e à necessidade de uma cultura comum para sociedades modernas.
+
+### Variações
+
+- **Cívico:** a nação é definida por cidadania, leis e valores compartilhados; qualquer pessoa pode aderir.
+- **Étnico ou cultural:** a nação é definida por origem, língua ou religião comuns.
+- **Anticolonial:** luta por independência contra impérios (Américas, África, Ásia).
+- **Econômico ou desenvolvimentista:** defende a proteção e a promoção da indústria e dos interesses nacionais.
+
+### Defesas e críticas
+
+- **Defesas:** autodeterminação dos povos, solidariedade que sustenta Estados de bem-estar, identidade e coesão necessárias à democracia.
+- **Críticas:** pode excluir minorias, alimentar conflitos e justificar agressões (chauvinismo); o apelo à `nação` pode ser usado para silenciar divergências. Críticos de esquerda e liberais preferem lealdades universais, como direitos humanos.
+- **Resposta:** nacionalistas cívicos afirmam que identidade compartilhada e direitos universais são compatíveis.
+
+## Progressismo
+
+**Progressismo** é a orientação que valoriza **reformas** para ampliar direitos, reduzir desigualdades e usar conhecimento científico em políticas públicas. Tem raízes na ideia iluminista de progresso e na **Era Progressista** dos EUA (cerca de 1890–1920), com combate a monopólios, reformas trabalhistas e sanitárias.
+
+### Defesas e críticas
+
+- **Defesas:** muitas conquistas (voto amplo, direitos trabalhistas, saneamento) vieram de reformas.
+- **Críticas:** a ideia de progresso linear pode ser ingênua; reformas podem ter custos imprevistos; o termo é amplo e usado para pautas bem diferentes. Críticos conservadores alertam contra a pressa; críticos radicais acham as reformas insuficientes.
+
+### Cuidado com o rótulo
+
+`Progressista` e `nacionalista` são usados em sentidos muito distintos conforme país e época. Ao analisar, pergunte sempre: **o que exatamente está sendo proposto e por quais argumentos?**', null, 'Pegue um discurso ou texto político atual (de qualquer corrente) e identifique: o que a pessoa diz que deve ser preservado, o que deve ser mudado e quem ela inclui em `nós`.', 'Nacionalismo trata a nação como comunidade política e pode ser cívico ou étnico, com defesas (autodeterminação, coesão) e críticas (exclusão, conflito). Progressismo valoriza reformas e ampliação de direitos; seus críticos apontam riscos de pressa e imprecisão do termo.', 12, 1, '[{"title":"Anderson, B. — Comunidades Imaginadas (1983)"},{"title":"Heywood, A. — Political Ideologies: An Introduction (Palgrave)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('613787ac-6a4a-54f7-b13d-ab84a1aae21f', '01605c78-4d10-5074-ae31-da1ad5cc22d2', 'multiple_choice', 'Qual definição corresponde ao nacionalismo cívico?', '[{"id":"a","text":"Nação definida por cidadania e valores compartilhados"},{"id":"b","text":"Nação definida por origem étnica"},{"id":"c","text":"Rejeição de qualquer identidade coletiva"},{"id":"d","text":"Defesa do império"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('613787ac-6a4a-54f7-b13d-ab84a1aae21f', '{"correct":"a"}'::jsonb, 'No nacionalismo cívico, pertence à nação quem adere às leis e aos valores comuns, independentemente de origem.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('732410f7-b7ce-593a-824e-c5c14b06b3af', '01605c78-4d10-5074-ae31-da1ad5cc22d2', 'multiple_choice', 'O que Benedict Anderson quis dizer com «comunidades imaginadas»?', '[{"id":"a","text":"Que as nações são falsas"},{"id":"b","text":"Que os membros não se conhecem, mas se sentem parte do mesmo grupo"},{"id":"c","text":"Que só existem na Europa"},{"id":"d","text":"Que dependem de um rei"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('732410f7-b7ce-593a-824e-c5c14b06b3af', '{"correct":"b"}'::jsonb, 'Anderson afirma que a comunidade é imaginada porque seus membros nunca se conhecem todos, mas partilham um sentimento de pertencimento.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('6e460b43-39be-5650-b8ba-b2befac8ff17', '01605c78-4d10-5074-ae31-da1ad5cc22d2', 'true_false', 'A Era Progressista dos EUA (c. 1890–1920) é um exemplo histórico de agenda de reformas sociais e contra monopólios.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('6e460b43-39be-5650-b8ba-b2befac8ff17', '{"correct":true}'::jsonb, 'Verdadeiro. O período teve reformas trabalhistas, sanitárias e de regulação econômica.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('35593149-5036-5dc6-ad21-08feeb7a895e', '01605c78-4d10-5074-ae31-da1ad5cc22d2', 'open_response', 'Escolha nacionalismo ou progressismo e apresente uma defesa e uma crítica, ambas em sua melhor versão.', null, '["Apresenta defesa de forma fiel","Apresenta crítica relevante","Evita caricaturas","Usa um exemplo ou conceito"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('35593149-5036-5dc6-ad21-08feeb7a895e', '{"model_answer":"Sobre nacionalismo: defensores afirmam que a identidade compartilhada sustenta solidariedade e democracia e que a autodeterminação foi decisiva contra impérios; críticos dizem que a ênfase na nação pode excluir minorias e alimentar conflitos. A distinção entre nacionalismo cívico e étnico ajuda a avaliar cada caso.","criteria":["Apresenta defesa de forma fiel","Apresenta crítica relevante","Evita caricaturas","Usa um exemplo ou conceito"]}'::jsonb, 'Sobre nacionalismo: defensores afirmam que a identidade compartilhada sustenta solidariedade e democracia e que a autodeterminação foi decisiva contra impérios; críticos dizem que a ênfase na nação pode excluir minorias e alimentar conflitos. A distinção entre nacionalismo cívico e étnico ajuda a avaliar cada caso.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('c4a86cde-6d30-580e-91b7-a8c6124a56d8', 'c6d5f0e1-d290-58df-8127-885f67029628', 'pol2-outras-correntes', 'Feminismo, ecologismo, democracia cristã, republicanismo e populismo', array['Reconhecer outras correntes relevantes e suas origens','Explicar populismo como estilo e ideologia de núcleo fino','Entender por que o espectro esquerda-direita é insuficiente']::text[], '{}'::text[], '## Mais correntes importantes
+
+Ideologias não se esgotam no eixo esquerda-direita. Outras tradições influenciam leis, partidos e movimentos.
+
+- **Feminismo:** parte da crítica à exclusão das mulheres da vida política e econômica. **Mary Wollstonecraft** (*Reivindicação dos Direitos da Mulher*, 1792) é uma referência inicial; o movimento sufragista lutou pelo voto; vertentes posteriores discutem trabalho, família, violência e interseccionalidade. Há correntes liberais, socialistas, radicais e outras, com debates internos relevantes.
+- **Ecologismo:** defende limites ecológicos e justiça entre gerações. *Primavera Silenciosa* (Rachel Carson, 1962) é marco; hoje há ambientalismo de mercado, de regulação e vertentes críticas ao crescimento.
+- **Democracia cristã:** inspirada na doutrina social da Igreja (encíclica *Rerum Novarum*, 1891), combina dignidade da pessoa, subsidiariedade e justiça social; marcou partidos europeus no pós-guerra.
+- **Republicanismo cívico:** liberdade como **não dominação** (Philip Pettit): ser livre é não depender da vontade arbitrária de outro, o que exige instituições, leis e virtude cívica.
+- **Populismo:** para **Cas Mudde** e **Cristóbal Rovira Kaltwasser**, é uma ideologia de `núcleo fino` que divide a sociedade entre `povo puro` e `elite corrupta` e defende que a política expresse a vontade do povo. Pode aparecer à esquerda e à direita. Defensores veem inclusão de grupos ignorados; críticos veem risco ao pluralismo e às instituições de controle.
+
+## Uma nota sobre regimes totalitários
+
+O **fascismo** e o **nazismo** são estudados como fenômenos históricos: ultranacionalismo, partido único, culto ao líder e violência política contra opositores e minorias. São rejeitados pelas democracias constitucionais, e entendê-los ajuda a reconhecer sinais de risco para as liberdades, sem usar o rótulo como xingamento genérico.
+
+## Limites do espectro esquerda-direita
+
+O eixo surgiu na Assembleia francesa de 1789 e é útil para falar de **igualdade versus hierarquia** (Norberto Bobbio), mas simplifica demais: um mesmo grupo pode ser conservador em costumes e liberal na economia, ou o contrário, e os significados mudam entre países. Ferramentas com mais de um eixo (economia, costumes, autoridade) ajudam, mas também são simplificações.', null, 'Escolha uma pauta (por exemplo, política ambiental, cotas ou imigração) e liste quais correntes desta aula poderiam ter posições internas divergentes sobre ela. Conclua mostrando por que um único eixo não explicaria tudo.', 'Feminismo, ecologismo, democracia cristã, republicanismo e populismo mostram que ideologias vão além de esquerda e direita. Populismo é ideologia de núcleo fino; o espectro é simplificação útil, não verdade absoluta; totalitarismos são estudados como história, não como ofensa genérica.', 13, 2, '[{"title":"Mudde, C.; Rovira Kaltwasser, C. — Populism: A Very Short Introduction (Oxford UP)"},{"title":"Bobbio, N. — Direita e Esquerda: razões e significados de uma distinção política (Unesp)"},{"title":"Heywood, A. — Political Ideologies: An Introduction (Palgrave)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('19f143b5-4dcf-5123-b2cc-910816c8b95e', 'c4a86cde-6d30-580e-91b7-a8c6124a56d8', 'multiple_choice', 'Para Mudde e Rovira Kaltwasser, o populismo é caracterizado por:', '[{"id":"a","text":"Defender sempre a esquerda econômica"},{"id":"b","text":"Dividir a sociedade entre povo puro e elite corrupta"},{"id":"c","text":"Rejeitar eleições"},{"id":"d","text":"Ser sinônimo de demagogia só na direita"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('19f143b5-4dcf-5123-b2cc-910816c8b95e', '{"correct":"b"}'::jsonb, 'Eles o descrevem como ideologia de núcleo fino que contrapõe um povo homogêneo a uma elite vista como corrupta; pode ser de esquerda ou de direita.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('7f6917ea-3405-5e89-bde2-68f76467a058', 'c4a86cde-6d30-580e-91b7-a8c6124a56d8', 'multiple_choice', 'A encíclica Rerum Novarum (1891) é referência de qual corrente?', '[{"id":"a","text":"Anarquismo individualista"},{"id":"b","text":"Democracia cristã"},{"id":"c","text":"Libertarianismo"},{"id":"d","text":"Ecologismo"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('7f6917ea-3405-5e89-bde2-68f76467a058', '{"correct":"b"}'::jsonb, 'A Rerum Novarum inaugurou a doutrina social da Igreja, base da democracia cristã.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('702e9044-171e-5f3c-a07d-30f149f8f1e4', 'c4a86cde-6d30-580e-91b7-a8c6124a56d8', 'true_false', 'O eixo esquerda-direita captura perfeitamente todas as posições políticas em qualquer país e época.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('702e9044-171e-5f3c-a07d-30f149f8f1e4', '{"correct":false}'::jsonb, 'Falso. É uma simplificação útil, mas seus significados mudam com o contexto e várias pautas cortam o eixo.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('ca1bdc06-c547-5358-93c3-ec193a2503b1', 'c4a86cde-6d30-580e-91b7-a8c6124a56d8', 'matching', 'Associe a corrente à ideia central:', '{"left":[{"id":"1","text":"Republicanismo cívico"},{"id":"2","text":"Ecologismo"},{"id":"3","text":"Feminismo"}],"right":[{"id":"b","text":"Limites ecológicos e justiça entre gerações"},{"id":"c","text":"Crítica à exclusão das mulheres da vida pública e econômica"},{"id":"a","text":"Liberdade como não dominação"}]}'::jsonb, null, 1, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('ca1bdc06-c547-5358-93c3-ec193a2503b1', '{"pairs":{"1":"a","2":"b","3":"c"}}'::jsonb, 'Cada corrente tem tradição e conceitos próprios, que não se resumem a esquerda ou direita.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('539a1761-a0eb-58e6-8669-ca24db0bb968', 'ec0f4616-bdcf-58e6-add1-c5d2cc13525f', '4c0b64f9-7e28-5b81-931e-656a0e46b936', 'Como comparar ideologias com justiça intelectual', null, 4)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('50cd87ca-e42b-5968-acfb-117fbc5912e8', '539a1761-a0eb-58e6-8669-ca24db0bb968', 'pol2-comparar-ideologias', 'Comparar ideologias: critérios, espantalhos e o melhor argumento', array['Aplicar critérios explícitos para comparar correntes','Reconhecer falácias comuns (espantalho, associação, pureza)','Praticar a apresentação do melhor argumento de cada lado']::text[], '{}'::text[], '## Por que comparar com método
+
+Comparar sem critérios vira disputa de torcida. Um método ajuda a entender **onde** as correntes realmente divergem.
+
+### Perguntas-guia
+
+1. **Natureza humana:** somos mais cooperativos, mais competitivos, moldados pelo meio?
+2. **Liberdade e igualdade:** como se pesam? Que tipo de igualdade (de oportunidade, de resultado, perante a lei)?
+3. **Papel do Estado:** que funções legítimas tem? Onde termina?
+4. **Mercado e propriedade:** como organizar produção e distribuição?
+5. **Mudança:** reforma gradual, ruptura, preservação?
+6. **Comunidade:** qual a relevância de família, nação, religião e identidade?
+7. **Evidências:** que fatos fariam essa corrente rever sua posição?
+
+### O melhor argumento (steelmanning)
+
+Em vez de atacar a versão mais fraca de uma ideia (**espantalho**), apresente a **versão mais forte**, aquela que um defensor inteligente reconheceria como sua. Um teste útil é o `teste de Turing ideológico` (Bryan Caplan): escreva a posição de modo que um defensor dela não consiga distingui-lo de um dos seus.
+
+### Falácias frequentes
+
+- **Espantalho:** atribuir ao oponente uma posição mais fraca ou extrema do que a dele.
+- **Associação indevida:** desqualificar uma ideia por ser defendida por alguém antipático ou por ter sido usada por um regime.
+- **Pureza ideal:** comparar o ideal de uma corrente com a prática da outra.
+- **Generalização:** tratar toda uma corrente pelos erros de um grupo ou governo.
+- **Falso dilema:** supor que só há duas posições.
+
+### Ideias e partidos não são a mesma coisa
+
+Partidos reúnem coalizões, interesses e circunstâncias; podem usar o nome de uma ideologia sem seguir sua teoria. Para avaliar uma ideia, leia seus textos e argumentos, não apenas os rótulos de quem a invoca.
+
+### Onde as divergências são factuais e onde são de valor
+
+Parte dos desacordos é sobre **fatos** (qual política reduz a pobreza?) e pode ser testada com evidências; outra parte é sobre **valores** (quanto vale a igualdade frente à liberdade?) e exige argumentação ética. Separar as duas ajuda a debater melhor.
+
+### Neutralidade deste curso
+
+Aqui nenhuma corrente é indicada como a melhor. O objetivo é que você consiga **explicar cada uma com fidelidade** e decida com autonomia.', null, 'Escolha duas correntes vistas no nível e escreva, em 8 a 10 linhas, a resposta de cada uma à pergunta: `qual deve ser o papel do Estado na educação?`. Depois confira: um defensor de cada corrente reconheceria sua posição nessas linhas?', 'Compare ideologias com critérios explícitos, apresentando a versão mais forte de cada uma e evitando espantalhos. Separe desacordos de fato (testáveis) e de valor. Partidos não equivalem a ideologias, e este curso não recomenda nenhuma corrente.', 13, 1, '[{"title":"Heywood, A. — Political Ideologies: An Introduction (Palgrave)"},{"title":"Bobbio, N. — Direita e Esquerda: razões e significados de uma distinção política (Unesp)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('31ce17aa-67da-5fc0-bce6-0ed62a66f109', '50cd87ca-e42b-5968-acfb-117fbc5912e8', 'multiple_choice', 'O que é um «espantalho» no debate?', '[{"id":"a","text":"Apresentar a versão mais forte do oponente"},{"id":"b","text":"Atacar uma versão enfraquecida ou distorcida da posição do oponente"},{"id":"c","text":"Citar fontes primárias"},{"id":"d","text":"Concordar com todos"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('31ce17aa-67da-5fc0-bce6-0ed62a66f109', '{"correct":"b"}'::jsonb, 'O espantalho substitui o argumento real do oponente por uma caricatura mais fácil de refutar.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('f69dd16e-84d7-563f-ba53-19137d184c18', '50cd87ca-e42b-5968-acfb-117fbc5912e8', 'multiple_choice', 'Qual é o objetivo do «teste de Turing ideológico»?', '[{"id":"a","text":"Provar que uma corrente está errada"},{"id":"b","text":"Escrever a posição de modo que um defensor dela a reconheça como sua"},{"id":"c","text":"Descobrir o voto de alguém"},{"id":"d","text":"Medir popularidade"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('f69dd16e-84d7-563f-ba53-19137d184c18', '{"correct":"b"}'::jsonb, 'O teste verifica se você entende a posição a ponto de ser indistinguível de um defensor sincero dela.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('a3843123-4525-52c3-9fc7-4143867bd56f', '50cd87ca-e42b-5968-acfb-117fbc5912e8', 'true_false', 'Partidos políticos sempre seguem fielmente a teoria da ideologia cujo nome usam.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('a3843123-4525-52c3-9fc7-4143867bd56f', '{"correct":false}'::jsonb, 'Falso. Partidos reúnem coalizões e interesses, e podem divergir bastante da teoria que invocam.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('eeb7ff6c-2219-5663-b8cf-90ba6dab1b49', '50cd87ca-e42b-5968-acfb-117fbc5912e8', 'open_response', 'Escolha um desacordo político e separe nele o que é divergência de fato (testável com dados) do que é divergência de valor.', null, '["Identifica uma parte factual e como testá-la","Identifica uma parte valorativa","Explica por que a distinção ajuda o debate","Não indica quem tem razão"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('eeb7ff6c-2219-5663-b8cf-90ba6dab1b49', '{"model_answer":"Exemplo: ao discutir cotas em universidades, é factual perguntar quais efeitos elas têm sobre desempenho e acesso (testável com dados de instituições e pesquisas), enquanto é de valor decidir quanto peso dar à reparação histórica, ao mérito individual e à igualdade de oportunidades. Separar as duas partes mostra onde mais evidência ajuda e onde o debate é ético.","criteria":["Identifica uma parte factual e como testá-la","Identifica uma parte valorativa","Explica por que a distinção ajuda o debate","Não indica quem tem razão"]}'::jsonb, 'Exemplo: ao discutir cotas em universidades, é factual perguntar quais efeitos elas têm sobre desempenho e acesso (testável com dados de instituições e pesquisas), enquanto é de valor decidir quanto peso dar à reparação histórica, ao mérito individual e à igualdade de oportunidades. Separar as duas partes mostra onde mais evidência ajuda e onde o debate é ético.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.assessments (id, course_id, slug, title, description, passing_score, questions_json) values ('12db5b62-4baa-54c9-b522-36e6b9a278a8', 'ec0f4616-bdcf-58e6-add1-c5d2cc13525f', 'avaliacao-pol-n2-ideologias', 'Avaliação final — Ideologias e pensamentos políticos', 'Avaliação final de Ideologias e pensamentos políticos', 0.7, '[{"id":"q1","exercise_type":"multiple_choice","question":"Qual autor formulou o princípio do dano como limite ao uso do poder sobre o indivíduo?","options_json":[{"id":"a","text":"Burke"},{"id":"b","text":"Marx"},{"id":"c","text":"John Stuart Mill"},{"id":"d","text":"Hobbes"}]},{"id":"q2","exercise_type":"multiple_choice","question":"Qual é a atitude característica do conservadorismo, segundo Burke e Oakeshott?","options_json":[{"id":"a","text":"Rejeitar toda mudança"},{"id":"b","text":"Prudência e preferência por reformas graduais"},{"id":"c","text":"Planejamento central completo"},{"id":"d","text":"Abolir instituições"}]},{"id":"q3","exercise_type":"true_false","question":"Na teoria de Marx, o comunismo é o mesmo que os regimes de partido único do século XX.","options_json":null},{"id":"q4","exercise_type":"multiple_choice","question":"Qual vertente busca justiça social por meio da democracia eleitoral e de um Estado de bem-estar?","options_json":[{"id":"a","text":"Anarquismo"},{"id":"b","text":"Social-democracia"},{"id":"c","text":"Fascismo"},{"id":"d","text":"Absolutismo"}]},{"id":"q5","exercise_type":"matching","question":"Associe o autor à obra ou ideia:","options_json":{"left":[{"id":"1","text":"Kropotkin"},{"id":"2","text":"Nozick"},{"id":"3","text":"Anderson"}],"right":[{"id":"b","text":"Estado mínimo"},{"id":"c","text":"Comunidades imaginadas"},{"id":"a","text":"Apoio Mútuo"}]}},{"id":"q6","exercise_type":"true_false","question":"Dizer que a nação é uma comunidade imaginada significa que ela é falsa ou irreal.","options_json":null},{"id":"q7","exercise_type":"multiple_choice","question":"Qual é a melhor prática ao comparar ideologias?","options_json":[{"id":"a","text":"Apresentar a versão mais forte de cada uma"},{"id":"b","text":"Escolher a mais fraca para refutar"},{"id":"c","text":"Usar apenas rótulos de partidos"},{"id":"d","text":"Atribuir aos oponentes as piores intenções"}]}]'::jsonb)
+on conflict (id) do update set title = excluded.title, passing_score = excluded.passing_score, questions_json = excluded.questions_json;
+insert into public.assessment_keys (assessment_id, keys_json) values ('12db5b62-4baa-54c9-b522-36e6b9a278a8', '{"q1":{"answer_key":{"correct":"c"},"explanation":"Mill (Sobre a Liberdade, 1859) sustenta que o poder só deve ser usado contra a vontade de alguém para evitar dano a terceiros."},"q2":{"answer_key":{"correct":"b"},"explanation":"A posição clássica é a prudência: preservar o que funciona e mudar gradualmente, evitando rupturas totais."},"q3":{"answer_key":{"correct":false},"explanation":"Falso. Marx descreve uma sociedade sem classes e sem Estado; os regimes históricos são experiências distintas, discutidas por críticos e defensores."},"q4":{"answer_key":{"correct":"b"},"explanation":"A social-democracia é reformista e atua dentro da democracia representativa, combinando mercado regulado e serviços universais."},"q5":{"answer_key":{"pairs":{"1":"a","2":"b","3":"c"}},"explanation":"Cada autor é uma referência de sua corrente: anarquismo cooperativista, libertarianismo e estudos sobre nacionalismo."},"q6":{"answer_key":{"correct":false},"explanation":"Falso. Anderson quer dizer que seus membros nunca se conhecem todos, mas ainda assim se sentem parte do grupo; o sentimento é real."},"q7":{"answer_key":{"correct":"a"},"explanation":"Apresentar o melhor argumento (steelmanning) permite compreender de fato onde as correntes divergem."}}'::jsonb)
+on conflict (assessment_id) do update set keys_json = excluded.keys_json;
+
+insert into public.courses (id, academy_id, slug, title, description, syllabus, objectives, difficulty, level_code, estimated_minutes, display_order, status, published_at) values ('7dbb4999-f989-5631-8ce7-f7946edc1ad7', '63f16322-fb1c-55be-9080-edcce46f037b', 'pol-n3-historia-politica', 'História política: do mundo antigo à democracia contemporânea', 'Como as instituições políticas foram inventadas, contestadas e reformadas: Atenas e Roma, Estado moderno, revoluções, imperialismo, guerras mundiais, Guerra Fria, ondas de democratização e a história política do Brasil, com fontes e debates historiográficos.', 'Democracia ateniense e república romana; feudalismo, Igreja e formação do Estado moderno; revoluções liberais e independências; século XIX (industrialização, imperialismo, ampliação do voto); século XX (guerras, totalitarismos, ONU, Guerra Fria, descolonização); democratização e recuos democráticos; Brasil da colônia à Constituição de 1988.', array['Situar no tempo as principais transformações das instituições políticas','Explicar causas e consequências de revoluções e guerras com base em fontes','Reconhecer que há debates entre historiadores e que datas e rótulos simplificam processos','Relacionar a história do Brasil ao contexto internacional','Usar exemplos históricos sem anacronismos e sem instrumentalização partidária']::text[], 'intermediate', 'N3', 104, 3, 'published', now())
+on conflict (id) do update set title = excluded.title, description = excluded.description, syllabus = excluded.syllabus, objectives = excluded.objectives, difficulty = excluded.difficulty, level_code = excluded.level_code, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, status = 'published';
+
+insert into public.course_units (id, course_id, title, description, display_order) values ('6fa60323-4fed-56b7-98cf-dde4dc55bf3b', '7dbb4999-f989-5631-8ce7-f7946edc1ad7', 'Da Antiguidade ao Estado moderno', 'Atenas, Roma, feudalismo, absolutismo e Westfália.', 1)
+on conflict (id) do update set title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('b61e45f9-887c-557a-8c46-daeaed7bca87', '7dbb4999-f989-5631-8ce7-f7946edc1ad7', '6fa60323-4fed-56b7-98cf-dde4dc55bf3b', 'Antiguidade, Idade Média e Estado moderno', null, 1)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('c7fadcf1-ddd1-5061-b654-39f58bfce78b', 'b61e45f9-887c-557a-8c46-daeaed7bca87', 'pol3-atenas-roma', 'Atenas e Roma: democracia direta, república e cidadania', array['Descrever instituições da democracia ateniense e da república romana','Identificar quem era e quem não era cidadão','Evitar anacronismos ao comparar com a democracia atual']::text[], '{}'::text[], '## Por que voltar à Antiguidade
+
+Termos como **democracia**, **república**, **senado** e **cidadania** vêm de Atenas e Roma. Conhecer os originais ajuda a perceber o que mudou e o que foi herdado, mas exige cuidado com o **anacronismo**: julgar o passado por categorias que só existem hoje.
+
+## Atenas: democracia direta (séculos V–IV a.C.)
+
+Tradicionalmente, associa-se a origem da democracia ateniense às reformas de **Clístenes** (508–507 a.C.). Em seu auge, no século V a.C., sob lideranças como **Péricles**, o poder estava na **Assembleia (Ekklesia)**, aberta a todos os cidadãos, que votava leis e decisões de guerra. O **Conselho dos Quinhentos** preparava a pauta e os cargos eram, em grande parte, **sorteados**, não eleitos. Havia ainda tribunais populares de júri e o **ostracismo**, que permitia exilar por dez anos alguém considerado ameaça à ordem.
+
+### Quem era cidadão?
+
+Apenas **homens adultos, livres e filhos de pai ateniense** (a regra mudou ao longo do tempo). Ficavam de fora **mulheres, escravizados e estrangeiros (metecos)**. Estimativas modernas indicam que os cidadãos eram uma minoria da população. Portanto, a democracia ateniense foi **direta e participativa**, mas **restrita**.
+
+### Críticas da época
+
+**Platão** e **Aristóteles** desconfiavam do governo de muitos, que poderia degenerar em demagogia. Aristóteles, em *A Política*, classifica regimes pelo **número de governantes** (um, poucos, muitos) e pelo **fim a que servem** (bem comum ou interesse próprio).
+
+## Roma: da república ao império
+
+Segundo a tradição, a **República Romana** começa em 509 a.C. e dura até a ascensão de **Augusto** (27 a.C.). Suas instituições combinavam:
+
+- **Cônsules**, dois magistrados com mandato de um ano (elemento monárquico);
+- **Senado**, de magistrados experientes (elemento aristocrático);
+- **Assembleias populares e tribunos da plebe**, que podiam vetar decisões (elemento popular).
+
+**Políbio** descreveu essa combinação como **constituição mista**, antecedente da ideia de **freios e contrapesos**. A **Lei das Doze Tábuas** (c. 450 a.C.) registrou leis por escrito, limitando a arbitrariedade dos magistrados. A expansão militar e conflitos sociais e políticos levaram a guerras civis e ao **Império**. A cidadania foi ampliada gradualmente e estendida a quase todos os habitantes livres pelo **Édito de Caracala** (212 d.C.).
+
+## O que herdamos e o que não
+
+Herdamos vocabulário, a ideia de participação, de lei escrita e de poderes que se controlam. Não herdamos a exclusão de mulheres e escravizados, nem o sorteio como método dominante. A democracia moderna é, em geral, **representativa**, o que **Benjamin Constant** descreveu como uma liberdade `dos modernos`, diferente da `dos antigos`.', null, 'Monte um quadro comparativo Atenas × democracia representativa atual: quem participa, como se escolhem os governantes, como se tomam decisões, quais são os limites ao poder. Indique um ponto em que a comparação pode induzir ao anacronismo.', 'Atenas praticou democracia direta e restrita a cidadãos homens livres; Roma desenvolveu a república com cônsules, senado e tribunos, descrita por Políbio como constituição mista. A herança inclui vocabulário e instituições, não a exclusão que as acompanhava.', 14, 1, '[{"title":"Aristóteles — A Política"},{"title":"Tucídides — História da Guerra do Peloponeso (discurso fúnebre de Péricles, livro II)"},{"title":"Hansen, M. H. — The Athenian Democracy in the Age of Demosthenes (Blackwell)"},{"title":"Políbio — Histórias, livro VI (a constituição romana)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('67a39d16-8b2e-5292-9dac-f7d7a9a2c925', 'c7fadcf1-ddd1-5061-b654-39f58bfce78b', 'multiple_choice', 'Qual instituição ateniense reunia os cidadãos para votar leis e decisões?', '[{"id":"a","text":"Senado"},{"id":"b","text":"Assembleia (Ekklesia)"},{"id":"c","text":"Tribunato da plebe"},{"id":"d","text":"Conselho de Estado"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('67a39d16-8b2e-5292-9dac-f7d7a9a2c925', '{"correct":"b"}'::jsonb, 'A Ekklesia era a assembleia dos cidadãos; o Senado e os tribunos da plebe são instituições romanas.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('792cadbb-05c4-56bb-9fc8-a883b622179d', 'c7fadcf1-ddd1-5061-b654-39f58bfce78b', 'multiple_choice', 'O que Políbio descreveu como «constituição mista» em Roma?', '[{"id":"a","text":"A união de religião e Estado"},{"id":"b","text":"A combinação de elementos monárquico, aristocrático e popular"},{"id":"c","text":"A soberania exclusiva do imperador"},{"id":"d","text":"A abolição do Senado"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('792cadbb-05c4-56bb-9fc8-a883b622179d', '{"correct":"b"}'::jsonb, 'Cônsules, Senado e assembleias/tribunos representavam, respectivamente, os elementos monárquico, aristocrático e popular.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('8409a344-3d60-5b4b-9eaa-8186bf776f07', 'c7fadcf1-ddd1-5061-b654-39f58bfce78b', 'true_false', 'Na democracia ateniense do século V a.C., mulheres e escravizados eram cidadãos com direito de voto.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('8409a344-3d60-5b4b-9eaa-8186bf776f07', '{"correct":false}'::jsonb, 'Falso. A cidadania era restrita a homens adultos livres, filhos de pais atenienses.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('d7c8191e-7939-547c-9831-b6437c6bd8af', 'c7fadcf1-ddd1-5061-b654-39f58bfce78b', 'open_response', 'Explique o que é anacronismo e dê um exemplo de como ele poderia aparecer ao comparar Atenas com uma democracia atual.', null, '["Define anacronismo corretamente","Dá um exemplo concreto","Relaciona o exemplo a Atenas ou Roma","Mostra como evitar o erro"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('d7c8191e-7939-547c-9831-b6437c6bd8af', '{"model_answer":"Anacronismo é julgar ou descrever o passado com conceitos ou valores que só existem no presente. Por exemplo, chamar Atenas de «democracia plena» ignora que mulheres, escravizados e estrangeiros eram excluídos da cidadania; por outro lado, condenar Atenas apenas por não ter sufrágio universal ignora que essa ideia só se consolidou muito depois. Para evitar o erro, é preciso descrever as instituições no contexto de sua época e só então compará-las.","criteria":["Define anacronismo corretamente","Dá um exemplo concreto","Relaciona o exemplo a Atenas ou Roma","Mostra como evitar o erro"]}'::jsonb, 'Anacronismo é julgar ou descrever o passado com conceitos ou valores que só existem no presente. Por exemplo, chamar Atenas de «democracia plena» ignora que mulheres, escravizados e estrangeiros eram excluídos da cidadania; por outro lado, condenar Atenas apenas por não ter sufrágio universal ignora que essa ideia só se consolidou muito depois. Para evitar o erro, é preciso descrever as instituições no contexto de sua época e só então compará-las.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('ed5b4426-04a6-5000-83c8-5695841dbfa4', 'b61e45f9-887c-557a-8c46-daeaed7bca87', 'pol3-estado-moderno', 'Feudalismo, Igreja e a formação do Estado moderno', array['Descrever a fragmentação do poder na Idade Média','Explicar o papel da Magna Carta, da Reforma e de Westfália','Relacionar absolutismo, soberania e teoria política moderna']::text[], '{}'::text[], '## O poder fragmentado do medievo
+
+Após a queda do Império Romano do Ocidente (século V), o poder político na Europa ocidental ficou **fragmentado**. No **feudalismo**, relações de lealdade pessoal ligavam reis, senhores e vassalos; a terra era base da riqueza e do poder. A **Igreja Católica** era instituição de alcance continental, com tribunais, educação, grandes propriedades e disputas com imperadores e reis sobre quem tinha a autoridade última.
+
+## Limitando o rei: a Magna Carta (1215)
+
+Na Inglaterra, barões forçaram o rei **João** a aceitar a **Magna Carta** (1215), que afirmava que o rei estava sujeito à lei e que certas liberdades e garantias processuais deviam ser respeitadas. O texto protegia sobretudo os interesses de nobres e da Igreja, mas se tornou símbolo da ideia de **poder limitado** e de **devido processo**, retomada séculos depois.
+
+## O Estado moderno
+
+Entre os séculos XV e XVII, reis foram concentrando poderes: **exército permanente, tributos regulares, burocracia e direito comum**. Esse processo é chamado de formação do **Estado moderno**. Três marcos ajudam a compreendê-lo:
+
+- **Maquiavel**, *O Príncipe* (escrito em 1513): analisa o poder como ele é praticado, separando a política do julgamento moral tradicional.
+- **A Reforma Protestante** (1517 em diante): quebra a unidade religiosa da Europa e alimenta guerras, mas também debates sobre consciência, tolerância e autoridade.
+- **A Paz de Vestfália** (1648): encerra a Guerra dos Trinta Anos e é tradicionalmente associada à ideia de **soberania estatal** e de igualdade formal entre Estados. Historiadores atuais lembram que o tratado, sozinho, não `inventou` o sistema de Estados; foi um passo em um processo mais longo.
+
+## Absolutismo e teorias do poder
+
+Em vários reinos (França de **Luís XIV**, por exemplo), o **absolutismo** concentrou poder no monarca, justificado por teorias do direito divino dos reis ou da razão de Estado. **Hobbes**, no *Leviatã* (1651), defendeu um soberano forte para escapar da guerra de todos contra todos; **Locke**, depois, defendeu governo limitado por direitos. As duas visões são pontos de partida para o debate entre autoridade e liberdade que atravessa o curso.
+
+## Por que isso importa
+
+O Estado moderno é a base da estrutura que hoje consideramos normal: território, população, governo, soberania e burocracia. Entender como ele se formou ajuda a perceber que **não é natural nem eterno**: foi construído por disputas, guerras e acordos.', null, 'Em um parágrafo, explique por que a Magna Carta é lembrada hoje mesmo tendo protegido, na época, sobretudo nobres. Em outro, compare a justificativa de Hobbes e a de Locke para o poder do governo.', 'O feudalismo fragmentava o poder; a Magna Carta simboliza o poder limitado pela lei; o Estado moderno concentrou exército, tributos e burocracia, com marcos como Maquiavel, a Reforma e Vestfália. Hobbes e Locke oferecem justificativas rivais para a autoridade.', 14, 2, '[{"title":"Skinner, Q. — As Fundações do Pensamento Político Moderno (Companhia das Letras)"},{"title":"Anderson, P. — Linhagens do Estado Absolutista (Brasiliense)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('791c5ef6-aea6-58ef-bb3e-cd1c4e6b15f5', 'ed5b4426-04a6-5000-83c8-5695841dbfa4', 'multiple_choice', 'O que a Magna Carta (1215) simboliza na história política?', '[{"id":"a","text":"A abolição da nobreza"},{"id":"b","text":"A ideia de que o rei está sujeito à lei"},{"id":"c","text":"O fim da Igreja"},{"id":"d","text":"A criação da democracia direta"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('791c5ef6-aea6-58ef-bb3e-cd1c4e6b15f5', '{"correct":"b"}'::jsonb, 'Apesar de ter protegido sobretudo nobres, tornou-se símbolo de poder limitado e de garantias processuais.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('0f0557cb-38b5-5d36-a742-458c8b13dcff', 'ed5b4426-04a6-5000-83c8-5695841dbfa4', 'multiple_choice', 'A Paz de Vestfália (1648) é tradicionalmente associada a:', '[{"id":"a","text":"Soberania estatal e igualdade formal entre Estados"},{"id":"b","text":"A criação da ONU"},{"id":"c","text":"O fim do feudalismo no Japão"},{"id":"d","text":"A Revolução Francesa"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('0f0557cb-38b5-5d36-a742-458c8b13dcff', '{"correct":"a"}'::jsonb, 'Encerrou a Guerra dos Trinta Anos e é associada à ideia de soberania; historiadores matizam seu papel como «ponto zero».')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('c4bccd1f-af54-5074-84cb-c31ad1e0d0c3', 'ed5b4426-04a6-5000-83c8-5695841dbfa4', 'true_false', 'O Estado moderno sempre existiu, em todas as sociedades, com as mesmas características.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('c4bccd1f-af54-5074-84cb-c31ad1e0d0c3', '{"correct":false}'::jsonb, 'Falso. Território, burocracia, exército permanente e soberania são resultado de um processo histórico entre os séculos XV e XVII.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('12fca04e-a4fc-599f-b9f7-b2c691d71b9d', 'ed5b4426-04a6-5000-83c8-5695841dbfa4', 'matching', 'Associe o autor à obra ou ideia:', '{"left":[{"id":"1","text":"Maquiavel"},{"id":"2","text":"Hobbes"},{"id":"3","text":"Locke"}],"right":[{"id":"b","text":"Leviatã e soberano forte"},{"id":"c","text":"Governo limitado por direitos"},{"id":"a","text":"O Príncipe"}]}'::jsonb, null, 1, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('12fca04e-a4fc-599f-b9f7-b2c691d71b9d', '{"pairs":{"1":"a","2":"b","3":"c"}}'::jsonb, 'Os três autores ajudam a situar o debate sobre poder, obediência e limites na era moderna.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_units (id, course_id, title, description, display_order) values ('1d585190-aa36-5ea5-944c-d26970272b12', '7dbb4999-f989-5631-8ce7-f7946edc1ad7', 'Revoluções e o mundo contemporâneo', 'Revoluções, séculos XIX e XX, democratização e recuos.', 2)
+on conflict (id) do update set title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('1bd3f8ea-8f0e-5df0-9c51-b1e324c333ca', '7dbb4999-f989-5631-8ce7-f7946edc1ad7', '1d585190-aa36-5ea5-944c-d26970272b12', 'Revoluções, nações e ampliação da cidadania', null, 1)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('a99b4bc2-f50b-5194-84d3-ceb988af76c0', '1bd3f8ea-8f0e-5df0-9c51-b1e324c333ca', 'pol3-revolucoes-liberais', 'Revoluções do Atlântico: Inglaterra, EUA, França, Haiti e a América Latina', array['Comparar causas e resultados das principais revoluções dos séculos XVII–XIX','Reconhecer contradições entre os princípios proclamados e as exclusões','Relacionar as independências latino-americanas ao contexto atlântico']::text[], '{}'::text[], '## Um ciclo de revoluções
+
+Entre o século XVII e o início do XIX, uma série de revoluções reconfigurou a política no mundo atlântico. Elas compartilharam ideias de **direitos, consentimento e limites ao poder**, mas diferiram em causas, violência e resultados.
+
+### Inglaterra: Revolução Gloriosa (1688–1689)
+
+O Parlamento depôs **Jaime II** e convidou **Guilherme de Orange**. A **Declaração de Direitos (Bill of Rights, 1689)** limitou o poder do monarca, garantiu eleições parlamentares e reforçou a supremacia do Parlamento. **Locke** legitimou o resultado em seus escritos políticos.
+
+### Estados Unidos: independência e Constituição (1776–1791)
+
+A **Declaração de Independência (1776)** afirmou que todos os homens são criados iguais e têm direitos inalienáveis. A **Constituição de 1787** estabeleceu uma **república federativa** com **separação de poderes**, e a **Carta de Direitos (1791)** reuniu as dez primeiras emendas. Há uma contradição historicamente documentada: os mesmos fundadores mantiveram a escravidão e excluíram mulheres e a maioria dos não proprietários do voto.
+
+### França: 1789
+
+A Revolução aboliu privilégios feudais e proclamou a **Declaração dos Direitos do Homem e do Cidadão (1789)**: liberdade, propriedade, segurança, resistência à opressão, soberania da nação. Passou depois pela radicalização do período do **Terror (1793–1794)** e pelo império de **Napoleão**, que difundiu o **Código Civil** (1804) por grande parte da Europa. Historiadores debatem por quanto tempo e em que medida as conquistas valeram a violência.
+
+### Haiti (1791–1804)
+
+Na colônia francesa de Saint-Domingue, pessoas escravizadas lideradas por **Toussaint Louverture** e depois **Jean-Jacques Dessalines** derrotaram forças francesas e proclamaram a independência em **1804**. Foi a primeira república liderada por antigos escravizados e a segunda independência das Américas, mostrando que o ideal de liberdade universal podia ser reivindicado também contra a escravidão. O novo país sofreu forte isolamento e cobranças internacionais.
+
+### América Latina
+
+Com a invasão napoleônica da Península Ibérica (1807–1808), as elites coloniais enfrentaram crise de legitimidade. As independências hispano-americanas (em torno de 1810–1825), lideradas por figuras como **Simón Bolívar** e **San Martín**, resultaram em repúblicas, frequentemente instáveis e dominadas por elites. O **Brasil** seguiu caminho distinto: independência em 1822 com monarquia, sob **D. Pedro I**, e manutenção da escravidão até 1888.
+
+## O que as comparações mostram
+
+Princípios universais foram proclamados **antes** de serem universalizados na prática. A história política de séculos seguintes é, em boa parte, a de **grupos excluídos reivindicando o cumprimento dos princípios**: abolicionistas, trabalhadores, mulheres, povos colonizados.', null, 'Escolha duas revoluções desta aula e preencha: causa imediata, quem liderou, o que proclamou, quem ficou de fora, que instituições deixou. Conclua com uma semelhança e uma diferença.', 'As revoluções do Atlântico difundiram ideias de direitos e limites ao poder, mas conviveram com exclusões (escravidão, falta de voto). O Haiti mostrou o universalismo reivindicado por escravizados; a América Latina e o Brasil seguiram caminhos próprios.', 15, 1, '[{"title":"Hobsbawm, E. — A Era das Revoluções, 1789–1848 (Paz e Terra)"},{"title":"Hunt, L. — A Invenção dos Direitos Humanos: uma história (Companhia das Letras)"},{"title":"James, C. L. R. — Os Jacobinos Negros (Boitempo)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('1555cc7f-2523-53e6-b0ce-dc3e21bc0866', 'a99b4bc2-f50b-5194-84d3-ceb988af76c0', 'multiple_choice', 'Qual documento inglês de 1689 limitou o poder do monarca e reforçou o Parlamento?', '[{"id":"a","text":"Magna Carta"},{"id":"b","text":"Declaração de Direitos (Bill of Rights)"},{"id":"c","text":"Código Napoleônico"},{"id":"d","text":"Constituição de 1787"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('1555cc7f-2523-53e6-b0ce-dc3e21bc0866', '{"correct":"b"}'::jsonb, 'A Bill of Rights de 1689 consolidou a supremacia parlamentar após a Revolução Gloriosa.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('d1e9fd8f-6698-524b-af14-797d20b45c67', 'a99b4bc2-f50b-5194-84d3-ceb988af76c0', 'multiple_choice', 'O que a Revolução Haitiana (1791–1804) representou?', '[{"id":"a","text":"A primeira república liderada por antigos escravizados"},{"id":"b","text":"Uma revolta camponesa sem resultados"},{"id":"c","text":"O início da independência do Brasil"},{"id":"d","text":"O fim do Império Britânico"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('d1e9fd8f-6698-524b-af14-797d20b45c67', '{"correct":"a"}'::jsonb, 'Os escravizados de Saint-Domingue derrotaram forças francesas e proclamaram a independência em 1804.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('07e08834-0a19-5a1e-8bdc-fd4ce1feac46', 'a99b4bc2-f50b-5194-84d3-ceb988af76c0', 'true_false', 'Na independência de 1822, o Brasil se tornou uma república e aboliu imediatamente a escravidão.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('07e08834-0a19-5a1e-8bdc-fd4ce1feac46', '{"correct":false}'::jsonb, 'Falso. O país manteve a monarquia sob D. Pedro I e a escravidão até 1888.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('4ab9c057-283d-5dfd-831c-b6f632762a04', 'a99b4bc2-f50b-5194-84d3-ceb988af76c0', 'open_response', 'Escolha um princípio proclamado em uma das revoluções (ex.: «todos os homens são criados iguais») e discuta a distância entre o princípio e a prática à época, sem anacronismo.', null, '["Indica o princípio e a fonte","Descreve quem era excluído","Considera o contexto da época","Mostra como o princípio foi depois reivindicado"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('4ab9c057-283d-5dfd-831c-b6f632762a04', '{"model_answer":"A Declaração de Independência dos EUA (1776) proclamou que «todos os homens são criados iguais», mas manteve a escravidão e excluiu mulheres e a maioria dos não proprietários do voto. Isso não significa que o princípio fosse vazio: abolicionistas, sufragistas e movimentos por direitos civis o usaram depois para exigir sua aplicação. Para evitar anacronismo, é preciso reconhecer que as exclusões eram normais na época, mas também que já havia críticos contemporâneos, como os próprios abolicionistas.","criteria":["Indica o princípio e a fonte","Descreve quem era excluído","Considera o contexto da época","Mostra como o princípio foi depois reivindicado"]}'::jsonb, 'A Declaração de Independência dos EUA (1776) proclamou que «todos os homens são criados iguais», mas manteve a escravidão e excluiu mulheres e a maioria dos não proprietários do voto. Isso não significa que o princípio fosse vazio: abolicionistas, sufragistas e movimentos por direitos civis o usaram depois para exigir sua aplicação. Para evitar anacronismo, é preciso reconhecer que as exclusões eram normais na época, mas também que já havia críticos contemporâneos, como os próprios abolicionistas.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('6df40df8-7503-5960-baa5-138c313f8aaf', '1bd3f8ea-8f0e-5df0-9c51-b1e324c333ca', 'pol3-seculo-xix', 'Século XIX: industrialização, nacionalismo, imperialismo e ampliação do voto', array['Relacionar industrialização a novas questões políticas','Explicar nacionalismo e imperialismo como processos simultâneos','Datar marcos da ampliação do sufrágio']::text[], '{}'::text[], '## Um século de transformações
+
+Após as revoluções, o século XIX combinou **Revolução Industrial**, crescimento urbano, novas classes sociais e a formação de **Estados nacionais**. Surgem partidos, sindicatos e imprensa de massa, e a política deixa de ser assunto de pequenas elites.
+
+### Questão social e ideologias
+
+A industrialização gerou riqueza e **condições duras de trabalho**: jornadas longas, trabalho infantil, habitação precária. Isso alimentou o **socialismo**, o **sindicalismo**, o **liberalismo social** e a **doutrina social da Igreja** (*Rerum Novarum*, 1891). Aos poucos, vieram leis sobre jornada, fábricas e seguridade (Alemanha de **Bismarck** criou seguros sociais nos anos 1880).
+
+### Nacionalismo e unificações
+
+A **Primavera dos Povos (1848)** foi uma onda de revoltas liberais e nacionais na Europa; a maioria foi derrotada, mas as ideias seguiram. A **Itália** foi unificada em 1861 e a **Alemanha** em 1871 (sob a liderança prussiana de Bismarck). O nacionalismo criou comunidades de cidadãos, mas também rivalidades entre Estados e tensões com minorias.
+
+### Imperialismo
+
+Na segunda metade do século, potências europeias ampliaram impérios na África e na Ásia. A **Conferência de Berlim (1884–1885)** definiu regras de ocupação da África sem participação de africanos; as fronteiras traçadas ignoraram povos e laços existentes, com efeitos duradouros. Defensores justificavam o imperialismo por `missão civilizadora` e interesses econômicos; críticos já então denunciavam violência, exploração e racismo. O debate historiográfico atual discute lucros, motivos estratégicos e consequências para as sociedades colonizadas.
+
+### Ampliação do voto
+
+No início do século, o voto era restrito a homens proprietários. Aos poucos, o sufrágio foi ampliado: no Reino Unido, as reformas de 1832, 1867 e 1884; em vários países, o voto masculino universal se consolidou no fim do século ou no início do XX. O **voto feminino** chegou mais tarde: **Nova Zelândia (1893)**, **Reino Unido** (1918, com restrições, e 1928, em igualdade), **EUA (1920)** e **Brasil (1932)**. Esses direitos vieram de **lutas prolongadas** (sufragistas, movimentos de trabalhadores), não de concessões espontâneas.
+
+## O Brasil no século XIX
+
+Império de 1822 a 1889, com monarquia constitucional, **Poder Moderador**, eleições censitárias, escravidão até 1888. Veremos mais adiante.', null, 'Construa uma linha do tempo com cinco marcos de ampliação de direitos políticos no século XIX e início do XX, explicando em uma frase quem foi incluído em cada um.', 'A industrialização gerou a questão social e novas ideologias; nacionalismo produziu Estados como Itália e Alemanha; o imperialismo repartiu África e Ásia; o sufrágio foi se ampliando por lutas, com voto feminino somente no fim do século XIX e no XX.', 14, 2, '[{"title":"Hobsbawm, E. — A Era das Revoluções, 1789–1848 (Paz e Terra)"},{"title":"Hobsbawm, E. — A Era dos Impérios, 1875–1914 (Paz e Terra)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('29e48dbb-01a6-5c25-9ace-9c8c65068c95', '6df40df8-7503-5960-baa5-138c313f8aaf', 'multiple_choice', 'Que evento de 1884–1885 estabeleceu regras para a ocupação europeia da África?', '[{"id":"a","text":"Congresso de Viena"},{"id":"b","text":"Conferência de Berlim"},{"id":"c","text":"Paz de Vestfália"},{"id":"d","text":"Tratado de Versalhes"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('29e48dbb-01a6-5c25-9ace-9c8c65068c95', '{"correct":"b"}'::jsonb, 'A Conferência de Berlim organizou a partilha sem participação africana.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('e9e1b8e7-c6ba-5421-8c64-ef7b32cdeca8', '6df40df8-7503-5960-baa5-138c313f8aaf', 'multiple_choice', 'Em que ano o Brasil concedeu o voto às mulheres (Código Eleitoral)?', '[{"id":"a","text":"1889"},{"id":"b","text":"1932"},{"id":"c","text":"1946"},{"id":"d","text":"1988"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('e9e1b8e7-c6ba-5421-8c64-ef7b32cdeca8', '{"correct":"b"}'::jsonb, 'O Código Eleitoral de 1932, no governo Vargas, estabeleceu o voto feminino no Brasil.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('d4367076-49e5-59bc-bfbc-1e95ea3bd63b', '6df40df8-7503-5960-baa5-138c313f8aaf', 'true_false', 'A Alemanha e a Itália foram unificadas ainda no século XVIII.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('d4367076-49e5-59bc-bfbc-1e95ea3bd63b', '{"correct":false}'::jsonb, 'Falso. A Itália foi unificada em 1861 e a Alemanha em 1871.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('5747516b-4377-5e56-be29-54ff12f1332d', '6df40df8-7503-5960-baa5-138c313f8aaf', 'open_response', 'Escolha um país e conte como o direito de voto foi ampliado ao longo do tempo, indicando datas e quem foi incluído em cada etapa.', null, '["Cita datas de forma correta","Indica os grupos incluídos","Mostra o papel de lutas sociais","Evita anacronismos"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('5747516b-4377-5e56-be29-54ff12f1332d', '{"model_answer":"No Reino Unido, as reformas de 1832, 1867 e 1884 ampliaram o voto masculino de proprietários para parcelas maiores da população; em 1918 as mulheres acima de 30 anos que cumpriam certos critérios ganharam o voto e, em 1928, o sufrágio feminino foi igualado ao masculino. Esses avanços resultaram de pressão de movimentos sindicais, reformistas e sufragistas.","criteria":["Cita datas de forma correta","Indica os grupos incluídos","Mostra o papel de lutas sociais","Evita anacronismos"]}'::jsonb, 'No Reino Unido, as reformas de 1832, 1867 e 1884 ampliaram o voto masculino de proprietários para parcelas maiores da população; em 1918 as mulheres acima de 30 anos que cumpriam certos critérios ganharam o voto e, em 1928, o sufrágio feminino foi igualado ao masculino. Esses avanços resultaram de pressão de movimentos sindicais, reformistas e sufragistas.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('5920fdda-ce6a-544a-9e6c-c6ea29b343cf', '1bd3f8ea-8f0e-5df0-9c51-b1e324c333ca', 'pol3-seculo-xx', 'Século XX: guerras, totalitarismos, ONU e Guerra Fria', array['Explicar as causas gerais das guerras mundiais e dos regimes totalitários','Descrever a criação da ONU e a Declaração Universal de 1948','Resumir a Guerra Fria e a descolonização']::text[], '{}'::text[], '## A Primeira Guerra Mundial (1914–1918)
+
+Combinou rivalidades imperialistas, corrida armamentista, alianças rígidas e nacionalismos. Causou milhões de mortes e derrubou quatro impérios (alemão, austro-húngaro, russo e otomano). O **Tratado de Versalhes (1919)** impôs condições duras à Alemanha e criou a **Liga das Nações**, que não conseguiu evitar nova guerra.
+
+## Revolução Russa e entreguerras
+
+Em **1917**, a Rússia passou por duas revoluções; a segunda, liderada pelos bolcheviques de **Lênin**, instaurou um governo de partido único, que se tornou a **União Soviética** (1922). A **crise de 1929** e a Grande Depressão destruíram empregos e confiança nas democracias. Nesse cenário surgiram regimes que Hannah Arendt chamou de **totalitários**:
+
+- **Itália fascista** (Mussolini no poder desde 1922);
+- **Alemanha nazista** (Hitler chanceler em 1933);
+- **URSS stalinista** (partido único, terror e planificação).
+
+Esses regimes combinaram **partido único, propaganda, polícia política, culto ao líder e violência contra opositores**. O nazismo promoveu perseguição racial que culminou no **Holocausto**, o assassinato de cerca de seis milhões de judeus e de milhões de outras vítimas.
+
+## A Segunda Guerra Mundial (1939–1945) e a ordem de 1945
+
+A guerra deixou dezenas de milhões de mortos. Em 1945 foi criada a **ONU**. Em **1948**, a **Declaração Universal dos Direitos Humanos** afirmou direitos que valem para todos, independentemente de nacionalidade. Surgiram também as instituições de Bretton Woods e, na Europa, processos que levariam à integração europeia.
+
+## Guerra Fria (c. 1947–1991)
+
+Competição entre **EUA** e **URSS** sem confronto direto entre as superpotências: **Plano Marshall** (1947), **OTAN** (1949), **Pacto de Varsóvia** (1955), corrida armamentista e espacial, guerras por procuração (Coreia, Vietnã, Afeganistão), crises como a dos **mísseis em Cuba (1962)**. Terminou com a **queda do Muro de Berlim (1989)** e a dissolução da URSS (1991).
+
+## Descolonização
+
+Após 1945, grande parte da Ásia e da África conquistou independência: **Índia (1947)**, **Gana (1957)**, **Argélia (1962)**, entre outros, por vias negociadas ou guerras de libertação. A **Conferência de Bandung (1955)** reuniu países afro-asiáticos. Muitos novos Estados enfrentaram fronteiras herdadas do período colonial, instabilidade e dependência econômica.
+
+## Como estudar sem simplificar
+
+Conflitos do século XX foram usados por todas as correntes para sustentar argumentos. Boa prática: **ir às fontes**, distinguir ideias de regimes, e usar rótulos como `fascista` ou `comunista` de forma precisa, não como ofensa.', null, 'Escolha um evento do século XX (por exemplo, a Declaração Universal de 1948) e escreva: o contexto que o produziu, a que problema respondeu e que debates ainda provoca.', 'As guerras mundiais, a Revolução Russa e a crise de 1929 criaram o cenário dos totalitarismos; em 1945 surgiram a ONU e a Declaração Universal; a Guerra Fria opôs EUA e URSS; a descolonização criou dezenas de novos Estados.', 16, 3, '[{"title":"Hobsbawm, E. — Era dos Extremos: o breve século XX (Companhia das Letras)"},{"title":"Arendt, H. — Origens do Totalitarismo (Companhia das Letras)"},{"title":"Declaração Universal dos Direitos Humanos (ONU, 1948)","url":"https://www.un.org/en/about-us/universal-declaration-of-human-rights"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('bc32a0ec-0270-5657-9ad9-33085e53c714', '5920fdda-ce6a-544a-9e6c-c6ea29b343cf', 'multiple_choice', 'Em que ano foi adotada a Declaração Universal dos Direitos Humanos?', '[{"id":"a","text":"1919"},{"id":"b","text":"1945"},{"id":"c","text":"1948"},{"id":"d","text":"1989"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('bc32a0ec-0270-5657-9ad9-33085e53c714', '{"correct":"c"}'::jsonb, 'A Declaração foi adotada pela Assembleia Geral da ONU em 1948.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('33b6cb7d-ccd6-5d38-9c5e-04127eefeb92', '5920fdda-ce6a-544a-9e6c-c6ea29b343cf', 'multiple_choice', 'Qual evento simboliza o fim da Guerra Fria na Europa?', '[{"id":"a","text":"Crise de 1929"},{"id":"b","text":"Queda do Muro de Berlim (1989)"},{"id":"c","text":"Conferência de Berlim (1884)"},{"id":"d","text":"Plano Marshall"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('33b6cb7d-ccd6-5d38-9c5e-04127eefeb92', '{"correct":"b"}'::jsonb, 'A queda do Muro de Berlim (1989) e a dissolução da URSS (1991) encerraram o período.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('19a709f2-4930-5664-aaaa-3fab7ab3561b', '5920fdda-ce6a-544a-9e6c-c6ea29b343cf', 'true_false', 'Hannah Arendt chamou de totalitários regimes como o nazismo e o stalinismo, caracterizados por partido único, propaganda e terror.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('19a709f2-4930-5664-aaaa-3fab7ab3561b', '{"correct":true}'::jsonb, 'Verdadeiro. A análise de Arendt em Origens do Totalitarismo destaca esses elementos.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('5de4202a-08fd-5568-8a12-de3aedb3139c', '5920fdda-ce6a-544a-9e6c-c6ea29b343cf', 'matching', 'Associe o evento ao período:', '{"left":[{"id":"1","text":"Primeira Guerra Mundial"},{"id":"2","text":"Revolução Russa (revolução bolchevique)"},{"id":"3","text":"Queda do Muro de Berlim"}],"right":[{"id":"b","text":"1917"},{"id":"c","text":"1989"},{"id":"a","text":"1914–1918"}]}'::jsonb, null, 1, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('5de4202a-08fd-5568-8a12-de3aedb3139c', '{"pairs":{"1":"a","2":"b","3":"c"}}'::jsonb, 'A Primeira Guerra ocorreu entre 1914 e 1918; os bolcheviques tomaram o poder em 1917; o Muro de Berlim caiu em 1989.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('949e7eab-3d53-5b7a-964f-64350299d4c6', '7dbb4999-f989-5631-8ce7-f7946edc1ad7', '1d585190-aa36-5ea5-944c-d26970272b12', 'Democratização, recuos democráticos e Brasil', null, 2)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('7cba7711-3fc9-5dbc-9575-d0e6c26d49b1', '949e7eab-3d53-5b7a-964f-64350299d4c6', 'pol3-democratizacao', 'Ondas de democratização e recuos democráticos', array['Explicar as três ondas de democratização de Huntington','Descrever o debate sobre recuo democrático','Analisar dados com cuidado']::text[], '{}'::text[], '## As `ondas` de democratização
+
+O cientista político **Samuel Huntington** propôs que a democratização ocorre em **ondas** seguidas por refluxos:
+
+1. **Primeira onda longa (c. 1828–1926):** ampliação do voto e instituições representativas nos EUA e na Europa.
+2. **Recuo (1922–1942):** ascensão de fascismos e ditaduras.
+3. **Segunda onda (1943–1962):** pós-guerra, com democratização da Alemanha Ocidental, Itália, Japão, Índia e outros.
+4. **Segundo recuo (1958–1975):** golpes na América Latina, Ásia e África.
+5. **Terceira onda (a partir de 1974):** começa com a **Revolução dos Cravos em Portugal (1974)**, passa por Espanha, Grécia, América Latina (Argentina, Brasil, Chile), Leste Europeu (1989) e África do Sul.
+
+Essa periodização é **uma interpretação**, útil mas simplificada: nem todos os países se encaixam e há debates sobre critérios.
+
+## Por que democracias se consolidam ou falham?
+
+Estudos apontam fatores como **desenvolvimento econômico**, instituições, **desigualdade**, cultura política, elites, **forças armadas** e **contexto internacional**. Nenhum fator isolado explica tudo.
+
+## Recuo democrático
+
+Autores como **Levitsky e Ziblatt** (*Como as democracias morrem*, 2018) argumentam que muitas democracias hoje não terminam em golpes militares, mas por **erosão gradual**: governantes eleitos enfraquecem imprensa, Judiciário e oposição por meios legais, enquanto normas informais (tolerância mútua, reserva institucional) se deterioram. Outros pesquisadores discutem **como medir** a qualidade da democracia, se há mesmo recuo global e o quanto polarização e desinformação contribuem.
+
+## Cuidado com índices e comparações
+
+Índices como os de organizações internacionais usam **critérios e especialistas** que envolvem escolhas metodológicas. Ao citar um índice, indique **quem produziu, como mede e qual o ano**. Evite usar dados selecionados para sustentar conclusões partidárias.
+
+## Atividades de verificação
+
+Ao ler uma notícia que diz `democracia em risco` ou `democracia fortalecida`, pergunte: **qual evidência concreta?** (eleições livres, imprensa, independência judicial, direitos de minorias, alternância de poder). A análise fica mais objetiva quando se listam critérios.', null, 'Escolha um país e liste cinco indicadores concretos (eleições competitivas, liberdade de imprensa, independência do Judiciário, alternância, direitos de minorias). Marque quais encontrou documentados em fontes confiáveis e quais não.', 'Huntington descreve ondas de democratização e recuos; a terceira onda começa em 1974. Debates atuais tratam de recuo democrático por erosão gradual. Índices exigem cuidado: é preciso saber quem mede, como e quando.', 13, 1, '[{"title":"Huntington, S. — A Terceira Onda: a democratização no final do século XX (Ática)"},{"title":"Levitsky, S.; Ziblatt, D. — Como as Democracias Morrem (Zahar)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('42b94a57-273d-5036-b830-ad73ed196199', '7cba7711-3fc9-5dbc-9575-d0e6c26d49b1', 'multiple_choice', 'Que evento marca o início da terceira onda de democratização segundo Huntington?', '[{"id":"a","text":"Revolução Francesa"},{"id":"b","text":"Revolução dos Cravos em Portugal (1974)"},{"id":"c","text":"Queda de Constantinopla"},{"id":"d","text":"Crise de 1929"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('42b94a57-273d-5036-b830-ad73ed196199', '{"correct":"b"}'::jsonb, 'A queda da ditadura portuguesa em 1974 é o marco inicial da terceira onda.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('1c5026f0-289b-5a9d-b313-2ddf4eaf9763', '7cba7711-3fc9-5dbc-9575-d0e6c26d49b1', 'multiple_choice', 'Segundo Levitsky e Ziblatt, como muitas democracias contemporâneas se deterioram?', '[{"id":"a","text":"Quase sempre por golpes militares"},{"id":"b","text":"Por erosão gradual conduzida por governantes eleitos"},{"id":"c","text":"Por invasão estrangeira"},{"id":"d","text":"Por decisão unânime do povo"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('1c5026f0-289b-5a9d-b313-2ddf4eaf9763', '{"correct":"b"}'::jsonb, 'Eles destacam a erosão gradual de normas e instituições, sem necessariamente haver golpe clássico.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('ff387183-582f-57a6-b73f-d3b0d466cabe', '7cba7711-3fc9-5dbc-9575-d0e6c26d49b1', 'true_false', 'Um índice de qualidade democrática dispensa conhecer sua metodologia, pois é sempre objetivo e neutro.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('ff387183-582f-57a6-b73f-d3b0d466cabe', '{"correct":false}'::jsonb, 'Falso. Índices envolvem escolhas metodológicas e avaliações de especialistas; é preciso conhecer a metodologia.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('55a405c4-4fcd-5699-a91a-c0aab40fae56', '7cba7711-3fc9-5dbc-9575-d0e6c26d49b1', 'open_response', 'Explique por que é arriscado concluir que a democracia está «em crise» ou «fortalecida» apenas com um índice ou uma manchete.', null, '["Aponta a necessidade de critérios claros","Menciona metodologia e fonte","Sugere comparar mais de uma fonte","Evita viés partidário"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('55a405c4-4fcd-5699-a91a-c0aab40fae56', '{"model_answer":"Porque índices e manchetes resumem fenômenos complexos em um número ou frase, e dependem de metodologia e de quem avalia. Para uma conclusão sólida, é preciso definir critérios concretos (eleições, imprensa, independência judicial, direitos), comparar diversas fontes e períodos, e conhecer limites dos dados.","criteria":["Aponta a necessidade de critérios claros","Menciona metodologia e fonte","Sugere comparar mais de uma fonte","Evita viés partidário"]}'::jsonb, 'Porque índices e manchetes resumem fenômenos complexos em um número ou frase, e dependem de metodologia e de quem avalia. Para uma conclusão sólida, é preciso definir critérios concretos (eleições, imprensa, independência judicial, direitos), comparar diversas fontes e períodos, e conhecer limites dos dados.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('d9e0a7e7-6054-5a9e-b663-40f60a49e313', '949e7eab-3d53-5b7a-964f-64350299d4c6', 'pol3-brasil', 'Brasil: da colônia à Constituição de 1988', array['Periodizar a história política brasileira','Explicar as principais rupturas e continuidades','Relacionar o Brasil ao contexto internacional']::text[], '{}'::text[], '## Colônia (1500–1822)
+
+A colonização portuguesa baseou-se em **grandes propriedades, exportação e trabalho escravo**. Mais de quatro milhões de africanos foram trazidos ao Brasil à força, número muito superior ao de qualquer outro país das Américas. A administração era exercida por funcionários da Coroa e por elites locais. Em 1808, a corte portuguesa chegou ao Rio de Janeiro, fugindo das tropas de Napoleão, o que transformou a colônia em sede do império.
+
+## Império (1822–1889)
+
+**7 de setembro de 1822:** independência proclamada por **D. Pedro I**. A **Constituição de 1824**, outorgada, criou quatro poderes, incluindo o **Poder Moderador** do imperador; o voto era **censitário** (exigia renda). Após a abdicação (1831) e o período regencial, **D. Pedro II** reinou de 1840 a 1889. A **escravidão** durou até a **Lei Áurea (13 de maio de 1888)**, e o Brasil foi um dos últimos países das Américas a aboli-la; o movimento abolicionista e as próprias pessoas escravizadas tiveram papel decisivo.
+
+## Primeira República (1889–1930)
+
+A República foi proclamada em **15 de novembro de 1889**. A **Constituição de 1891** instituiu o **federalismo** e o presidencialismo. O poder foi dominado por oligarquias estaduais (**política dos governadores**), com eleições marcadas por fraudes e coronelismo e exclusão de analfabetos, que eram a maioria. Houve revoltas como **Canudos (1896–1897)**, **Contestado** e do tenentismo.
+
+## Era Vargas (1930–1945)
+
+A **Revolução de 1930** levou **Getúlio Vargas** ao poder. Foram criados a **Justiça Eleitoral** e a legislação trabalhista (CLT, 1943); o voto feminino veio em 1932; a **Constituição de 1934** ampliou direitos sociais. Em **1937**, Vargas deu o golpe do **Estado Novo**, regime autoritário com censura e fechamento do Congresso, até 1945.
+
+## República de 1946 e ditadura (1946–1985)
+
+A **Constituição de 1946** restaurou a democracia, com partidos e eleições. Tensões políticas e sociais levaram ao **golpe de 1964**, que instaurou um **regime militar** até 1985, com atos institucionais, censura, prisões, cassações e tortura, além de crescimento econômico no período do `milagre` (1968–1973) e crise posterior. O **AI-5 (1968)** aprofundou a repressão. A **Lei da Anistia (1979)** e a mobilização das **Diretas Já (1983–1984)** marcaram a abertura política. A transição se deu pelo **Colégio Eleitoral** em 1985.
+
+## Nova República (1985–hoje)
+
+A **Constituição de 1988** (promulgada em 5 de outubro) restabeleceu o Estado democrático de direito, ampliou direitos e criou o **SUS**, além de reforçar o Ministério Público. As eleições presidenciais diretas voltaram em **1989**. Em **1992**, o presidente **Collor** sofreu **impeachment**; em **1994**, o **Plano Real** estabilizou a moeda; em **2016**, a presidente **Dilma Rousseff** sofreu impeachment. Ambos os processos seguiram o rito previsto na Constituição, e a avaliação política desses eventos continua em debate; aqui, o foco é o que a história registra.
+
+## Como usar esta história
+
+Continuidades e rupturas, a relação entre Estado, elites e população, e o papel das Forças Armadas, do voto e da cidadania são temas que o curso retoma no nível seguinte, sobre o sistema político vigente.', null, 'Em uma linha do tempo, marque cinco constituições brasileiras (1824, 1891, 1934, 1946, 1988) e, para cada uma, escreva um aspecto de como o poder foi organizado e quem votava.', 'A história política brasileira passa por colônia escravista, Império de monarquia constitucional, Primeira República oligárquica, Era Vargas, república de 1946, regime militar (1964–1985) e Constituição de 1988, com eleições diretas desde 1989.', 18, 2, '[{"title":"Fausto, B. — História do Brasil (Edusp)"},{"title":"Carvalho, J. M. de — Cidadania no Brasil: o longo caminho (Civilização Brasileira)"},{"title":"Schwarcz, L.; Starling, H. — Brasil: uma biografia (Companhia das Letras)"},{"title":"Constituição da República Federativa do Brasil de 1988","url":"https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('332b3a6c-889a-50c6-b52d-1ea662a52af0', 'd9e0a7e7-6054-5a9e-b663-40f60a49e313', 'multiple_choice', 'Que instrumento legal aboliu a escravidão no Brasil em 1888?', '[{"id":"a","text":"Constituição de 1824"},{"id":"b","text":"Lei Áurea"},{"id":"c","text":"Código Eleitoral de 1932"},{"id":"d","text":"Ato Institucional nº 5"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('332b3a6c-889a-50c6-b52d-1ea662a52af0', '{"correct":"b"}'::jsonb, 'A Lei Áurea, de 13 de maio de 1888, aboliu a escravidão no Brasil.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('3e1c44cc-b8c4-5e6f-9a40-3f04168e0001', 'd9e0a7e7-6054-5a9e-b663-40f60a49e313', 'multiple_choice', 'Que Constituição restaurou a democracia após o Estado Novo?', '[{"id":"a","text":"1934"},{"id":"b","text":"1937"},{"id":"c","text":"1946"},{"id":"d","text":"1967"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('3e1c44cc-b8c4-5e6f-9a40-3f04168e0001', '{"correct":"c"}'::jsonb, 'A Constituição de 1946 restabeleceu eleições e liberdades após o período autoritário de 1937–1945.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('b58ed04a-c9b2-58c5-8d28-0fa75c906e40', 'd9e0a7e7-6054-5a9e-b663-40f60a49e313', 'true_false', 'A Constituição de 1988 foi promulgada em 5 de outubro e restabeleceu o Estado democrático de direito.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('b58ed04a-c9b2-58c5-8d28-0fa75c906e40', '{"correct":true}'::jsonb, 'Verdadeiro. Ela sucedeu o regime militar e ampliou direitos civis, políticos e sociais.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('5a13a70a-31ec-5a17-920e-fcc5f29dfdbd', 'd9e0a7e7-6054-5a9e-b663-40f60a49e313', 'open_response', 'Escolha um período da história política brasileira e explique, com base em fontes, quem tinha direito de voto e como o poder era exercido.', null, '["Escolhe um período definido","Informa quem votava","Explica como o poder se organizava","Cita uma referência"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('5a13a70a-31ec-5a17-920e-fcc5f29dfdbd', '{"model_answer":"No Império (1824–1889), o voto era censitário, exigindo renda mínima, e excluía mulheres e escravizados; o poder era compartilhado entre o imperador, com o Poder Moderador, e um Parlamento eleito indiretamente. Essa descrição está em obras como Cidadania no Brasil, de José Murilo de Carvalho.","criteria":["Escolhe um período definido","Informa quem votava","Explica como o poder se organizava","Cita uma referência"]}'::jsonb, 'No Império (1824–1889), o voto era censitário, exigindo renda mínima, e excluía mulheres e escravizados; o poder era compartilhado entre o imperador, com o Poder Moderador, e um Parlamento eleito indiretamente. Essa descrição está em obras como Cidadania no Brasil, de José Murilo de Carvalho.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.assessments (id, course_id, slug, title, description, passing_score, questions_json) values ('883117c3-3a15-54fc-a125-b0b1f607f7d3', '7dbb4999-f989-5631-8ce7-f7946edc1ad7', 'avaliacao-pol-n3-historia-politica', 'Avaliação final — História política', 'Avaliação final de História política: do mundo antigo à democracia contemporânea', 0.7, '[{"id":"q1","exercise_type":"multiple_choice","question":"Qual das alternativas descreve corretamente a cidadania ateniense do século V a.C.?","options_json":[{"id":"a","text":"Incluía mulheres e escravizados"},{"id":"b","text":"Restringia-se a homens adultos livres de pai ateniense"},{"id":"c","text":"Era hereditária e exclusiva da nobreza"},{"id":"d","text":"Era universal"}]},{"id":"q2","exercise_type":"multiple_choice","question":"Que documento inglês de 1689 consolidou a supremacia do Parlamento?","options_json":[{"id":"a","text":"Magna Carta"},{"id":"b","text":"Bill of Rights"},{"id":"c","text":"Constituição dos EUA"},{"id":"d","text":"Código Civil"}]},{"id":"q3","exercise_type":"true_false","question":"A Revolução Haitiana resultou na independência do Haiti em 1804, liderada por antigos escravizados.","options_json":null},{"id":"q4","exercise_type":"multiple_choice","question":"Em que ano foi adotada a Declaração Universal dos Direitos Humanos?","options_json":[{"id":"a","text":"1789"},{"id":"b","text":"1919"},{"id":"c","text":"1948"},{"id":"d","text":"1988"}]},{"id":"q5","exercise_type":"multiple_choice","question":"Segundo Huntington, a terceira onda de democratização começa com:","options_json":[{"id":"a","text":"A Revolução Francesa"},{"id":"b","text":"A Revolução dos Cravos em Portugal (1974)"},{"id":"c","text":"A queda do Muro de Berlim (1989)"},{"id":"d","text":"O Plano Marshall"}]},{"id":"q6","exercise_type":"multiple_choice","question":"Que Constituição brasileira foi promulgada em 5 de outubro de 1988?","options_json":[{"id":"a","text":"A de 1824"},{"id":"b","text":"A de 1946"},{"id":"c","text":"A atual, que restabeleceu o Estado democrático de direito"},{"id":"d","text":"A de 1967"}]},{"id":"q7","exercise_type":"true_false","question":"A escravidão no Brasil foi abolida em 1822, junto com a independência.","options_json":null}]'::jsonb)
+on conflict (id) do update set title = excluded.title, passing_score = excluded.passing_score, questions_json = excluded.questions_json;
+insert into public.assessment_keys (assessment_id, keys_json) values ('883117c3-3a15-54fc-a125-b0b1f607f7d3', '{"q1":{"answer_key":{"correct":"b"},"explanation":"Mulheres, escravizados e estrangeiros eram excluídos da cidadania ateniense."},"q2":{"answer_key":{"correct":"b"},"explanation":"A Bill of Rights decorreu da Revolução Gloriosa."},"q3":{"answer_key":{"correct":true},"explanation":"Verdadeiro: foi a primeira república liderada por antigos escravizados."},"q4":{"answer_key":{"correct":"c"},"explanation":"Foi adotada pela Assembleia Geral da ONU em 1948."},"q5":{"answer_key":{"correct":"b"},"explanation":"O marco inicial é 1974."},"q6":{"answer_key":{"correct":"c"},"explanation":"A Constituição de 1988 é a vigente."},"q7":{"answer_key":{"correct":false},"explanation":"Falso. A abolição ocorreu em 1888, com a Lei Áurea."}}'::jsonb)
+on conflict (assessment_id) do update set keys_json = excluded.keys_json;
+
+insert into public.courses (id, academy_id, slug, title, description, syllabus, objectives, difficulty, level_code, estimated_minutes, display_order, status, published_at) values ('ae856fe7-360f-5d62-af11-f7c0e309a2fc', '63f16322-fb1c-55be-9080-edcce46f037b', 'pol-n4-sistema-politico-brasileiro', 'Sistema político brasileiro', 'Como funciona o Estado brasileiro hoje: Constituição de 1988, Executivo, Legislativo, Judiciário, Ministério Público, eleições e partidos, federalismo e participação, com base na Constituição e em fontes oficiais, e com os debates de reforma apresentados de forma equilibrada.', 'Princípios e direitos da CF/88; Presidência, ministérios e administração; processo legislativo, Câmara e Senado; Judiciário, controle de constitucionalidade e funções essenciais à Justiça; sistema eleitoral, partidos e financiamento; federalismo, orçamento e participação popular.', array['Explicar a estrutura de poderes e suas atribuições com base na Constituição','Acompanhar o caminho de um projeto de lei e de uma medida provisória','Distinguir eleições majoritárias e proporcionais e calcular o quociente eleitoral','Identificar quem decide o quê entre União, Estados e Municípios','Localizar dados e documentos oficiais para verificar afirmações sobre política']::text[], 'intermediate', 'N4', 90, 4, 'published', now())
+on conflict (id) do update set title = excluded.title, description = excluded.description, syllabus = excluded.syllabus, objectives = excluded.objectives, difficulty = excluded.difficulty, level_code = excluded.level_code, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, status = 'published';
+
+insert into public.course_units (id, course_id, title, description, display_order) values ('bdaf4c98-00d6-5c36-93c0-953921766f63', 'ae856fe7-360f-5d62-af11-f7c0e309a2fc', 'Os poderes e a Constituição', 'CF/88, Executivo, Legislativo, Judiciário.', 1)
+on conflict (id) do update set title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('0a4d6d2d-fa62-512f-8169-b62cc73cc3ab', 'ae856fe7-360f-5d62-af11-f7c0e309a2fc', 'bdaf4c98-00d6-5c36-93c0-953921766f63', 'Constituição e Poderes da República', null, 1)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('0d2129bb-e6ba-5dbf-8e6c-9bdbc1b55f99', '0a4d6d2d-fa62-512f-8169-b62cc73cc3ab', 'pol4-constituicao-1988', 'A Constituição de 1988: princípios, direitos e limites', array['Explicar os fundamentos e objetivos da República','Distinguir direitos individuais, sociais e políticos','Descrever cláusulas pétreas e o processo de emenda']::text[], '{}'::text[], '## Uma Constituição analítica
+
+A **Constituição da República Federativa do Brasil de 1988** foi promulgada em 5 de outubro de 1988, após o fim do regime militar, por uma Assembleia Nacional Constituinte. É **extensa e analítica**: trata de direitos, organização do Estado, ordem econômica e social, meio ambiente, cultura e povos indígenas. Por isso, o texto é alterado com frequência por **emendas constitucionais**.
+
+### Artigo 1º: o que a República afirma ser
+
+O art. 1º define o Brasil como **República Federativa**, formada pela união indissolúvel de **Estados, Municípios e Distrito Federal**, constituída em **Estado Democrático de Direito**. Seus **fundamentos** são: soberania, cidadania, dignidade da pessoa humana, valores sociais do trabalho e da livre iniciativa, e pluralismo político. O parágrafo único afirma que **todo poder emana do povo**, exercido por representantes eleitos ou diretamente.
+
+### Poderes e objetivos
+
+O art. 2º declara **independentes e harmônicos** o Legislativo, o Executivo e o Judiciário. O art. 3º fixa objetivos fundamentais: construir uma sociedade livre, justa e solidária; garantir o desenvolvimento nacional; erradicar a pobreza e reduzir desigualdades; promover o bem de todos, sem preconceitos.
+
+### Direitos e garantias
+
+- **Direitos individuais e coletivos** (art. 5º): vida, liberdade, igualdade, segurança, propriedade; liberdade de expressão; devido processo legal; presunção de inocência; habeas corpus, habeas data e mandado de segurança.
+- **Direitos sociais** (art. 6º): educação, saúde, alimentação, trabalho, moradia, transporte, lazer, segurança, previdência, proteção à maternidade e à infância, assistência aos desamparados.
+- **Direitos políticos** (art. 14): voto, plebiscito, referendo, iniciativa popular, elegibilidade.
+
+### Cláusulas pétreas e emendas
+
+O art. 60, §4º lista matérias que **não podem ser abolidas por emenda**: a forma federativa de Estado; o voto direto, secreto, universal e periódico; a separação dos poderes; os direitos e garantias individuais. Uma **emenda** precisa de aprovação de **três quintos** dos membros de cada Casa, em **dois turnos**.
+
+### Debates
+
+Há discussões legítimas entre juristas e cientistas políticos sobre: se a Constituição é detalhista demais; como equilibrar direitos sociais e limites orçamentários; a atuação do Judiciário em questões de políticas públicas (judicialização). Cabe ao estudante conhecer o texto e os argumentos de ambos os lados.
+
+### Como ler a Constituição
+
+Leia o artigo no site oficial do Planalto e diferencie **princípio** (orientação geral), **regra** (comando específico) e **norma programática** (objetivo que depende de políticas).', null, 'Abra o texto oficial da Constituição e localize os artigos 1º, 3º, 5º, 6º, 14 e 60. Para cada um, escreva em uma linha o que ele garante ou limita.', 'A CF/88 organiza o Estado Democrático de Direito, enumera direitos individuais, sociais e políticos, protege cláusulas pétreas e permite emendas por três quintos em dois turnos. Há debates legítimos sobre seu detalhismo e sobre a judicialização.', 15, 1, '[{"title":"Constituição da República Federativa do Brasil de 1988","url":"https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('bd965a12-316c-5292-abb4-48d5c8b99e25', '0d2129bb-e6ba-5dbf-8e6c-9bdbc1b55f99', 'multiple_choice', 'Qual quórum é exigido para aprovar uma emenda constitucional?', '[{"id":"a","text":"Maioria simples em um turno"},{"id":"b","text":"Três quintos dos membros de cada Casa, em dois turnos"},{"id":"c","text":"Dois terços do Senado apenas"},{"id":"d","text":"Aprovação por plebiscito"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('bd965a12-316c-5292-abb4-48d5c8b99e25', '{"correct":"b"}'::jsonb, 'O art. 60 exige três quintos dos membros de cada Casa do Congresso, em dois turnos de votação.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('b78e5a52-8167-5274-ba44-c25bcb0157ee', '0d2129bb-e6ba-5dbf-8e6c-9bdbc1b55f99', 'multiple_choice', 'Qual dos itens abaixo é cláusula pétrea?', '[{"id":"a","text":"A forma federativa de Estado"},{"id":"b","text":"O número de ministérios"},{"id":"c","text":"O horário de funcionamento do Congresso"},{"id":"d","text":"O nome dos partidos"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('b78e5a52-8167-5274-ba44-c25bcb0157ee', '{"correct":"a"}'::jsonb, 'O art. 60, §4º protege a forma federativa, o voto direto, secreto, universal e periódico, a separação dos poderes e os direitos e garantias individuais.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('955e8487-2247-5e32-a5a9-0286b00084ec', '0d2129bb-e6ba-5dbf-8e6c-9bdbc1b55f99', 'true_false', 'A Constituição de 1988 afirma que todo poder emana do povo, que o exerce por meio de representantes eleitos ou diretamente.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('955e8487-2247-5e32-a5a9-0286b00084ec', '{"correct":true}'::jsonb, 'Verdadeiro. É o parágrafo único do art. 1º.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('f1129ef2-5bd1-525d-a0a5-2e89ac0ca783', '0d2129bb-e6ba-5dbf-8e6c-9bdbc1b55f99', 'matching', 'Associe o instrumento à sua finalidade:', '{"left":[{"id":"1","text":"Habeas corpus"},{"id":"2","text":"Habeas data"},{"id":"3","text":"Mandado de segurança"}],"right":[{"id":"b","text":"Acessar ou retificar informações pessoais em bancos de dados públicos"},{"id":"c","text":"Proteger direito líquido e certo contra ato de autoridade"},{"id":"a","text":"Proteger a liberdade de locomoção"}]}'::jsonb, null, 1, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('f1129ef2-5bd1-525d-a0a5-2e89ac0ca783', '{"pairs":{"1":"a","2":"b","3":"c"}}'::jsonb, 'São garantias constitucionais previstas no art. 5º.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('4ad91786-4f0a-5db1-9e67-fadda76b5389', '0a4d6d2d-fa62-512f-8169-b62cc73cc3ab', 'pol4-executivo', 'Poder Executivo: Presidência, ministérios, administração e responsabilização', array['Descrever atribuições do Presidente e dos ministros','Explicar medidas provisórias e o impeachment','Distinguir administração direta e indireta']::text[], '{}'::text[], '## Quem exerce o Executivo
+
+No plano federal, o Poder Executivo é exercido pelo **Presidente da República**, auxiliado pelos **ministros de Estado**. O Brasil adota o **presidencialismo**: o presidente é chefe de **Estado** e de **governo**, eleito diretamente, com mandato de **quatro anos** e possibilidade de **uma reeleição** consecutiva (EC 16/1997). Estados têm governadores e Municípios, prefeitos, com estrutura semelhante.
+
+### Atribuições principais (art. 84)
+
+Nomear e exonerar ministros; sancionar, promulgar e vetar projetos de lei; editar **medidas provisórias**; dirigir a administração federal; comandar as Forças Armadas; manter relações internacionais; nomear ministros do STF e de tribunais superiores, após aprovação do Senado; decretar estado de defesa e de sítio, em condições previstas e com controle do Congresso.
+
+### Medida provisória (MP)
+
+Em caso de **relevância e urgência**, o presidente pode editar MP com **força de lei imediata**. Ela vigora por 60 dias, prorrogáveis por mais 60; se o Congresso não a converter em lei nesse prazo, perde a eficácia. Há limites materiais (não pode tratar, por exemplo, de direito penal, nacionalidade e direitos políticos). O uso frequente de MPs é objeto de debate: defensores apontam a agilidade; críticos, o risco para o equilíbrio entre os poderes.
+
+### Administração pública
+
+- **Direta:** ministérios e órgãos da própria União.
+- **Indireta:** autarquias, fundações, empresas públicas e sociedades de economia mista (como a Petrobras e o Banco do Brasil), com personalidade jurídica própria.
+
+A administração obedece aos princípios do **art. 37**: legalidade, impessoalidade, moralidade, publicidade e eficiência (**LIMPE**). O ingresso em cargos efetivos depende de **concurso público**, com exceção dos cargos em comissão.
+
+### Responsabilização
+
+O presidente pode ser responsabilizado por **crimes de responsabilidade** (**art. 85**, regulados pela Lei nº 1.079/1950) e por crimes comuns. No **impeachment**, a **Câmara** autoriza a instauração do processo por **dois terços** dos membros; o **Senado** julga, sob a presidência do presidente do STF; a condenação exige dois terços e implica perda do cargo e inabilitação por oito anos. O STF define limites do rito em caso de dúvida.
+
+### Controles sobre o Executivo
+
+**Congresso Nacional** (com o auxílio do **Tribunal de Contas da União**), **Judiciário**, **Ministério Público**, **imprensa**, **sociedade civil** e **controles internos** (como a Controladoria-Geral da União).
+
+### Presidencialismo de coalizão
+
+**Sérgio Abranches** (1988) usou essa expressão: como muitos partidos têm cadeiras no Congresso, o presidente tende a formar **coalizões** para governar. Estudos como os de Limongi e Figueiredo mostram que o Executivo tem muitos instrumentos para coordenar a agenda legislativa. Há discussões sobre estabilidade, custos e transparência dessas coalizões.', null, 'Pesquise no site do Planalto uma medida provisória recente: qual era o tema, em que data foi editada, se foi convertida em lei ou perdeu a eficácia. Anote o número da MP e da lei de conversão, se houver.', 'O presidente é chefe de Estado e de governo, com atribuições do art. 84 e poder de editar MPs sujeitas ao Congresso. A administração é direta e indireta, regida pelo art. 37. O impeachment segue rito constitucional e a Lei 1.079/1950.', 14, 2, '[{"title":"Constituição da República Federativa do Brasil de 1988","url":"https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"},{"title":"Lei nº 1.079/1950 — Crimes de responsabilidade","url":"https://www.planalto.gov.br/ccivil_03/leis/l1079.htm"},{"title":"Abranches, S. — Presidencialismo de coalizão: o dilema institucional brasileiro (Dados, 1988)"},{"title":"Limongi, F.; Figueiredo, A. — Executivo e Legislativo na nova ordem constitucional (FGV)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('a6bef578-428c-5929-95e7-64d90b3d6a0e', '4ad91786-4f0a-5db1-9e67-fadda76b5389', 'multiple_choice', 'Qual é o prazo inicial de vigência de uma medida provisória?', '[{"id":"a","text":"30 dias"},{"id":"b","text":"60 dias, prorrogáveis por mais 60"},{"id":"c","text":"120 dias, sem prorrogação"},{"id":"d","text":"Indeterminado"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('a6bef578-428c-5929-95e7-64d90b3d6a0e', '{"correct":"b"}'::jsonb, 'A MP vigora por 60 dias, prorrogáveis por igual período; se não for convertida em lei, perde a eficácia.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('9b2bbde9-59db-5d88-95bb-cb39338f3840', '4ad91786-4f0a-5db1-9e67-fadda76b5389', 'multiple_choice', 'Que casa legislativa autoriza a instauração do processo de impeachment do presidente por dois terços?', '[{"id":"a","text":"Senado"},{"id":"b","text":"Câmara dos Deputados"},{"id":"c","text":"STF"},{"id":"d","text":"Tribunal de Contas da União"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('9b2bbde9-59db-5d88-95bb-cb39338f3840', '{"correct":"b"}'::jsonb, 'A Câmara autoriza por dois terços; o Senado julga.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('26a10089-6fcf-54e2-ba44-4aeca61d2999', '4ad91786-4f0a-5db1-9e67-fadda76b5389', 'true_false', 'Autarquias e empresas públicas fazem parte da administração indireta.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('26a10089-6fcf-54e2-ba44-4aeca61d2999', '{"correct":true}'::jsonb, 'Verdadeiro. Elas têm personalidade jurídica própria e são vinculadas à administração direta.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('eb6e5f9a-4de0-5c9e-9f59-f264d5aacc4a', '4ad91786-4f0a-5db1-9e67-fadda76b5389', 'open_response', 'Explique o que se quer dizer com «presidencialismo de coalizão» e apresente um argumento a favor e outro crítico a esse arranjo.', null, '["Explica o conceito corretamente","Apresenta um argumento favorável","Apresenta uma crítica","Mantém neutralidade"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('eb6e5f9a-4de0-5c9e-9f59-f264d5aacc4a', '{"model_answer":"O termo descreve o fato de que, com muitos partidos no Congresso, o presidente governa por meio de coalizões. A favor: coalizões ampliam o apoio e permitem aprovar reformas com base mais ampla. Críticas: podem levar à barganha de cargos e recursos, reduzir a transparência e dificultar a responsabilização. Estudos mostram que o Executivo tem muitos instrumentos para coordenar a agenda, o que torna a análise empírica essencial.","criteria":["Explica o conceito corretamente","Apresenta um argumento favorável","Apresenta uma crítica","Mantém neutralidade"]}'::jsonb, 'O termo descreve o fato de que, com muitos partidos no Congresso, o presidente governa por meio de coalizões. A favor: coalizões ampliam o apoio e permitem aprovar reformas com base mais ampla. Críticas: podem levar à barganha de cargos e recursos, reduzir a transparência e dificultar a responsabilização. Estudos mostram que o Executivo tem muitos instrumentos para coordenar a agenda, o que torna a análise empírica essencial.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('f9bb7ea8-fdb9-5160-953b-901505251e9c', '0a4d6d2d-fa62-512f-8169-b62cc73cc3ab', 'pol4-legislativo', 'Poder Legislativo: Câmara, Senado e o caminho de uma lei', array['Distinguir composição e atribuições da Câmara e do Senado','Descrever as etapas do processo legislativo','Reconhecer instrumentos de fiscalização']::text[], '{}'::text[], '## O Congresso Nacional
+
+O Poder Legislativo federal é exercido pelo **Congresso Nacional**, composto pela **Câmara dos Deputados** e pelo **Senado Federal** (**bicameralismo**).
+
+| | Câmara dos Deputados | Senado Federal |
+|---|---|---|
+| Representa | O povo | Os Estados e o DF (federação) |
+| Membros | 513 deputados federais | 81 senadores (3 por unidade da federação) |
+| Mandato | 4 anos | 8 anos (renovação de um e de dois terços alternadamente) |
+| Eleição | Sistema proporcional | Sistema majoritário |
+| Número por Estado | Proporcional à população, mínimo de 8 e máximo de 70 | Fixo (3) |
+
+### Funções do Legislativo
+
+1. **Legislar:** elaborar e aprovar leis.
+2. **Fiscalizar:** controlar o Executivo (com o apoio do **Tribunal de Contas da União**), por meio de comissões, **CPIs** (Comissões Parlamentares de Inquérito, criadas com assinatura de um terço dos membros), pedidos de informação e convocação de ministros.
+3. **Representar** a sociedade e **debater**.
+4. Funções atípicas: julgar o presidente em crimes de responsabilidade (Senado), aprovar autoridades (como ministros do STF), propor emendas.
+
+## O processo legislativo (lei ordinária)
+
+1. **Iniciativa:** deputados, senadores, comissões, Presidente da República, Judiciário, Ministério Público e cidadãos (iniciativa popular, com assinaturas de 1% do eleitorado nacional, em pelo menos cinco Estados). Alguns temas são de iniciativa privativa do Presidente.
+2. **Comissões:** analisam o mérito e a constitucionalidade (por exemplo, a CCJ, Comissão de Constituição e Justiça).
+3. **Plenário:** votação, em regra por **maioria simples**, presente a maioria absoluta dos membros.
+4. **Casa revisora:** a outra Casa analisa; se alterar, volta à Casa iniciadora.
+5. **Sanção ou veto** do Presidente (15 dias úteis). **Veto** pode ser total ou parcial.
+6. **Promulgação e publicação.** O Congresso pode **derrubar o veto** por maioria absoluta de deputados e senadores em sessão conjunta.
+
+### Outras espécies normativas
+
+**Emendas constitucionais** (três quintos, dois turnos), **leis complementares** (maioria absoluta, para temas que a Constituição exige), **medidas provisórias**, **decretos legislativos** e **resoluções**.
+
+## Debates e dados
+
+Discute-se a representatividade (diferença entre população e número de cadeiras por Estado), a transparência de emendas parlamentares, o papel de lideranças partidárias, o tempo de tramitação e a participação feminina e de grupos sub-representados. Os dados de votações, presenças e gastos são **públicos** nos sites da Câmara e do Senado.', null, 'Escolha um projeto de lei que tenha virado lei e reconstitua sua tramitação no site da Câmara ou do Senado: quem propôs, quais comissões analisaram, em que data foi votado em cada Casa, houve veto?', 'O Congresso é bicameral: Câmara (513 deputados, proporcional, 4 anos) e Senado (81, majoritário, 8 anos). Legisla e fiscaliza. A lei ordinária passa por iniciativa, comissões, plenário, casa revisora, sanção ou veto e promulgação.', 15, 3, '[{"title":"Constituição da República Federativa do Brasil de 1988","url":"https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"},{"title":"Câmara dos Deputados — Processo legislativo e atividade parlamentar","url":"https://www.camara.leg.br"},{"title":"Senado Federal — Atividade legislativa","url":"https://www.senado.leg.br"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('1f47b421-26d0-59df-a541-623be70b4644', 'f9bb7ea8-fdb9-5160-953b-901505251e9c', 'multiple_choice', 'Quantos senadores cada unidade da federação elege?', '[{"id":"a","text":"1"},{"id":"b","text":"2"},{"id":"c","text":"3"},{"id":"d","text":"Depende da população"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('1f47b421-26d0-59df-a541-623be70b4644', '{"correct":"c"}'::jsonb, 'Cada Estado e o DF elege três senadores, com mandato de oito anos.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('63db62a1-6def-52ab-97da-66c1c2cc7b12', 'f9bb7ea8-fdb9-5160-953b-901505251e9c', 'multiple_choice', 'Quantas assinaturas de integrantes são necessárias para criar uma CPI, em regra?', '[{"id":"a","text":"Um terço dos membros da Casa"},{"id":"b","text":"A maioria absoluta"},{"id":"c","text":"Dois terços"},{"id":"d","text":"Apenas a do presidente da Casa"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('63db62a1-6def-52ab-97da-66c1c2cc7b12', '{"correct":"a"}'::jsonb, 'A criação exige requerimento de um terço dos membros, para apurar fato determinado e por prazo certo.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('7fd6bdaf-cded-5f4b-84d2-eed7d1991d1e', 'f9bb7ea8-fdb9-5160-953b-901505251e9c', 'true_false', 'Um veto presidencial é definitivo e não pode ser derrubado pelo Congresso.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('7fd6bdaf-cded-5f4b-84d2-eed7d1991d1e', '{"correct":false}'::jsonb, 'Falso. O Congresso pode derrubar o veto por maioria absoluta de deputados e senadores, em sessão conjunta.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('c61dae5d-03b6-5bfe-91c4-a35219019cc5', 'f9bb7ea8-fdb9-5160-953b-901505251e9c', 'open_response', 'Descreva, em suas palavras, o caminho de um projeto de lei ordinária do Executivo, da apresentação à promulgação, indicando duas ocasiões em que ele pode ser barrado.', null, '["Descreve as etapas na ordem correta","Indica comissões e plenário","Menciona sanção ou veto","Aponta pontos de bloqueio"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('c61dae5d-03b6-5bfe-91c4-a35219019cc5', '{"model_answer":"O projeto é enviado à Câmara, passa por comissões (mérito e CCJ), é votado em plenário, segue para o Senado (casa revisora) e, se aprovado sem alterações, vai à sanção; o presidente sanciona ou veta. Pode ser barrado nas comissões, no plenário de qualquer das Casas e pelo veto (que o Congresso pode derrubar).","criteria":["Descreve as etapas na ordem correta","Indica comissões e plenário","Menciona sanção ou veto","Aponta pontos de bloqueio"]}'::jsonb, 'O projeto é enviado à Câmara, passa por comissões (mérito e CCJ), é votado em plenário, segue para o Senado (casa revisora) e, se aprovado sem alterações, vai à sanção; o presidente sanciona ou veta. Pode ser barrado nas comissões, no plenário de qualquer das Casas e pelo veto (que o Congresso pode derrubar).')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('3bbc4517-66d4-5a59-a8a6-34dc5fa10b10', '0a4d6d2d-fa62-512f-8169-b62cc73cc3ab', 'pol4-judiciario', 'Judiciário, controle de constitucionalidade e funções essenciais à Justiça', array['Descrever a estrutura do Judiciário','Explicar controle de constitucionalidade','Distinguir Ministério Público, Defensoria e Advocacia']::text[], '{}'::text[], '## Estrutura do Judiciário (art. 92)
+
+O **Poder Judiciário** é composto por: **Supremo Tribunal Federal (STF)**, **Conselho Nacional de Justiça (CNJ)**, **Superior Tribunal de Justiça (STJ)**, tribunais regionais federais e juízes federais, tribunais e juízes do **Trabalho**, **Eleitorais** e **Militares**, além dos tribunais e juízes dos Estados e do DF.
+
+### Garantias da magistratura
+
+Para proteger a independência, os juízes têm **vitaliciedade**, **inamovibilidade** e **irredutibilidade de subsídios**. Não podem exercer atividade político-partidária. O ingresso na carreira se dá por **concurso**.
+
+## O Supremo Tribunal Federal
+
+Tem **11 ministros**, nomeados pelo Presidente da República após **aprovação do Senado por maioria absoluta**, entre cidadãos de **35 a 70 anos**, com **notável saber jurídico e reputação ilibada**. A aposentadoria é **compulsória aos 75 anos**. O STF é o guardião da Constituição e julga ações de **controle de constitucionalidade**, o presidente e autoridades em crimes comuns (foro por prerrogativa, hoje com limitações definidas pelo próprio tribunal), conflitos entre entes e recursos extraordinários.
+
+## Controle de constitucionalidade
+
+Verifica se leis e atos normativos respeitam a Constituição.
+
+- **Difuso:** qualquer juiz pode deixar de aplicar uma norma inconstitucional em um caso concreto.
+- **Concentrado:** o STF julga ações como **ADI** (ação direta de inconstitucionalidade), **ADC** (declaratória de constitucionalidade) e **ADPF** (arguição de descumprimento de preceito fundamental), com efeito para todos.
+
+### Debate: judicialização e ativismo
+
+Há discussão sobre o equilíbrio entre decisões judiciais e políticas decididas por maiorias eleitas. Um argumento: o Judiciário protege direitos e minorias contra maiorias eventuais. Outro: questões de políticas públicas devem ser definidas por representantes eleitos. Estudiosos propõem critérios como **autocontenção**, **deferência** ao legislador e **fundamentação**.
+
+## O CNJ
+
+Criado pela **Emenda 45/2004**, fiscaliza a atuação administrativa e financeira do Judiciário e os deveres funcionais dos juízes.
+
+## Funções essenciais à Justiça
+
+- **Ministério Público (art. 127):** defende a ordem jurídica, o regime democrático e interesses sociais; é o titular da ação penal pública; tem independência funcional.
+- **Defensoria Pública (art. 134):** assistência jurídica integral e gratuita a quem não pode pagar.
+- **Advocacia (art. 133):** advogado é indispensável à administração da Justiça.
+- **Advocacia Pública (AGU e procuradorias):** representa e assessora os entes públicos.
+
+## Justiça Eleitoral
+
+Organiza eleições, cadastra eleitores e julga contenciosos eleitorais: **TSE**, TREs, juízes e juntas eleitorais. O TSE é composto por sete ministros: três do STF, dois do STJ e dois juristas nomeados pelo presidente.', null, 'No site do STF, procure um julgamento de ADI recente. Anote o tema, o que se alegava ser inconstitucional, a decisão e os argumentos principais, incluindo votos divergentes se houver.', 'O Judiciário tem STF, STJ, tribunais e justiças especializadas, com garantias de independência. O STF (11 ministros) exerce controle de constitucionalidade. MP, Defensoria e Advocacia são funções essenciais à Justiça. O debate sobre judicialização é legítimo e plural.', 15, 4, '[{"title":"Constituição da República Federativa do Brasil de 1988","url":"https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"},{"title":"Supremo Tribunal Federal — Competências e jurisprudência","url":"https://portal.stf.jus.br"},{"title":"Arantes, R.; Kerche, F. et al. — Estudos sobre o Ministério Público e o Judiciário no Brasil"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('97670788-043b-5e41-ac50-a22536ba6c86', '3bbc4517-66d4-5a59-a8a6-34dc5fa10b10', 'multiple_choice', 'Quantos ministros compõem o STF?', '[{"id":"a","text":"7"},{"id":"b","text":"9"},{"id":"c","text":"11"},{"id":"d","text":"13"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('97670788-043b-5e41-ac50-a22536ba6c86', '{"correct":"c"}'::jsonb, 'O STF tem 11 ministros, nomeados pelo presidente após aprovação do Senado.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('68f82e97-3e22-54d7-a0c3-f11534ea443c', '3bbc4517-66d4-5a59-a8a6-34dc5fa10b10', 'multiple_choice', 'Que ação é usada no STF para contestar a constitucionalidade de uma lei em abstrato, com efeito geral?', '[{"id":"a","text":"Habeas corpus"},{"id":"b","text":"ADI"},{"id":"c","text":"Mandado de segurança"},{"id":"d","text":"Ação popular"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('68f82e97-3e22-54d7-a0c3-f11534ea443c', '{"correct":"b"}'::jsonb, 'A Ação Direta de Inconstitucionalidade (ADI) é típica do controle concentrado.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('13130bf4-c1ed-526b-bf97-62a610d64c89', '3bbc4517-66d4-5a59-a8a6-34dc5fa10b10', 'true_false', 'A aposentadoria compulsória dos ministros do STF ocorre aos 75 anos.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('13130bf4-c1ed-526b-bf97-62a610d64c89', '{"correct":true}'::jsonb, 'Verdadeiro, conforme a EC 88/2015.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('720294e4-e1b3-52d8-8ba4-fc0ab2a7e56a', '3bbc4517-66d4-5a59-a8a6-34dc5fa10b10', 'open_response', 'Apresente, de modo equilibrado, o argumento a favor e o argumento crítico à ideia de que o Judiciário deve decidir sobre políticas públicas.', null, '["Apresenta o argumento de proteção de direitos","Apresenta o argumento da legitimidade democrática","Cita ao menos um critério (autocontenção, deferência)","Não indica quem tem razão"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('720294e4-e1b3-52d8-8ba4-fc0ab2a7e56a', '{"model_answer":"Quem defende uma atuação mais ativa afirma que o Judiciário protege direitos fundamentais e minorias quando outros poderes falham. Quem critica afirma que as escolhas sobre recursos e políticas cabem a representantes eleitos, que respondem nas urnas e têm mais capacidade técnica e orçamentária. Há soluções intermediárias, como a deferência ao legislador em temas complexos e a fundamentação rigorosa das decisões.","criteria":["Apresenta o argumento de proteção de direitos","Apresenta o argumento da legitimidade democrática","Cita ao menos um critério (autocontenção, deferência)","Não indica quem tem razão"]}'::jsonb, 'Quem defende uma atuação mais ativa afirma que o Judiciário protege direitos fundamentais e minorias quando outros poderes falham. Quem critica afirma que as escolhas sobre recursos e políticas cabem a representantes eleitos, que respondem nas urnas e têm mais capacidade técnica e orçamentária. Há soluções intermediárias, como a deferência ao legislador em temas complexos e a fundamentação rigorosa das decisões.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('0aa30a87-9ee1-5dc0-b0e3-9ca9d9c8c338', 'ae856fe7-360f-5d62-af11-f7c0e309a2fc', 'bdaf4c98-00d6-5c36-93c0-953921766f63', 'Eleições, partidos, federalismo e participação', null, 2)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('d752b4f6-0433-52ff-8de8-8940f1b3ed31', '0aa30a87-9ee1-5dc0-b0e3-9ca9d9c8c338', 'pol4-eleicoes-partidos', 'Sistema eleitoral e partidos: como se elegem presidente, deputados e vereadores', array['Distinguir sistemas majoritário e proporcional','Calcular quociente eleitoral e partidário em um exemplo','Descrever regras sobre partidos, voto e financiamento']::text[], '{}'::text[], '## Quem vota
+
+O voto é **obrigatório** para maiores de 18 e menores de 70 anos e **facultativo** para analfabetos, maiores de 70 e jovens de 16 e 17 anos (art. 14). A **urna eletrônica** é usada desde 1996 (em todo o país desde 2000). O sistema é administrado pela **Justiça Eleitoral** (TSE e TREs).
+
+## Majoritário: ganha quem tem mais votos
+
+- **Presidente, governador:** eleitos por **maioria absoluta dos votos válidos**; se ninguém atingir, há **segundo turno** entre os dois mais votados.
+- **Prefeito:** segundo turno somente em municípios com mais de **200 mil eleitores**.
+- **Senador:** eleição majoritária de turno único, com **um ou dois** cargos em disputa a cada eleição.
+
+## Proporcional: vagas distribuídas conforme os votos dos partidos
+
+Usado para **deputados federais, estaduais e distritais e vereadores**. O Brasil adota a **lista aberta**: o eleitor vota em um candidato (ou na legenda); os votos somam-se para o partido, e as vagas conquistadas são ocupadas pelos candidatos **mais votados do partido**.
+
+### Cálculo (exemplo)
+
+1. **Quociente eleitoral (QE)** = votos válidos ÷ número de vagas. Exemplo: 100.000 votos válidos e 10 vagas, então QE = 10.000.
+2. **Quociente partidário (QP)** = votos do partido ÷ QE (parte inteira). Um partido com 35.000 votos tem QP = 3 vagas (35.000 ÷ 10.000 = 3,5).
+3. **Sobras:** as vagas restantes são distribuídas por regras definidas em lei, que foram alteradas nos últimos anos; consulte a regra vigente no site do TSE.
+
+## Regras sobre partidos
+
+- **Fim das coligações em eleições proporcionais** (EC 97/2017), desde 2020.
+- **Cláusula de desempenho** (EC 97/2017): para ter acesso ao fundo partidário e ao tempo de rádio e TV, partidos precisam atingir votos e deputados mínimos, em escala crescente até 2030.
+- **Financiamento:** doações de empresas são vedadas desde 2015 (decisão do STF); há fundo público (Fundo Especial de Financiamento de Campanha) e fundo partidário, além de doações de pessoas físicas com limites.
+- **Cotas de gênero:** ao menos 30% e no máximo 70% de candidaturas de cada sexo nas listas.
+- **Ficha Limpa** (Lei Complementar 135/2010): impede candidaturas de quem foi condenado por órgão colegiado por certos crimes, entre outras hipóteses.
+
+## Debates sobre reforma
+
+Há propostas sobre o sistema eleitoral: **voto distrital** (circunscrição menor, aproxima eleitor e representante), **distritão** (elege os mais votados em cada Estado), **lista fechada** (eleitor vota no partido, que ordena os nomes), **sistema distrital misto**. Argumentos a favor de cada um incluem maior proximidade, simplicidade, fortalecimento partidário ou representação proporcional; os críticos citam, respectivamente, distorções de representação, desperdício de votos, menor escolha do eleitor e complexidade. A ciência política compara experiências de outros países para avaliar efeitos, sem consenso sobre um sistema ideal.
+
+## Boas práticas de análise
+
+Antes de afirmar algo sobre eleições, consulte os **dados do TSE** (resultados, candidaturas, prestações de contas), que são abertos.', null, 'Dado um município com 120.000 votos válidos e 12 vagas de vereador, calcule o quociente eleitoral. Depois, se um partido recebeu 31.000 votos, calcule seu quociente partidário.', 'Cargos executivos e senador usam sistema majoritário; deputados e vereadores, proporcional de lista aberta, com quociente eleitoral e partidário. Há regras sobre coligações, cláusula de desempenho, financiamento e cotas. Reformas possíveis têm vantagens e riscos.', 16, 1, '[{"title":"Tribunal Superior Eleitoral — Eleições, partidos e sistema eleitoral","url":"https://www.tse.jus.br"},{"title":"Nicolau, J. — Sistemas eleitorais (FGV Editora)"},{"title":"Constituição da República Federativa do Brasil de 1988","url":"https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('57f17f2e-288b-5c8b-b369-ad7f7ab606ec', 'd752b4f6-0433-52ff-8de8-8940f1b3ed31', 'multiple_choice', 'Para qual cargo é usado o sistema proporcional?', '[{"id":"a","text":"Presidente"},{"id":"b","text":"Governador"},{"id":"c","text":"Deputado federal"},{"id":"d","text":"Senador"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('57f17f2e-288b-5c8b-b369-ad7f7ab606ec', '{"correct":"c"}'::jsonb, 'Deputados federais, estaduais, distritais e vereadores são eleitos pelo sistema proporcional.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('cea42da5-96b8-5ad9-9340-07e3dd00513e', 'd752b4f6-0433-52ff-8de8-8940f1b3ed31', 'problem_solving', 'Em uma eleição proporcional com 100.000 votos válidos e 10 vagas, qual é o quociente eleitoral?', null, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('cea42da5-96b8-5ad9-9340-07e3dd00513e', '{"accepted":["10000"],"numeric":true,"tolerance":0}'::jsonb, 'QE = votos válidos ÷ vagas = 100.000 ÷ 10 = 10.000.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('b11832af-3599-5e9d-9f76-1efd2e15e494', 'd752b4f6-0433-52ff-8de8-8940f1b3ed31', 'true_false', 'O voto é obrigatório para todos os brasileiros maiores de 16 anos.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('b11832af-3599-5e9d-9f76-1efd2e15e494', '{"correct":false}'::jsonb, 'Falso. É facultativo para jovens de 16 e 17 anos, maiores de 70 e analfabetos.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('77e3392f-9826-5b0c-a77e-fb9cd75fdc81', 'd752b4f6-0433-52ff-8de8-8940f1b3ed31', 'open_response', 'Escolha uma proposta de reforma do sistema eleitoral (voto distrital, distritão, lista fechada) e apresente uma vantagem e um risco apontados na literatura.', null, '["Descreve a proposta corretamente","Apresenta uma vantagem","Apresenta um risco ou crítica","Evita defender partido ou candidato"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('77e3392f-9826-5b0c-a77e-fb9cd75fdc81', '{"model_answer":"No voto distrital, o território é dividido em distritos e cada um elege um representante. Vantagem: aproxima eleitor e representante e facilita a prestação de contas. Risco: pode gerar sub-representação de minorias e de partidos pequenos e distorções ao desenhar os distritos. Experiências de outros países ajudam a avaliar efeitos, que dependem do contexto.","criteria":["Descreve a proposta corretamente","Apresenta uma vantagem","Apresenta um risco ou crítica","Evita defender partido ou candidato"]}'::jsonb, 'No voto distrital, o território é dividido em distritos e cada um elege um representante. Vantagem: aproxima eleitor e representante e facilita a prestação de contas. Risco: pode gerar sub-representação de minorias e de partidos pequenos e distorções ao desenhar os distritos. Experiências de outros países ajudam a avaliar efeitos, que dependem do contexto.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('49ddbe69-1761-55f5-bae8-7e72fd15b891', '0aa30a87-9ee1-5dc0-b0e3-9ca9d9c8c338', 'pol4-federalismo-participacao', 'Federalismo, orçamento e participação: quem decide e como o cidadão atua', array['Explicar a repartição de competências entre União, Estados e Municípios','Descrever o ciclo orçamentário','Listar mecanismos de participação e de controle social']::text[], '{}'::text[], '## Federalismo brasileiro
+
+O Brasil é uma **federação** com **três níveis autônomos**: **União**, **Estados e Distrito Federal** e **Municípios**. Cada ente tem governo próprio, competências definidas e arrecada tributos. A **forma federativa** é cláusula pétrea.
+
+### Competências
+
+- **Exclusivas da União** (art. 21): por exemplo, manter relações internacionais, emitir moeda, defesa nacional.
+- **Legislativas privativas da União** (art. 22): direito civil, penal, trabalhista, eleitoral, entre outros.
+- **Comuns** (art. 23): saúde, educação, proteção ao meio ambiente, combate à pobreza, exercidas por todos os entes.
+- **Concorrentes** (art. 24): União edita normas gerais; Estados suplementam (ex.: direito tributário, educação, saúde, consumo).
+- **Municipais** (art. 30): assuntos de interesse local, transporte coletivo, uso do solo, educação infantil e fundamental e saúde, com cooperação.
+
+### Dinheiro e cooperação
+
+A arrecadação é desigual: há **transferências constitucionais** (**Fundo de Participação dos Estados e dos Municípios**) e fundos como o **Fundeb** para a educação. O **SUS** é exemplo de cooperação: financiamento compartilhado e gestão descentralizada. Há debates sobre **pacto federativo**, repartição de receitas, dívidas estaduais e coordenação de políticas.
+
+## Orçamento público
+
+O ciclo orçamentário é definido pelo art. 165 e por leis complementares (como a **Lei de Responsabilidade Fiscal**, LC 101/2000):
+
+1. **Plano Plurianual (PPA):** diretrizes de quatro anos.
+2. **Lei de Diretrizes Orçamentárias (LDO):** metas e prioridades do ano seguinte.
+3. **Lei Orçamentária Anual (LOA):** receitas e despesas do ano.
+
+O orçamento é **lei**, aprovada pelo Legislativo; sua execução é fiscalizada pelos **Tribunais de Contas** e pela sociedade. Dados de execução orçamentária são públicos nos **portais da transparência**.
+
+## Participação popular
+
+Além do voto, a Constituição prevê:
+
+- **Plebiscito e referendo** (art. 14): consulta popular antes (plebiscito) ou depois (referendo) da aprovação de uma norma. Exemplos: plebiscito de 1993 sobre forma e sistema de governo; referendo de 2005 sobre a comercialização de armas de fogo.
+- **Iniciativa popular** de projetos de lei.
+- **Conselhos de políticas públicas** (saúde, educação, assistência social), **conferências**, **audiências públicas**, **orçamento participativo** em alguns municípios.
+- **Ação popular** e **ação civil pública** para defender o patrimônio público e interesses coletivos.
+
+## Transparência e controle social
+
+A **Lei de Acesso à Informação (Lei 12.527/2011)** garante que qualquer pessoa peça informações a órgãos públicos, salvo as sigilosas previstas em lei. Dados abertos permitem checar afirmações de políticos, jornalistas e redes sociais.
+
+## Para analisar uma política pública
+
+Pergunte: **qual nível de governo é responsável? qual o orçamento previsto e executado? quais indicadores são medidos? quem fiscaliza?** Isso ajuda a avaliar propostas sem depender de slogans.', null, 'Escolha um serviço do seu município (por exemplo, transporte coletivo ou saúde básica). Descubra qual nível de governo tem a competência principal, procure no portal da transparência o orçamento de um ano e anote uma pergunta que você pediria à prefeitura pela Lei de Acesso à Informação.', 'O Brasil é uma federação com União, Estados e Municípios autônomos e competências repartidas. O orçamento segue PPA, LDO e LOA. Há mecanismos de participação (plebiscito, referendo, iniciativa popular, conselhos) e de transparência (Lei 12.527/2011).', 15, 2, '[{"title":"Constituição da República Federativa do Brasil de 1988","url":"https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"},{"title":"Lei nº 12.527/2011 — Lei de Acesso à Informação","url":"https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm"},{"title":"Lei Complementar nº 101/2000 — Lei de Responsabilidade Fiscal","url":"https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp101.htm"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('c6c14330-a8b3-5aa1-9680-c46b30047081', '49ddbe69-1761-55f5-bae8-7e72fd15b891', 'multiple_choice', 'Quais são os três instrumentos do ciclo orçamentário previstos no art. 165?', '[{"id":"a","text":"PIB, PNAD e IPCA"},{"id":"b","text":"PPA, LDO e LOA"},{"id":"c","text":"CLT, CPC e CPP"},{"id":"d","text":"FPE, FPM e Fundeb"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('c6c14330-a8b3-5aa1-9680-c46b30047081', '{"correct":"b"}'::jsonb, 'O Plano Plurianual, a Lei de Diretrizes Orçamentárias e a Lei Orçamentária Anual compõem o ciclo.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('05d9e0d2-d27f-5eee-b2aa-c1cdbe970d1a', '49ddbe69-1761-55f5-bae8-7e72fd15b891', 'multiple_choice', 'Qual lei garante a qualquer pessoa o direito de pedir informações a órgãos públicos?', '[{"id":"a","text":"Lei de Responsabilidade Fiscal"},{"id":"b","text":"Lei de Acesso à Informação"},{"id":"c","text":"Lei Eleitoral"},{"id":"d","text":"Lei Orgânica da Magistratura"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('05d9e0d2-d27f-5eee-b2aa-c1cdbe970d1a', '{"correct":"b"}'::jsonb, 'A Lei 12.527/2011 regulamenta o direito de acesso à informação.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('83fcc154-fac1-5f5a-8f3d-4b5bfc39b083', '49ddbe69-1761-55f5-bae8-7e72fd15b891', 'true_false', 'Os Municípios brasileiros são entes federativos autônomos, e não apenas divisões administrativas dos Estados.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('83fcc154-fac1-5f5a-8f3d-4b5bfc39b083', '{"correct":true}'::jsonb, 'Verdadeiro. O art. 1º e o art. 18 da Constituição os reconhecem como entes da federação.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('359f94cd-ffb4-5d27-be35-2a1412f6ec97', '49ddbe69-1761-55f5-bae8-7e72fd15b891', 'case_study', 'Descreva, para um serviço público local, que nível de governo é responsável, como o orçamento é definido e que mecanismo de controle social você usaria para acompanhá-lo.', null, '["Identifica o ente responsável","Descreve o ciclo orçamentário","Cita um mecanismo de controle social","Usa fontes oficiais"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('359f94cd-ffb4-5d27-be35-2a1412f6ec97', '{"model_answer":"Para a atenção básica à saúde, o Município é o principal executor, com cofinanciamento da União e dos Estados via SUS. O orçamento é proposto pelo prefeito e aprovado pela Câmara Municipal por meio de PPA, LDO e LOA. O cidadão pode acompanhar pelo portal da transparência, participar do Conselho Municipal de Saúde e fazer pedidos pela Lei de Acesso à Informação.","criteria":["Identifica o ente responsável","Descreve o ciclo orçamentário","Cita um mecanismo de controle social","Usa fontes oficiais"]}'::jsonb, 'Para a atenção básica à saúde, o Município é o principal executor, com cofinanciamento da União e dos Estados via SUS. O orçamento é proposto pelo prefeito e aprovado pela Câmara Municipal por meio de PPA, LDO e LOA. O cidadão pode acompanhar pelo portal da transparência, participar do Conselho Municipal de Saúde e fazer pedidos pela Lei de Acesso à Informação.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.assessments (id, course_id, slug, title, description, passing_score, questions_json) values ('728abf30-1921-5e6c-8325-96952a5186e5', 'ae856fe7-360f-5d62-af11-f7c0e309a2fc', 'avaliacao-pol-n4-sistema-brasileiro', 'Avaliação final — Sistema político brasileiro', 'Avaliação final de Sistema político brasileiro', 0.7, '[{"id":"q1","exercise_type":"multiple_choice","question":"Quantos deputados federais compõem a Câmara dos Deputados?","options_json":[{"id":"a","text":"81"},{"id":"b","text":"171"},{"id":"c","text":"513"},{"id":"d","text":"594"}]},{"id":"q2","exercise_type":"multiple_choice","question":"Qual quórum é exigido para aprovar uma emenda constitucional?","options_json":[{"id":"a","text":"Maioria simples"},{"id":"b","text":"Três quintos dos membros de cada Casa, em dois turnos"},{"id":"c","text":"Um terço dos membros"},{"id":"d","text":"Unanimidade"}]},{"id":"q3","exercise_type":"true_false","question":"O Congresso pode derrubar um veto presidencial por maioria absoluta de deputados e senadores em sessão conjunta.","options_json":null},{"id":"q4","exercise_type":"multiple_choice","question":"Qual é a composição do Supremo Tribunal Federal?","options_json":[{"id":"a","text":"9 ministros"},{"id":"b","text":"11 ministros nomeados pelo presidente após aprovação do Senado"},{"id":"c","text":"15 ministros eleitos pelo povo"},{"id":"d","text":"7 ministros vitalícios sem limite de idade"}]},{"id":"q5","exercise_type":"problem_solving","question":"Em uma eleição proporcional com 80.000 votos válidos e 8 vagas, qual é o quociente eleitoral?","options_json":null},{"id":"q6","exercise_type":"multiple_choice","question":"O que são plebiscito e referendo?","options_json":[{"id":"a","text":"Formas de consulta popular (antes e depois da norma)"},{"id":"b","text":"Tipos de lei complementar"},{"id":"c","text":"Recursos ao STF"},{"id":"d","text":"Atos do Tribunal de Contas"}]},{"id":"q7","exercise_type":"true_false","question":"A Lei de Acesso à Informação garante a qualquer pessoa o direito de pedir informações a órgãos públicos, salvo as sigilosas previstas em lei.","options_json":null},{"id":"q8","exercise_type":"multiple_choice","question":"Que ente da federação é responsável pela maior parte da educação infantil e do ensino fundamental, com apoio da União e dos Estados?","options_json":[{"id":"a","text":"União"},{"id":"b","text":"Município"},{"id":"c","text":"Congresso Nacional"},{"id":"d","text":"STF"}]}]'::jsonb)
+on conflict (id) do update set title = excluded.title, passing_score = excluded.passing_score, questions_json = excluded.questions_json;
+insert into public.assessment_keys (assessment_id, keys_json) values ('728abf30-1921-5e6c-8325-96952a5186e5', '{"q1":{"answer_key":{"correct":"c"},"explanation":"A Câmara tem 513 deputados; o Senado tem 81 senadores."},"q2":{"answer_key":{"correct":"b"},"explanation":"Art. 60 da Constituição."},"q3":{"answer_key":{"correct":true},"explanation":"Verdadeiro, conforme o art. 66 da Constituição."},"q4":{"answer_key":{"correct":"b"},"explanation":"O STF tem 11 ministros nomeados pelo presidente, após aprovação do Senado por maioria absoluta."},"q5":{"answer_key":{"accepted":["10000"],"numeric":true,"tolerance":0},"explanation":"QE = 80.000 ÷ 8 = 10.000."},"q6":{"answer_key":{"correct":"a"},"explanation":"São instrumentos de democracia direta previstos no art. 14."},"q7":{"answer_key":{"correct":true},"explanation":"Verdadeiro (Lei 12.527/2011)."},"q8":{"answer_key":{"correct":"b"},"explanation":"Os Municípios atuam prioritariamente na educação infantil e no ensino fundamental (art. 211), em regime de colaboração."}}'::jsonb)
+on conflict (assessment_id) do update set keys_json = excluded.keys_json;
+
+insert into public.courses (id, academy_id, slug, title, description, syllabus, objectives, difficulty, level_code, estimated_minutes, display_order, status, published_at) values ('183eb82e-10b6-5034-8ff0-2b3c56d6b1a6', '63f16322-fb1c-55be-9080-edcce46f037b', 'pol-n5-economia-e-estado', 'Economia, Estado e políticas públicas', 'O que o Estado faz na economia e por que há debates sobre isso: falhas de mercado e de governo, política fiscal e monetária, desigualdade e proteção social, comércio, regulação e avaliação de políticas com evidências. As principais escolas de pensamento são apresentadas em seu melhor argumento.', 'Mercados e falhas de mercado; falhas de governo e escolha pública; funções do Estado (alocação, distribuição, estabilização); tributos, gasto e dívida; Banco Central, inflação e câmbio; desigualdade, pobreza e proteção social; comércio, regulação e estatais; avaliação de políticas públicas.', array['Explicar falhas de mercado e falhas de governo com exemplos','Distinguir política fiscal e política monetária e os instrumentos de cada uma','Ler indicadores econômicos oficiais sem confundir correlação e causa','Apresentar argumentos de diferentes escolas sobre o papel do Estado','Avaliar uma política pública com critérios e evidências']::text[], 'intermediate', 'N5', 92, 5, 'published', now())
+on conflict (id) do update set title = excluded.title, description = excluded.description, syllabus = excluded.syllabus, objectives = excluded.objectives, difficulty = excluded.difficulty, level_code = excluded.level_code, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, status = 'published';
+
+insert into public.course_units (id, course_id, title, description, display_order) values ('ca831673-2175-5373-aad5-45c99a621b07', '183eb82e-10b6-5034-8ff0-2b3c56d6b1a6', 'Estado, mercado e estabilidade', 'Falhas, funções do Estado, fiscal e monetária.', 1)
+on conflict (id) do update set title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('5a3b5319-3b1d-5c79-9217-f190d43aafa7', '183eb82e-10b6-5034-8ff0-2b3c56d6b1a6', 'ca831673-2175-5373-aad5-45c99a621b07', 'Mercado, Estado e suas falhas', null, 1)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('5698dddd-9f60-5fad-a4c1-e09ce32c5651', '5a3b5319-3b1d-5c79-9217-f190d43aafa7', 'pol5-falhas', 'Mercados, falhas de mercado e falhas de governo', array['Descrever as principais falhas de mercado','Apresentar a teoria da escolha pública e as falhas de governo','Reconhecer que corrigir uma falha não é automático']::text[], '{}'::text[], '## O que o mercado faz bem
+
+Em um mercado competitivo, **preços** transmitem informação e coordenam milhões de decisões descentralizadas. **Hayek** (*O Uso do Conhecimento na Sociedade*, 1945) enfatizou que ninguém detém todo o conhecimento relevante e que preços permitem agir sem um planejador central. **Adam Smith** destacou ganhos de especialização e troca. Essas são razões para confiar em mercados quando funcionam bem.
+
+## Falhas de mercado
+
+Economistas identificam situações em que o resultado de mercado, sem regras ou intervenção, **não é eficiente** nem desejável:
+
+1. **Externalidades:** custos ou benefícios que recaem sobre terceiros. Poluição é externalidade **negativa**; vacinação, **positiva**. **Pigou** propôs tributar atividades que geram custos externos; **Ronald Coase** (1960) mostrou que, com direitos bem definidos e baixos custos de negociação, as partes poderiam resolver conflitos por acordo.
+2. **Bens públicos:** **não rivais** (o uso de um não impede o de outros) e **não excludentes** (é difícil impedir o acesso). Exemplo clássico: defesa nacional, farol, iluminação pública. Surge o problema do **carona** (*free rider*).
+3. **Poder de mercado:** monopólios e cartéis elevam preços e reduzem a quantidade. Justifica-se a defesa da concorrência (no Brasil, o **CADE**).
+4. **Assimetria de informação:** **Akerlof** (1970), no artigo sobre o `mercado de limões`, mostrou que, quando o vendedor sabe mais que o comprador, mercados podem ruir. Regras de transparência, certificação e seguros respondem a isso.
+5. **Desigualdade e questões distributivas:** o mercado eficiente não garante resultado considerado justo; é uma questão de **valores**, não só de eficiência.
+
+## Falhas de governo
+
+A **teoria da escolha pública** (James Buchanan e Gordon Tullock, *The Calculus of Consent*, 1962) aplica o raciocínio econômico à política: políticos e burocratas também respondem a **incentivos**. Pontos discutidos:
+
+- **Captura regulatória:** setores regulados podem influenciar o regulador.
+- **Busca de renda (*rent-seeking*):** grupos investem em obter privilégios (subsídios, proteção), em vez de criar riqueza.
+- **Miopia eleitoral:** ciclos eleitorais favorecem benefícios imediatos e custos futuros.
+- **Informação limitada** de quem planeja e **dificuldade de avaliação** de resultados.
+
+## Equilíbrio
+
+Reconhecer falhas de mercado **não** significa que a intervenção funcionará; reconhecer falhas de governo **não** significa que o mercado seja suficiente. Perguntas melhores: **qual falha está em jogo? qual instrumento é mais adequado (imposto, regulação, provisão pública, informação, mercado de direitos)? quais são os custos e quem se beneficia? como será avaliado?**
+
+Diferentes correntes enfatizam pesos diferentes: liberais clássicos tendem a destacar falhas de governo; keynesianos e sociais-democratas, falhas de mercado e desigualdade; instituicionalistas, a importância de regras e capacidades estatais. A evidência empírica de cada caso importa.', null, 'Escolha um problema (poluição de um rio, falta de vacinação, preços de medicamentos). Classifique a falha de mercado principal, proponha dois instrumentos de política e identifique um risco de falha de governo para cada um.', 'Falhas de mercado (externalidades, bens públicos, poder de mercado, assimetria de informação) justificam, em tese, alguma intervenção; falhas de governo (captura, busca de renda, miopia, informação limitada) lembram que a intervenção também pode falhar. A discussão deve ser por caso, com evidências.', 15, 1, '[{"title":"Mankiw, N. G. — Princípios de Economia (Cengage)"},{"title":"Stiglitz, J. — Economics of the Public Sector (Norton)"},{"title":"Coase, R. — The Problem of Social Cost (Journal of Law and Economics, 1960)"},{"title":"Akerlof, G. — The Market for «Lemons» (Quarterly Journal of Economics, 1970)"},{"title":"Buchanan, J.; Tullock, G. — The Calculus of Consent (1962)"},{"title":"Hayek, F. — O Uso do Conhecimento na Sociedade (1945)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('2d7fd8e9-9192-5a5f-8c07-f2034c462c86', '5698dddd-9f60-5fad-a4c1-e09ce32c5651', 'multiple_choice', 'Qual é um exemplo de externalidade negativa?', '[{"id":"a","text":"Vacinação em massa"},{"id":"b","text":"Poluição de um rio por uma fábrica"},{"id":"c","text":"Pagamento de salário"},{"id":"d","text":"Compra de uma passagem aérea"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('2d7fd8e9-9192-5a5f-8c07-f2034c462c86', '{"correct":"b"}'::jsonb, 'A poluição impõe custos a terceiros que não participam da transação.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('9200b7f0-c08a-5ee9-bd0b-b5c4add5694c', '5698dddd-9f60-5fad-a4c1-e09ce32c5651', 'multiple_choice', 'O que caracteriza um bem público puro?', '[{"id":"a","text":"Ser sempre produzido pelo Estado"},{"id":"b","text":"Ser não rival e não excludente"},{"id":"c","text":"Ser caro"},{"id":"d","text":"Ser importado"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('9200b7f0-c08a-5ee9-bd0b-b5c4add5694c', '{"correct":"b"}'::jsonb, 'Não rivalidade e não exclusão geram o problema do carona.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('ad60232e-3633-5a4c-90ee-45f9de30bf7b', '5698dddd-9f60-5fad-a4c1-e09ce32c5651', 'true_false', 'Reconhecer uma falha de mercado prova que a intervenção do governo vai corrigi-la.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('ad60232e-3633-5a4c-90ee-45f9de30bf7b', '{"correct":false}'::jsonb, 'Falso. A intervenção também pode falhar (captura, informação limitada, incentivos); é preciso avaliar caso a caso.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('1e227dbf-90ef-5fe2-927e-f244a97a0bea', '5698dddd-9f60-5fad-a4c1-e09ce32c5651', 'matching', 'Associe o conceito ao autor ou obra:', '{"left":[{"id":"1","text":"Mercado de limões"},{"id":"2","text":"Problema do custo social e negociação"},{"id":"3","text":"Escolha pública"}],"right":[{"id":"b","text":"Coase"},{"id":"c","text":"Buchanan e Tullock"},{"id":"a","text":"Akerlof"}]}'::jsonb, null, 1, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('1e227dbf-90ef-5fe2-927e-f244a97a0bea', '{"pairs":{"1":"a","2":"b","3":"c"}}'::jsonb, 'Cada texto é referência em seu campo: informação assimétrica, externalidades e economia política.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('8c2245c8-6491-5e2d-bf82-c9a38a789cd2', '5a3b5319-3b1d-5c79-9217-f190d43aafa7', 'pol5-funcoes-escolas', 'O que o Estado faz na economia: funções e escolas de pensamento', array['Descrever as três funções do Estado segundo Musgrave','Comparar as principais escolas de pensamento econômico sobre o papel do Estado','Reconhecer pontos de consenso e de desacordo']::text[], '{}'::text[], '## As três funções de Musgrave
+
+**Richard Musgrave** (1959) organizou o papel econômico do setor público em três funções:
+
+1. **Alocativa:** fornecer bens e serviços que o mercado não fornece de forma adequada (segurança, justiça, infraestrutura, saneamento) e corrigir externalidades.
+2. **Distributiva:** ajustar a distribuição de renda e riqueza por meio de impostos e transferências, conforme o que a sociedade considera justo.
+3. **Estabilizadora:** reduzir flutuações de emprego, produção e preços, por meio de política fiscal e monetária.
+
+Mesmo quem diverge sobre o tamanho do Estado costuma concordar que **segurança, justiça e proteção da propriedade** exigem instituições públicas; os desacordos aparecem na **extensão** das demais funções.
+
+## Escolas de pensamento: o melhor argumento de cada uma
+
+- **Clássica e neoclássica:** mercados concorrenciais tendem à eficiência; a intervenção deve ser limitada e justificada por falhas de mercado.
+- **Keynesiana:** **Keynes** (*Teoria Geral*, 1936) argumenta que a demanda agregada pode ficar abaixo do necessário para o pleno emprego e que o gasto público pode estabilizar a economia, sobretudo em recessões.
+- **Monetarista:** **Milton Friedman** enfatiza o papel da moeda e a importância de **regras estáveis** para o crescimento da oferta de moeda, em contraste com ajustes discricionários.
+- **Austríaca:** **Hayek** e **Mises** destacam o conhecimento disperso, os preços como sinais e o risco de distorções causadas pela intervenção e pelo crédito fácil.
+- **Institucionalista:** **Douglass North** e **Acemoglu e Robinson** argumentam que **instituições** (direitos de propriedade, Estado de Direito, limites aos poderosos) explicam grande parte das diferenças de prosperidade.
+- **Desenvolvimentista / estruturalista:** pensadores como **Raúl Prebisch** e a **CEPAL** defenderam que países periféricos precisam de políticas ativas de industrialização para superar dependência de exportação de bens primários. Críticos apontam ineficiências, protecionismo prolongado e falhas de governo.
+- **Economia comportamental e experimental:** mostra que pessoas não decidem sempre de forma racional e que **desenhos de políticas** (opções padrão, lembretes) podem ter efeitos relevantes.
+
+## Consenso e desacordo
+
+Há **consensos amplos** entre economistas (por exemplo, inflação alta e descontrolada prejudica o crescimento e os mais pobres; a abertura ao comércio tende a elevar a renda média, embora gere perdedores em setores específicos) e **desacordos legítimos** (tamanho ideal do Estado, grau de redistribuição, uso do gasto público em recessões, política industrial). Pesquisas em que se perguntam a economistas se concordam com afirmações específicas mostram que o acordo é maior em **diagnósticos** do que em **valores e prioridades**.
+
+## Como usar essas escolas
+
+Elas são **lentes**, não times. Ao ler uma proposta, pergunte: **qual teoria a sustenta? que evidência a apoia? que resultados a contradiriam? quem ganha e quem perde?**', null, 'Escolha uma política econômica discutida atualmente (por exemplo, subsídio, isenção fiscal ou programa de infraestrutura). Descreva como a corrente keynesiana, a austríaca e a institucionalista tenderiam a avaliá-la, apontando uma pergunta de evidência para cada uma.', 'Musgrave classifica o papel do Estado em alocação, distribuição e estabilização. As escolas (clássica, keynesiana, monetarista, austríaca, institucionalista, desenvolvimentista, comportamental) oferecem lentes diferentes. Há consensos em diagnósticos e desacordos em valores e prioridades.', 14, 2, '[{"title":"Musgrave, R. — The Theory of Public Finance (McGraw-Hill, 1959)"},{"title":"Keynes, J. M. — A Teoria Geral do Emprego, do Juro e da Moeda (1936)"},{"title":"Hayek, F. — O Uso do Conhecimento na Sociedade (1945)"},{"title":"Prebisch, R. — O desenvolvimento econômico da América Latina e alguns de seus principais problemas (CEPAL, 1949)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('cca503d6-46b2-5525-ab05-44b21e17f466', '8c2245c8-6491-5e2d-bf82-c9a38a789cd2', 'multiple_choice', 'Quais são as três funções do Estado na classificação de Musgrave?', '[{"id":"a","text":"Executiva, legislativa e judiciária"},{"id":"b","text":"Alocativa, distributiva e estabilizadora"},{"id":"c","text":"Fiscal, tributária e monetária"},{"id":"d","text":"Federal, estadual e municipal"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('cca503d6-46b2-5525-ab05-44b21e17f466', '{"correct":"b"}'::jsonb, 'Musgrave organizou o papel do setor público nessas três funções.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('133f2f55-1089-5fe8-9c71-0563f26d74aa', '8c2245c8-6491-5e2d-bf82-c9a38a789cd2', 'multiple_choice', 'Qual corrente enfatiza que a demanda agregada pode ficar abaixo do pleno emprego e que o gasto público pode estabilizar a economia?', '[{"id":"a","text":"Austríaca"},{"id":"b","text":"Keynesiana"},{"id":"c","text":"Institucionalista"},{"id":"d","text":"Mercantilista"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('133f2f55-1089-5fe8-9c71-0563f26d74aa', '{"correct":"b"}'::jsonb, 'Keynes defendeu a política fiscal anticíclica em recessões.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('65eb141e-5d23-54f1-9869-1f33433f6bd0', '8c2245c8-6491-5e2d-bf82-c9a38a789cd2', 'true_false', 'Todas as escolas de pensamento econômico concordam sobre o tamanho ideal do Estado.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('65eb141e-5d23-54f1-9869-1f33433f6bd0', '{"correct":false}'::jsonb, 'Falso. Há desacordos significativos sobre tamanho, redistribuição e política industrial; o acordo é maior em diagnósticos.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('6ed10b84-4418-57dd-842c-4a84c4241674', '8c2245c8-6491-5e2d-bf82-c9a38a789cd2', 'open_response', 'Escolha duas escolas de pensamento e explique, em sua melhor versão, como cada uma vê o papel do Estado em uma recessão.', null, '["Apresenta cada escola fielmente","Distingue as recomendações de cada uma","Menciona evidências ou argumentos","Evita tomar partido"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('6ed10b84-4418-57dd-842c-4a84c4241674', '{"model_answer":"A visão keynesiana sustenta que, em recessão, a queda da demanda pode se retroalimentar e que o gasto público e a política monetária expansiva podem sustentar emprego e renda. A visão austríaca destaca que recessões ajustam distorções criadas por expansões de crédito e que intervenções podem prolongar o ajuste ou criar novas distorções. Ambas oferecem argumentos que dependem de evidências sobre o tipo de choque, o espaço fiscal e a credibilidade das instituições.","criteria":["Apresenta cada escola fielmente","Distingue as recomendações de cada uma","Menciona evidências ou argumentos","Evita tomar partido"]}'::jsonb, 'A visão keynesiana sustenta que, em recessão, a queda da demanda pode se retroalimentar e que o gasto público e a política monetária expansiva podem sustentar emprego e renda. A visão austríaca destaca que recessões ajustam distorções criadas por expansões de crédito e que intervenções podem prolongar o ajuste ou criar novas distorções. Ambas oferecem argumentos que dependem de evidências sobre o tipo de choque, o espaço fiscal e a credibilidade das instituições.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('c7065f7b-bdd7-5ae3-a496-07c88c6564fa', '183eb82e-10b6-5034-8ff0-2b3c56d6b1a6', 'ca831673-2175-5373-aad5-45c99a621b07', 'Política fiscal e política monetária', null, 2)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('7e624091-5074-5c56-a6e5-69e1b42f8477', 'c7065f7b-bdd7-5ae3-a496-07c88c6564fa', 'pol5-fiscal', 'Política fiscal: tributos, gasto, dívida e regras fiscais', array['Distinguir tributos progressivos e regressivos','Explicar resultado primário e dívida pública','Apresentar o debate sobre regras fiscais no Brasil']::text[], '{}'::text[], '## Receita, despesa e resultado
+
+**Política fiscal** é o uso de **tributos e gastos públicos** para financiar serviços, redistribuir renda e estabilizar a economia. O **resultado primário** é a diferença entre receitas e despesas, **sem** contar os juros da dívida; o **resultado nominal** inclui os juros. Quando o governo gasta mais do que arrecada, precisa se financiar emitindo **dívida pública**; a **dívida bruta** é medida em proporção do PIB.
+
+## Tributos
+
+- **Diretos:** incidem sobre renda e patrimônio (imposto de renda, IPTU, IPVA).
+- **Indiretos:** incidem sobre consumo (ICMS, IPI, ISS, PIS/Cofins). Como pessoas de baixa renda gastam maior parte da renda em consumo, tributos indiretos tendem a ser **regressivos**.
+- **Progressivo:** a alíquota cresce com a base (o imposto de renda da pessoa física tem faixas). **Regressivo:** pesa proporcionalmente mais sobre quem tem menos renda.
+- A **carga tributária** brasileira é de cerca de um terço do PIB, valor próximo ao de países de renda média-alta e inferior ao de países europeus com Estados de bem-estar amplos; consulte dados atualizados do Tesouro e do IBGE.
+
+### Exemplo de cálculo (imposto por faixa)
+
+Suponha um imposto de 10% apenas sobre a **parte da renda que excede R$ 2.000**. Para uma renda de R$ 3.500, a base é R$ 1.500 e o imposto é R$ 150. A **alíquota média** é 150 ÷ 3.500 ≈ 4,3%, menor que a marginal (10%).
+
+## Regras fiscais
+
+A **Lei de Responsabilidade Fiscal (LC 101/2000)** exige planejamento, transparência e limites para gastos com pessoal e endividamento. Entre 2017 e 2023 vigorou o **teto de gastos** (EC 95/2016), que limitava o crescimento da despesa federal à inflação; em 2023 foi instituído o **regime fiscal sustentável** (LC 200/2023, o `arcabouço fiscal`), com metas de resultado primário e limites de crescimento da despesa vinculados à receita. Como regras fiscais mudam, **consulte a norma vigente**.
+
+### O debate, sem torcida
+
+- **Defesa de regras rígidas:** reduzem o risco de endividamento excessivo, preservam a confiança e a estabilidade, e protegem gerações futuras.
+- **Críticas:** podem comprimir investimentos e serviços essenciais em momentos de crise; defendem regras mais flexíveis e anticíclicas.
+- **Pontos de consenso frequentes:** transparência, qualidade do gasto, avaliação de resultados e importância de reduzir ineficiências.
+
+## Reforma tributária
+
+A **Emenda Constitucional 132/2023** iniciou a reforma da tributação sobre o consumo, com transição gradual. Seus objetivos declarados incluem simplificação e menor cumulatividade; o acompanhamento de sua implementação deve ser feito em **fontes oficiais**.
+
+## Por que a dívida importa
+
+Dívida elevada exige pagamento de juros, o que reduz espaço para outras despesas. Ao mesmo tempo, dívida pode financiar investimentos com retorno. O que importa é a **sustentabilidade**: relação entre dívida, crescimento, juros e resultado primário.', null, 'No site do Tesouro Transparente, localize o resultado primário do governo central do último ano completo e a dívida bruta em % do PIB divulgada pelo Banco Central. Anote as fontes e as datas e explique em uma frase o que cada número mede.', 'A política fiscal usa tributos e gastos. Resultado primário exclui juros. Tributos indiretos tendem a ser regressivos e diretos podem ser progressivos. O Brasil já teve teto de gastos e hoje tem o regime fiscal sustentável. O debate sobre regras mistura valores e evidências.', 16, 1, '[{"title":"Tesouro Nacional Transparente — Resultado do governo central","url":"https://www.tesourotransparente.gov.br"},{"title":"Lei Complementar nº 101/2000 — Lei de Responsabilidade Fiscal","url":"https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp101.htm"},{"title":"Stiglitz, J. — Economics of the Public Sector (Norton)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('37470081-9ace-590b-a34d-3fe5bc04e948', '7e624091-5074-5c56-a6e5-69e1b42f8477', 'multiple_choice', 'O que é resultado primário?', '[{"id":"a","text":"Receitas menos despesas, sem contar os juros da dívida"},{"id":"b","text":"Dívida total do governo"},{"id":"c","text":"Saldo do comércio exterior"},{"id":"d","text":"Receita de empresas estatais"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('37470081-9ace-590b-a34d-3fe5bc04e948', '{"correct":"a"}'::jsonb, 'O resultado primário desconsidera pagamentos de juros; o nominal os inclui.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('4d767461-1dce-549c-be3b-cabb432f6e3c', '7e624091-5074-5c56-a6e5-69e1b42f8477', 'problem_solving', 'Um imposto de 10% incide apenas sobre a parte da renda que excede R$ 2.000. Qual o imposto devido por quem tem renda de R$ 3.500 (em reais)?', null, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('4d767461-1dce-549c-be3b-cabb432f6e3c', '{"accepted":["150"],"numeric":true,"tolerance":0}'::jsonb, 'Base = 3.500 − 2.000 = 1.500; 10% de 1.500 = R$ 150.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('89df1e6c-e480-55ac-b8a5-4fdf4f166b60', '7e624091-5074-5c56-a6e5-69e1b42f8477', 'true_false', 'Impostos sobre consumo tendem a pesar proporcionalmente mais sobre quem tem menor renda.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('89df1e6c-e480-55ac-b8a5-4fdf4f166b60', '{"correct":true}'::jsonb, 'Verdadeiro. Pessoas de menor renda destinam maior parcela da renda ao consumo, o que torna esses tributos regressivos.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('88dad661-8e4b-53ab-bc57-5aeb2eeea53c', '7e624091-5074-5c56-a6e5-69e1b42f8477', 'open_response', 'Apresente um argumento a favor e outro crítico a regras fiscais rígidas, e indique que evidência ajudaria a avaliar cada um.', null, '["Apresenta o argumento de estabilidade e credibilidade","Apresenta a crítica sobre rigidez em crises","Indica evidência verificável","Mantém neutralidade"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('88dad661-8e4b-53ab-bc57-5aeb2eeea53c', '{"model_answer":"A favor: regras rígidas dão credibilidade, reduzem o risco de endividamento insustentável e protegem o futuro. Crítica: podem limitar investimentos e proteção social em crises. Evidências úteis: trajetória da dívida e dos juros em países com e sem regras, qualidade do gasto e efeitos de cortes em investimento sobre o crescimento.","criteria":["Apresenta o argumento de estabilidade e credibilidade","Apresenta a crítica sobre rigidez em crises","Indica evidência verificável","Mantém neutralidade"]}'::jsonb, 'A favor: regras rígidas dão credibilidade, reduzem o risco de endividamento insustentável e protegem o futuro. Crítica: podem limitar investimentos e proteção social em crises. Evidências úteis: trajetória da dívida e dos juros em países com e sem regras, qualidade do gasto e efeitos de cortes em investimento sobre o crescimento.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('59ef5e37-4c47-523c-acf8-cd01233d1c06', 'c7065f7b-bdd7-5ae3-a496-07c88c6564fa', 'pol5-monetaria', 'Política monetária: Banco Central, inflação, juros e câmbio', array['Explicar o regime de metas de inflação','Descrever a atuação do Copom e da taxa Selic','Reconhecer o papel da independência do Banco Central e os debates em torno dela']::text[], '{}'::text[], '## Moeda, preços e Banco Central
+
+**Política monetária** é o controle da quantidade de moeda e do custo do crédito para manter a **estabilidade de preços** e, secundariamente, suavizar flutuações do emprego e da atividade. No Brasil, o **Banco Central (BC)** executa a política monetária e supervisiona o sistema financeiro. O **Conselho Monetário Nacional (CMN)** define a **meta de inflação**.
+
+## Inflação: um problema histórico
+
+Antes do **Plano Real (1994)**, o Brasil conviveu por mais de uma década com **inflação muito alta**, que atingiu taxas anuais de milhares por cento no início dos anos 1990. A inflação alta corrói salários, penaliza quem não tem acesso a proteção financeira e dificulta o planejamento. O Real estabilizou a moeda com uma combinação de ajuste fiscal, reforma monetária e abertura comercial.
+
+## Regime de metas
+
+Desde **1999**, o Brasil adota o **regime de metas de inflação**: o CMN fixa a meta (medida pelo **IPCA**, calculado pelo **IBGE**), com intervalo de tolerância, e o BC busca cumpri-la. O **Comitê de Política Monetária (Copom)** reúne-se periodicamente e define a **taxa Selic**, juro básico da economia.
+
+### Como os juros afetam os preços
+
+Juros mais altos encarecem o crédito, reduzem consumo e investimento e, com defasagem, **desaceleram a inflação**; juros mais baixos estimulam a atividade. O efeito depende de expectativas, câmbio e fatores de oferta (como choques de preços de alimentos e energia).
+
+### Juro real
+
+O **juro real** é o juro nominal ajustado pela inflação. Exemplo: juro nominal de 12% ao ano e inflação de 4% resultam em juro real de (1,12 ÷ 1,04) − 1 ≈ 7,69% ao ano.
+
+## Câmbio
+
+O Brasil adota **câmbio flutuante**, com intervenções ocasionais do BC. A desvalorização do real tende a encarecer importados e pressionar a inflação; a valorização barateia importados, mas pode prejudicar exportadores. Reservas internacionais funcionam como seguro contra choques.
+
+## Independência do Banco Central
+
+A **Lei Complementar 179/2021** estabeleceu **autonomia formal** do BC: mandatos fixos de quatro anos para presidente e diretores, não coincidentes com o do Presidente da República, com hipóteses restritas de exoneração.
+
+- **Argumentos a favor:** reduz o risco de uso da política monetária por motivos eleitorais, fortalece a credibilidade e ajuda a ancorar expectativas.
+- **Críticas e ressalvas:** preocupações com a prestação de contas democrática e com a distância entre decisões técnicas e efeitos sociais; defesa de metas que considerem também o emprego (mandato duplo, como no Fed).
+
+A literatura empírica sugere que a credibilidade pode reduzir o custo da desinflação, mas os resultados dependem do contexto institucional.
+
+## Leitura de comunicados
+
+O Copom publica **atas e comunicados**; neles se encontram a avaliação do cenário, os riscos e a decisão. Ler a fonte primária evita distorções em manchetes.', null, 'Leia o último comunicado do Copom no site do Banco Central. Anote a decisão sobre a Selic, a meta de inflação vigente e dois riscos citados. Depois escreva, em três linhas, como um economista keynesiano e um monetarista poderiam interpretar a decisão.', 'O BC executa a política monetária; o CMN fixa a meta de inflação (IPCA) desde 1999; o Copom define a Selic. Juros afetam a inflação com defasagem. A autonomia do BC (LC 179/2021) busca credibilidade, mas suscita debates sobre prestação de contas.', 15, 2, '[{"title":"Banco Central do Brasil — Regime de metas para a inflação","url":"https://www.bcb.gov.br"},{"title":"IBGE — Indicadores (IPCA, PNAD Contínua, PIB)","url":"https://www.ibge.gov.br"},{"title":"Lei Complementar nº 179/2021 — Autonomia do Banco Central","url":"https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp179.htm"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('3610f741-0e80-51a0-bb32-bbaa9a39c3aa', '59ef5e37-4c47-523c-acf8-cd01233d1c06', 'multiple_choice', 'Quem fixa a meta de inflação no Brasil?', '[{"id":"a","text":"O Copom"},{"id":"b","text":"O Conselho Monetário Nacional"},{"id":"c","text":"O Senado"},{"id":"d","text":"O IBGE"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('3610f741-0e80-51a0-bb32-bbaa9a39c3aa', '{"correct":"b"}'::jsonb, 'O CMN fixa a meta; o BC busca cumpri-la e o IBGE mede o IPCA.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('81a21b84-6635-5216-a8d7-3ea2eb8439f8', '59ef5e37-4c47-523c-acf8-cd01233d1c06', 'problem_solving', 'Juro nominal de 12% ao ano e inflação de 4% ao ano. Qual o juro real aproximado em % ao ano (duas casas decimais)?', null, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('81a21b84-6635-5216-a8d7-3ea2eb8439f8', '{"accepted":["7.69"],"numeric":true,"tolerance":0.05}'::jsonb, 'Juro real = (1,12 ÷ 1,04) − 1 ≈ 0,0769, ou 7,69%.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('52942311-4811-59b7-a935-e811f227f01d', '59ef5e37-4c47-523c-acf8-cd01233d1c06', 'true_false', 'A taxa Selic é definida pelo Copom, do Banco Central.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('52942311-4811-59b7-a935-e811f227f01d', '{"correct":true}'::jsonb, 'Verdadeiro. O Copom define a meta para a Selic nas reuniões periódicas.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('3c1dc81e-937e-5f24-9283-e3b27a9c46a6', '59ef5e37-4c47-523c-acf8-cd01233d1c06', 'open_response', 'Explique por que uma alta dos juros pode reduzir a inflação e cite uma situação em que esse efeito pode ser limitado.', null, '["Explica canais de transmissão (crédito, consumo, expectativas)","Menciona defasagem","Cita limitação (choque de oferta, câmbio)","Evita posições partidárias"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('3c1dc81e-937e-5f24-9283-e3b27a9c46a6', '{"model_answer":"Juros mais altos encarecem o crédito e reduzem consumo e investimento, o que diminui a pressão de demanda e ajuda a ancorar expectativas, com defasagem. O efeito pode ser limitado quando a inflação vem de choques de oferta (como alimentos ou energia) ou de depreciação cambial forte, que o juro controla apenas parcialmente.","criteria":["Explica canais de transmissão (crédito, consumo, expectativas)","Menciona defasagem","Cita limitação (choque de oferta, câmbio)","Evita posições partidárias"]}'::jsonb, 'Juros mais altos encarecem o crédito e reduzem consumo e investimento, o que diminui a pressão de demanda e ajuda a ancorar expectativas, com defasagem. O efeito pode ser limitado quando a inflação vem de choques de oferta (como alimentos ou energia) ou de depreciação cambial forte, que o juro controla apenas parcialmente.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_units (id, course_id, title, description, display_order) values ('d5753524-81d6-5170-bd76-f3c5dfc731d2', '183eb82e-10b6-5034-8ff0-2b3c56d6b1a6', 'Desigualdade, comércio e avaliação de políticas', 'Proteção social, comércio, regulação e evidências.', 2)
+on conflict (id) do update set title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('6d96dac8-8d63-51cb-9c93-38619e5e8fc6', '183eb82e-10b6-5034-8ff0-2b3c56d6b1a6', 'd5753524-81d6-5170-bd76-f3c5dfc731d2', 'Proteção social, comércio, regulação e evidências', null, 1)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('c2240e1c-0c14-5f78-9f33-d73262795b58', '6d96dac8-8d63-51cb-9c93-38619e5e8fc6', 'pol5-desigualdade', 'Desigualdade, pobreza e proteção social', array['Interpretar o índice de Gini e outros indicadores','Descrever instrumentos de proteção social','Apresentar debates sobre focalização e universalização']::text[], '{}'::text[], '## Medindo desigualdade e pobreza
+
+- **Índice de Gini:** vai de 0 (igualdade perfeita) a 1 (desigualdade máxima). No Brasil, o Gini da renda domiciliar per capita tem ficado em torno de **0,5** nos últimos anos, segundo o IBGE, entre os mais altos do mundo; consulte a série atualizada.
+- **Razão entre quantis:** compara a renda dos 10% mais ricos com a dos 40% mais pobres, por exemplo.
+- **Linhas de pobreza:** definições variam (Banco Mundial, programas nacionais); sempre cite o critério.
+- **Mobilidade social:** chance de filhos ascenderem em relação à renda dos pais.
+
+Desigualdade de **renda** não é igual à de **riqueza** nem à de **oportunidades**; cada medida responde a uma pergunta diferente. **Piketty** (*O Capital no Século XXI*) discute a concentração de riqueza; **Atkinson** propõe medidas de política para reduzir desigualdade.
+
+## Instrumentos de proteção social
+
+- **Previdência social:** aposentadorias e pensões (regime geral e regimes próprios). A reforma de 2019 (EC 103/2019) alterou idades mínimas e regras de cálculo.
+- **Assistência social:** benefícios como o **Benefício de Prestação Continuada (BPC)** e programas de **transferência condicionada de renda**, como o **Bolsa Família** (criado em 2003).
+- **Serviços universais:** **SUS** (saúde) e **educação pública**.
+- **Seguro-desemprego, FGTS e salário mínimo.**
+
+## Debates
+
+- **Focalização × universalização:** programas focalizados direcionam recursos aos mais pobres (maior eficiência por real gasto, mas risco de erros de inclusão e exclusão e de baixo apoio político); programas universais atingem todos (mais apoio político e simplicidade, mas custo maior).
+- **Incentivos ao trabalho:** estudos avaliam se transferências reduzem a oferta de trabalho; no caso das transferências condicionadas, grande parte das evidências internacionais aponta efeitos pequenos, com benefícios em saúde e educação das crianças, embora os resultados variem por contexto e desenho.
+- **Redistribuição × crescimento:** há quem defenda que a redistribuição reduz incentivos; outros, que investimentos em capital humano e proteção social ampliam o crescimento de longo prazo.
+- **Sistema tributário e gasto:** a desigualdade final depende de **quem paga** e de **quem recebe**.
+
+## Evidências e honestidade intelectual
+
+Programas sociais são avaliados com dados administrativos, pesquisas e experimentos (como os estudos premiados com o **Nobel de Economia de 2019**: **Banerjee, Duflo e Kremer**). Ao ler uma afirmação sobre o efeito de um programa, pergunte: **comparado a quê? em que período? com qual critério?**', null, 'Escolha um programa social e escreva uma ficha: objetivo, público, instrumento, financiamento, indicador de sucesso e uma evidência (estudo ou dado oficial) sobre seus resultados. Aponte uma limitação da evidência.', 'Desigualdade se mede por vários indicadores (Gini, quantis); renda, riqueza e oportunidades são diferentes. A proteção social combina previdência, assistência e serviços universais. Focalização, incentivos e redistribuição geram debates que dependem de evidências.', 15, 1, '[{"title":"IBGE — Indicadores (IPCA, PNAD Contínua, PIB)","url":"https://www.ibge.gov.br"},{"title":"Piketty, T. — O Capital no Século XXI (Intrínseca)"},{"title":"Atkinson, A. — Desigualdade: o que pode ser feito? (Leya)"},{"title":"Banerjee, A.; Duflo, E. — Economia dos Pobres (Zahar)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('d6f4544f-1ab7-5c92-a08a-dc152f949e5b', 'c2240e1c-0c14-5f78-9f33-d73262795b58', 'multiple_choice', 'O que significa um índice de Gini igual a 0?', '[{"id":"a","text":"Desigualdade máxima"},{"id":"b","text":"Igualdade perfeita de renda"},{"id":"c","text":"Pobreza extrema"},{"id":"d","text":"Inflação zero"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('d6f4544f-1ab7-5c92-a08a-dc152f949e5b', '{"correct":"b"}'::jsonb, 'O Gini varia de 0 (igualdade perfeita) a 1 (desigualdade máxima).')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('fc3b2b59-1223-5853-9978-59f46fcbea0b', 'c2240e1c-0c14-5f78-9f33-d73262795b58', 'multiple_choice', 'O Bolsa Família é um exemplo de qual tipo de política?', '[{"id":"a","text":"Transferência condicionada de renda"},{"id":"b","text":"Política monetária"},{"id":"c","text":"Privatização"},{"id":"d","text":"Tarifa de importação"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('fc3b2b59-1223-5853-9978-59f46fcbea0b', '{"correct":"a"}'::jsonb, 'É um programa de transferência de renda com condicionalidades em saúde e educação.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('926337f9-9724-567f-a5f2-9e89231923e1', 'c2240e1c-0c14-5f78-9f33-d73262795b58', 'true_false', 'Desigualdade de renda e desigualdade de riqueza são a mesma coisa e se medem do mesmo jeito.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('926337f9-9724-567f-a5f2-9e89231923e1', '{"correct":false}'::jsonb, 'Falso. Renda é fluxo (ganhos em um período); riqueza é estoque (patrimônio). Seus padrões e medições diferem.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('35738ae6-62ce-5e41-b72b-8d4a10d53704', 'c2240e1c-0c14-5f78-9f33-d73262795b58', 'case_study', 'Apresente os argumentos a favor de políticas sociais focalizadas e de políticas universais, e uma evidência que ajudaria a escolher entre elas.', null, '["Explica a lógica da focalização","Explica a lógica da universalização","Indica evidência verificável (custo, cobertura, erros de inclusão)","Não escolhe lado por ideologia"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('35738ae6-62ce-5e41-b72b-8d4a10d53704', '{"model_answer":"Focalização concentra recursos nos mais pobres e tende a ter menor custo por resultado; porém sofre erros de inclusão e exclusão e pode ter menos apoio político. Universalização atinge todos, simplifica e costuma ter apoio amplo, mas custa mais. Evidências úteis: cobertura efetiva dos mais pobres, custo por beneficiário, estabilidade política do programa e resultados medidos em saúde, renda e educação.","criteria":["Explica a lógica da focalização","Explica a lógica da universalização","Indica evidência verificável (custo, cobertura, erros de inclusão)","Não escolhe lado por ideologia"]}'::jsonb, 'Focalização concentra recursos nos mais pobres e tende a ter menor custo por resultado; porém sofre erros de inclusão e exclusão e pode ter menos apoio político. Universalização atinge todos, simplifica e costuma ter apoio amplo, mas custa mais. Evidências úteis: cobertura efetiva dos mais pobres, custo por beneficiário, estabilidade política do programa e resultados medidos em saúde, renda e educação.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('89e6ace8-17d0-5469-b0fc-ce4b0bd3bda1', '6d96dac8-8d63-51cb-9c93-38619e5e8fc6', 'pol5-comercio-regulacao', 'Comércio, regulação, estatais e avaliação de políticas públicas', array['Explicar vantagens comparativas e debates sobre protecionismo','Descrever agências reguladoras, privatizações e concessões','Aplicar critérios para avaliar uma política pública']::text[], '{}'::text[], '## Comércio internacional
+
+**David Ricardo** (1817) formulou a **vantagem comparativa**: mesmo um país que produz tudo com menos eficiência pode ganhar ao se especializar no que tem menor custo de oportunidade e trocar. A evidência indica que o comércio tende a **elevar a renda média**, mas pode gerar **perdedores** localizados, o que exige políticas de transição (requalificação, proteção social).
+
+### Debate sobre proteção
+
+- **Defesa de maior abertura:** concorrência, acesso a insumos e tecnologia, preços menores.
+- **Defesa de proteção seletiva:** a tese da **indústria nascente** (Alexander Hamilton, Friedrich List), o **desenvolvimentismo** latino-americano (**substituição de importações**, Prebisch) e razões estratégicas. Críticos apontam que proteção prolongada gera ineficiência e rent-seeking; defensores apontam que países hoje desenvolvidos usaram proteção em fases de industrialização.
+- A experiência brasileira inclui fases de **substituição de importações** (décadas de 1950–1980) e de **abertura** (anos 1990); o **Mercosul** (1991) e a **OMC** (1995) fazem parte desse contexto.
+
+## Regulação, concessões e estatais
+
+- **Agências reguladoras** (Anatel, ANEEL, ANP, ANS, entre outras) surgiram nos anos 1990 para regular setores com serviços públicos e infraestruturas concedidas. Seus riscos incluem **captura** e instabilidade de regras; defende-se que tenham autonomia técnica e prestação de contas.
+- **Privatizações:** o **Programa Nacional de Desestatização** (1990) deu base à venda de empresas estatais nos anos 1990; **concessões** transferem a exploração de serviços (rodovias, aeroportos) à iniciativa privada, com contratos e fiscalização.
+- **Empresas estatais:** a **Lei das Estatais** (Lei 13.303/2016) estabelece regras de governança e transparência. Argumentos a favor de empresas públicas incluem serviços estratégicos e universalização; críticas citam captura política, ineficiência e custos fiscais.
+
+Nem **estatal** nem **privado** garantem, por si, bons resultados: **concorrência, regulação, governança e transparência** importam.
+
+## Como avaliar uma política pública
+
+Use um roteiro simples:
+
+1. **Problema:** qual é, quantos afeta, há dados?
+2. **Teoria da mudança:** por que esta ação deveria resolver o problema?
+3. **Alternativas:** quais outras opções existiriam e a que custo?
+4. **Custos e benefícios:** diretos e indiretos, quem paga e quem ganha.
+5. **Indicadores e metas:** como medir sucesso antes e depois?
+6. **Evidência causal:** há **grupo de comparação** (experimentos, quase-experimentos)? Correlação não é causa.
+7. **Efeitos colaterais e riscos:** incentivos perversos, captura, desigualdade.
+8. **Revisão:** o que levaria a **mudar de ideia**?
+
+### Cuidado com falácias
+
+- **Post hoc:** `depois disso, logo por causa disso`.
+- **Cherry-picking:** escolher os dados que confirmam a tese.
+- **Efeito de um único indicador:** avaliar o todo por um só número.
+- **Confundir intenção com resultado.**
+
+Instituições como o **IPEA**, o **IBGE**, o **Tesouro**, tribunais de contas e universidades publicam avaliações e dados que ajudam a verificar afirmações.', null, 'Escolha uma política pública que você conhece e preencha o roteiro de oito perguntas. Marque quais respostas você consegue sustentar com dado oficial e quais ainda dependem de pesquisa.', 'Vantagens comparativas sustentam o ganho do comércio, com perdedores que exigem políticas de transição; protecionismo seletivo e abertura têm defensores e críticos. Agências, concessões e estatais exigem governança. Avaliar política pública exige problema, teoria, custos, indicadores e evidência causal.', 17, 2, '[{"title":"Ricardo, D. — Princípios de Economia Política e Tributação (1817)"},{"title":"Prebisch, R. — O desenvolvimento econômico da América Latina e alguns de seus principais problemas (CEPAL, 1949)"},{"title":"IPEA — Instituto de Pesquisa Econômica Aplicada: avaliações de políticas públicas","url":"https://www.ipea.gov.br"},{"title":"Banerjee, A.; Duflo, E. — Economia dos Pobres (Zahar)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('5c3a1164-1390-574c-9396-192525276ff7', '89e6ace8-17d0-5469-b0fc-ce4b0bd3bda1', 'multiple_choice', 'O que afirma a teoria das vantagens comparativas de Ricardo?', '[{"id":"a","text":"Cada país deve produzir tudo internamente"},{"id":"b","text":"Países ganham ao se especializar onde têm menor custo de oportunidade e comerciar"},{"id":"c","text":"O comércio só beneficia exportadores"},{"id":"d","text":"O comércio prejudica todos os países"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('5c3a1164-1390-574c-9396-192525276ff7', '{"correct":"b"}'::jsonb, 'A especialização conforme o menor custo de oportunidade gera ganhos de troca, ainda que com perdedores locais.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('fb1f4999-4c74-53db-9ee7-ecd54bc31cf5', '89e6ace8-17d0-5469-b0fc-ce4b0bd3bda1', 'multiple_choice', 'Qual argumento sustenta a proteção temporária a setores em início de desenvolvimento?', '[{"id":"a","text":"Vantagem absoluta"},{"id":"b","text":"Indústria nascente"},{"id":"c","text":"Equivalência ricardiana"},{"id":"d","text":"Curva de Laffer"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('fb1f4999-4c74-53db-9ee7-ecd54bc31cf5', '{"correct":"b"}'::jsonb, 'A tese da indústria nascente defende proteção temporária até que o setor ganhe escala e competitividade.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('c800d10e-a42d-5cf3-ba07-097ade4f390d', '89e6ace8-17d0-5469-b0fc-ce4b0bd3bda1', 'true_false', 'Para avaliar o efeito causal de uma política, basta observar que um indicador melhorou depois dela.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('c800d10e-a42d-5cf3-ba07-097ade4f390d', '{"correct":false}'::jsonb, 'Falso. É preciso um grupo de comparação ou desenho que isole o efeito; caso contrário confunde-se correlação com causa (falácia post hoc).')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('7d94d9de-6425-57c0-8993-01b023ad79e3', '89e6ace8-17d0-5469-b0fc-ce4b0bd3bda1', 'case_study', 'Escolha uma política pública e aplique o roteiro de avaliação (problema, alternativas, custos e benefícios, indicadores, evidência causal), apontando duas limitações das evidências disponíveis.', null, '["Define o problema e a teoria da mudança","Compara com alternativas","Indica indicadores e fontes","Aponta limitações"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('7d94d9de-6425-57c0-8993-01b023ad79e3', '{"model_answer":"Exemplo com programa de merenda escolar: problema é a insegurança alimentar e o baixo desempenho; a teoria é que alimentação adequada aumenta frequência e aprendizagem; alternativas incluem transferência de renda; custos incluem compra e logística; indicadores são frequência, nutrição e notas; evidências vêm de avaliações com grupos de comparação; limitações incluem diferenças regionais e dificuldade de isolar o efeito de outros programas.","criteria":["Define o problema e a teoria da mudança","Compara com alternativas","Indica indicadores e fontes","Aponta limitações"]}'::jsonb, 'Exemplo com programa de merenda escolar: problema é a insegurança alimentar e o baixo desempenho; a teoria é que alimentação adequada aumenta frequência e aprendizagem; alternativas incluem transferência de renda; custos incluem compra e logística; indicadores são frequência, nutrição e notas; evidências vêm de avaliações com grupos de comparação; limitações incluem diferenças regionais e dificuldade de isolar o efeito de outros programas.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.assessments (id, course_id, slug, title, description, passing_score, questions_json) values ('6ca8e33a-512d-5931-81f9-7345e875dc5f', '183eb82e-10b6-5034-8ff0-2b3c56d6b1a6', 'avaliacao-pol-n5-economia-e-estado', 'Avaliação final — Economia, Estado e políticas públicas', 'Avaliação final de Economia, Estado e políticas públicas', 0.7, '[{"id":"q1","exercise_type":"multiple_choice","question":"Qual é um exemplo de falha de mercado?","options_json":[{"id":"a","text":"Externalidade negativa, como a poluição"},{"id":"b","text":"Cobrança de impostos"},{"id":"c","text":"Concurso público"},{"id":"d","text":"Câmbio flutuante"}]},{"id":"q2","exercise_type":"multiple_choice","question":"Qual dessas é uma função do Estado segundo Musgrave?","options_json":[{"id":"a","text":"Estabilizadora"},{"id":"b","text":"Eleitoral"},{"id":"c","text":"Esportiva"},{"id":"d","text":"Cartorial"}]},{"id":"q3","exercise_type":"problem_solving","question":"Um imposto de 10% incide apenas sobre a parte da renda que excede R$ 2.000. Qual o imposto, em reais, para uma renda de R$ 4.000?","options_json":null},{"id":"q4","exercise_type":"multiple_choice","question":"Quem define a meta de inflação no Brasil?","options_json":[{"id":"a","text":"O Copom"},{"id":"b","text":"O Conselho Monetário Nacional"},{"id":"c","text":"O IBGE"},{"id":"d","text":"O Senado"}]},{"id":"q5","exercise_type":"true_false","question":"O índice de Gini igual a 1 indica igualdade perfeita de renda.","options_json":null},{"id":"q6","exercise_type":"multiple_choice","question":"O que a «falácia post hoc» faz?","options_json":[{"id":"a","text":"Confunde sucessão temporal com causalidade"},{"id":"b","text":"Evita qualquer comparação"},{"id":"c","text":"Usa apenas dados oficiais"},{"id":"d","text":"Mede desigualdade"}]},{"id":"q7","exercise_type":"true_false","question":"Privatizar ou manter uma empresa estatal garante, por si, bons resultados; governança, concorrência e regulação não importam.","options_json":null},{"id":"q8","exercise_type":"multiple_choice","question":"Qual norma criou a autonomia formal do Banco Central do Brasil?","options_json":[{"id":"a","text":"Lei Complementar 179/2021"},{"id":"b","text":"Emenda Constitucional 95/2016"},{"id":"c","text":"Lei 13.303/2016"},{"id":"d","text":"Lei 12.527/2011"}]}]'::jsonb)
+on conflict (id) do update set title = excluded.title, passing_score = excluded.passing_score, questions_json = excluded.questions_json;
+insert into public.assessment_keys (assessment_id, keys_json) values ('6ca8e33a-512d-5931-81f9-7345e875dc5f', '{"q1":{"answer_key":{"correct":"a"},"explanation":"Externalidades são custos ou benefícios que recaem sobre terceiros."},"q2":{"answer_key":{"correct":"a"},"explanation":"As funções são alocativa, distributiva e estabilizadora."},"q3":{"answer_key":{"accepted":["200"],"numeric":true,"tolerance":0},"explanation":"Base = 4.000 − 2.000 = 2.000; 10% = R$ 200."},"q4":{"answer_key":{"correct":"b"},"explanation":"O CMN fixa a meta; o BC executa a política monetária."},"q5":{"answer_key":{"correct":false},"explanation":"Falso. Gini 1 indica desigualdade máxima; 0 indica igualdade perfeita."},"q6":{"answer_key":{"correct":"a"},"explanation":"«Depois disso, logo por causa disso» ignora outras explicações possíveis."},"q7":{"answer_key":{"correct":false},"explanation":"Falso. Governança, concorrência, regulação e transparência influenciam os resultados em ambos os casos."},"q8":{"answer_key":{"correct":"a"},"explanation":"A LC 179/2021 estabeleceu mandatos fixos e autonomia formal ao BC."}}'::jsonb)
+on conflict (assessment_id) do update set keys_json = excluded.keys_json;
+
+insert into public.courses (id, academy_id, slug, title, description, syllabus, objectives, difficulty, level_code, estimated_minutes, display_order, status, published_at) values ('16529f12-131d-51b4-ac7e-1a9955894d88', '63f16322-fb1c-55be-9080-edcce46f037b', 'pol-n6-relacoes-internacionais', 'Relações internacionais e política global', 'Como Estados, organizações e empresas interagem no cenário mundial: teorias de relações internacionais, ONU e organizações regionais, direito internacional e direitos humanos, segurança e armas nucleares, economia política global, meio ambiente e política externa brasileira.', 'Teorias (realismo, liberalismo, construtivismo, dependência); ONU, OMC, FMI, OTAN, União Europeia, Mercosul, BRICS e G20; direito internacional, TPI, CIJ e direitos humanos; segurança, dissuasão e não proliferação; globalização, comércio e clima; política externa brasileira.', array['Explicar a política internacional por mais de uma teoria e comparar suas previsões','Descrever o funcionamento e os limites das principais organizações internacionais','Distinguir legalidade e legitimidade em casos de uso da força','Relacionar segurança, comércio, finanças e clima','Compreender os princípios e as tradições da política externa brasileira']::text[], 'advanced', 'N6', 97, 6, 'published', now())
+on conflict (id) do update set title = excluded.title, description = excluded.description, syllabus = excluded.syllabus, objectives = excluded.objectives, difficulty = excluded.difficulty, level_code = excluded.level_code, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, status = 'published';
+
+insert into public.course_units (id, course_id, title, description, display_order) values ('8ffca700-ec96-5b2f-8702-c234437ea1f4', '16529f12-131d-51b4-ac7e-1a9955894d88', 'Teorias e instituições', 'Como explicar a política internacional e quem a organiza.', 1)
+on conflict (id) do update set title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('d5e93d82-0a84-5314-9785-a900505d9ac3', '16529f12-131d-51b4-ac7e-1a9955894d88', '8ffca700-ec96-5b2f-8702-c234437ea1f4', 'Teorias de relações internacionais', null, 1)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('098bf058-70e5-5098-ae02-5fc445c0ffc1', 'd5e93d82-0a84-5314-9785-a900505d9ac3', 'pol6-teorias-ri', 'Realismo, liberalismo, construtivismo e dependência', array['Explicar as premissas centrais de cada teoria','Aplicar as teorias a um mesmo caso','Reconhecer críticas e limites de cada abordagem']::text[], '{}'::text[], '## Por que teorias
+
+Diferente da política interna, o sistema internacional não tem um governo mundial com monopólio da força: é descrito como **anárquico** no sentido de **ausência de autoridade central**, não de caos. Teorias oferecem lentes para entender **por que Estados cooperam ou entram em conflito**.
+
+## Realismo
+
+**Premissas:** Estados são os atores centrais; buscam **poder e segurança**; o sistema é anárquico; em última instância, cada um depende de si.
+
+- **Realismo clássico:** **Hans Morgenthau** (*A Política entre as Nações*, 1948) fundamenta a política em uma natureza humana que busca poder.
+- **Neorrealismo (realismo estrutural):** **Kenneth Waltz** (1979) explica o comportamento pelos **constrangimentos da estrutura** (distribuição de poder), não pela natureza humana. Tende a enfatizar o **equilíbrio de poder**.
+- **Realismo ofensivo:** **John Mearsheimer** sustenta que grandes potências buscam **maximizar** poder para garantir sobrevivência.
+- **Dilema de segurança** (**John Herz**, 1950): medidas defensivas de um Estado parecem ameaçadoras a outros, que respondem com mais armamentos, podendo gerar espirais de conflito sem que ninguém o deseje.
+
+**Críticas:** subestima o papel de instituições, normas e economia; difícil explicar a **paz prolongada** entre certas democracias e a integração europeia.
+
+## Liberalismo
+
+**Premissas:** a cooperação é possível; atores incluem **organizações, empresas e indivíduos**; instituições e comércio reduzem incertezas e custos.
+
+- **Kant**, em *A Paz Perpétua* (1795), propôs três condições para a paz: **repúblicas**, **federação de Estados livres** e **direito cosmopolita** (base da tese da **paz democrática**, segundo a qual democracias raramente combatem entre si, embora combatam não democracias; o tema é debatido).
+- **Keohane e Nye** (*Power and Interdependence*, 1977): a **interdependência complexa** cria laços que limitam o uso da força.
+- **Institucionalismo liberal** (Keohane): organizações reduzem custos de transação, dão informação e facilitam acordos.
+
+**Críticas:** realistas apontam que instituições refletem o poder dos mais fortes e que cooperação desmorona quando interesses vitais estão em jogo.
+
+## Construtivismo
+
+**Alexander Wendt** (1992): `a anarquia é o que os Estados fazem dela`. **Identidades, ideias e normas** moldam interesses. Dois Estados com muitas armas podem ser amigos ou inimigos, dependendo do significado atribuído. O foco recai em como normas (direitos humanos, proibição de armas químicas) surgem e mudam.
+
+**Críticas:** dificuldade de prever; ênfase em ideias pode subestimar poder material.
+
+## Dependência e teorias críticas
+
+**Cardoso e Faletto** (*Dependência e Desenvolvimento na América Latina*) e **Wallerstein** (sistema-mundo) analisam como a **posição na economia global** limita o desenvolvimento de países periféricos. Vertentes **feministas** e **pós-coloniais** questionam quem é incluído nas análises e quais experiências são invisibilizadas.
+
+## Aplicando as lentes: um mesmo caso
+
+Considere a criação da **ONU** em 1945. Um realista destacará que as grandes potências garantiram o **veto**; um liberal, a institucionalização da cooperação e da solução pacífica de conflitos; um construtivista, a emergência de normas (como a proibição do uso da força); um autor crítico, a persistência de assimetrias entre centro e periferia. Cada leitura revela algo e deixa algo de fora.
+
+## Uso responsável
+
+Teorias **simplificam** a realidade; não são leis naturais. Boa análise combina lentes, verifica evidências e admite incertezas.', null, 'Escolha um episódio recente de cooperação ou conflito internacional e escreva, em cinco linhas cada, como realismo, liberalismo e construtivismo o explicariam. Em seguida, indique que evidência ajudaria a escolher entre as explicações.', 'Realismo enfatiza poder e segurança; liberalismo, cooperação e instituições; construtivismo, ideias e identidades; teorias da dependência, a posição na economia mundial. Nenhuma explica tudo; combiná-las exige evidências.', 17, 1, '[{"title":"Morgenthau, H. — A Política entre as Nações (Editora UnB)"},{"title":"Waltz, K. — Teoria das Relações Internacionais (Gradiva)"},{"title":"Mearsheimer, J. — A Tragédia da Política das Grandes Potências (Gradiva)"},{"title":"Kant, I. — A Paz Perpétua (1795)"},{"title":"Keohane, R.; Nye, J. — Power and Interdependence (Pearson)"},{"title":"Wendt, A. — Anarchy Is What States Make of It (International Organization, 1992)"},{"title":"Cardoso, F. H.; Faletto, E. — Dependência e Desenvolvimento na América Latina (LTC)"},{"title":"Baldwin, D. (org.) — Neorealism and Neoliberalism (Columbia University Press)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('37723043-3079-534c-8bb6-755d58cc3105', '098bf058-70e5-5098-ae02-5fc445c0ffc1', 'multiple_choice', 'O que descreve o «dilema de segurança»?', '[{"id":"a","text":"A impossibilidade de comerciar durante guerras"},{"id":"b","text":"Medidas defensivas de um Estado parecerem ameaças a outros e provocarem espirais de armamento"},{"id":"c","text":"O direito de veto no Conselho de Segurança"},{"id":"d","text":"A obrigação de intervir em crises humanitárias"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('37723043-3079-534c-8bb6-755d58cc3105', '{"correct":"b"}'::jsonb, 'Herz (1950) descreveu como ações defensivas podem gerar insegurança mútua mesmo sem intenção agressiva.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('d2700201-5e41-58e7-ba85-23f32aa7245b', '098bf058-70e5-5098-ae02-5fc445c0ffc1', 'multiple_choice', 'Quem formulou a frase «a anarquia é o que os Estados fazem dela»?', '[{"id":"a","text":"Morgenthau"},{"id":"b","text":"Waltz"},{"id":"c","text":"Alexander Wendt"},{"id":"d","text":"Kant"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('d2700201-5e41-58e7-ba85-23f32aa7245b', '{"correct":"c"}'::jsonb, 'Wendt (1992) é a referência do construtivismo nas RI.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('bba9f93a-4b59-5f6a-917f-8db139c729ed', '098bf058-70e5-5098-ae02-5fc445c0ffc1', 'true_false', 'A tese da paz democrática afirma que democracias raramente fazem guerra entre si, embora esse tema seja debatido.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('bba9f93a-4b59-5f6a-917f-8db139c729ed', '{"correct":true}'::jsonb, 'Verdadeiro. A tese vem de Kant e de estudos empíricos, com críticas sobre causalidade e definição de democracia.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('e964549e-6447-5efe-be27-48b4719a4923', '098bf058-70e5-5098-ae02-5fc445c0ffc1', 'matching', 'Associe a teoria à ideia central:', '{"left":[{"id":"1","text":"Realismo"},{"id":"2","text":"Liberalismo institucionalista"},{"id":"3","text":"Construtivismo"}],"right":[{"id":"b","text":"Instituições facilitam a cooperação"},{"id":"c","text":"Ideias e identidades moldam interesses"},{"id":"a","text":"Poder e segurança em um sistema anárquico"}]}'::jsonb, null, 1, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('e964549e-6447-5efe-be27-48b4719a4923', '{"pairs":{"1":"a","2":"b","3":"c"}}'::jsonb, 'As teorias oferecem leituras distintas dos mesmos fatos.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('e565dbe7-e58f-59eb-8e67-849d436893a1', '16529f12-131d-51b4-ac7e-1a9955894d88', '8ffca700-ec96-5b2f-8702-c234437ea1f4', 'Organizações internacionais e direito internacional', null, 2)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('c740d4da-5b14-5a47-b653-3ec12a2fc2ab', 'e565dbe7-e58f-59eb-8e67-849d436893a1', 'pol6-organizacoes', 'ONU, organizações econômicas, blocos regionais e grupos de países', array['Descrever a estrutura da ONU e o papel do Conselho de Segurança','Distinguir organizações universais, regionais e grupos informais','Apresentar críticas e propostas de reforma']::text[], '{}'::text[], '## A ONU
+
+A **Organização das Nações Unidas** foi criada em 1945 (Carta assinada em São Francisco, em vigor desde 24 de outubro de 1945) para manter a **paz e a segurança internacionais**, promover **direitos humanos**, **desenvolvimento** e **cooperação**. Hoje tem **193 Estados-membros**.
+
+### Principais órgãos
+
+- **Assembleia Geral:** todos os membros, cada um com um voto; adota resoluções, em regra não vinculantes.
+- **Conselho de Segurança:** 15 membros; **cinco permanentes com poder de veto** (Estados Unidos, Rússia, China, França e Reino Unido) e dez não permanentes, eleitos por dois anos. Suas decisões são **vinculantes**; exigem nove votos favoráveis e nenhum veto de permanente.
+- **Secretário-Geral**, **Secretariado**, **Conselho Econômico e Social**, **Corte Internacional de Justiça (CIJ)**, em Haia.
+
+### Críticas e reformas
+
+O Conselho de Segurança reflete a distribuição de poder de **1945**. Críticos apontam a falta de representatividade (África e América Latina sem assento permanente) e a paralisia causada por vetos; defensores lembram que o veto foi condição para a adesão das grandes potências e que reformas exigem consenso difícil. Propostas incluem ampliar os membros permanentes e limitar o uso do veto em atrocidades em massa.
+
+## Organizações econômicas
+
+- **FMI** e **Banco Mundial** (Bretton Woods, 1944): estabilidade financeira e desenvolvimento. Seus programas de ajuste são alvo de debates sobre condicionalidades e soberania.
+- **OMC** (1995, sucessora do GATT de 1947): regras do comércio e solução de controvérsias. O Órgão de Apelação enfrenta impasses recentes na nomeação de seus membros.
+
+## Segurança coletiva e regional
+
+- **OTAN** (1949): aliança militar com cláusula de **defesa coletiva** (art. 5).
+- **União Europeia:** nasce das Comunidades Europeias (Tratado de Roma, 1957) e se aprofunda com **Maastricht (1992)**; moeda única (euro), mercado interno, instituições supranacionais. O **Brexit** (referendo de 2016; saída efetiva em 2020) mostrou que a integração pode ser contestada.
+- **Mercosul** (1991, Tratado de Assunção): união aduaneira imperfeita entre países sul-americanos; discussões sobre profundidade e flexibilidade.
+- **OEA**, **União Africana**, **ASEAN** e outras.
+
+## Grupos informais
+
+- **G7** e **G20**: o G20 reúne as principais economias e nasceu como foro de ministros de finanças (1999); desde a crise de 2008, os líderes se reúnem.
+- **BRICS**: expressão cunhada pelo economista **Jim O''Neill** (2001) para grandes economias emergentes; transformou-se em agrupamento político, com cúpulas desde 2009 e ampliação recente de membros.
+
+## Para analisar
+
+Pergunte: **a organização é universal ou regional? suas decisões são vinculantes? tem mecanismos de aplicação? quem tem voto ou veto? quem financia?**', null, 'Escolha uma crise ou tema recente tratado pela ONU e anote qual órgão atuou, que decisão foi tomada (resolução da Assembleia Geral ou do Conselho de Segurança), se era vinculante e qual foi o placar da votação.', 'A ONU tem Assembleia Geral e Conselho de Segurança (cinco membros permanentes com veto). FMI, Banco Mundial e OMC organizam finanças e comércio; OTAN, UE, Mercosul e outras atuam regionalmente; G20 e BRICS são grupos informais. Reformas são debatidas, com impasses.', 16, 1, '[{"title":"Carta das Nações Unidas (1945)","url":"https://www.un.org/en/about-us/un-charter"},{"title":"Gilpin, R. — Global Political Economy (Princeton University Press)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('bb19912b-4bfe-5a87-88a7-b98fc53a7d8e', 'c740d4da-5b14-5a47-b653-3ec12a2fc2ab', 'multiple_choice', 'Quantos membros permanentes com direito de veto tem o Conselho de Segurança da ONU?', '[{"id":"a","text":"3"},{"id":"b","text":"5"},{"id":"c","text":"10"},{"id":"d","text":"15"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('bb19912b-4bfe-5a87-88a7-b98fc53a7d8e', '{"correct":"b"}'::jsonb, 'Estados Unidos, Rússia, China, França e Reino Unido são os cinco membros permanentes.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('543522d7-9c11-578b-8aa4-6a46701fd756', 'c740d4da-5b14-5a47-b653-3ec12a2fc2ab', 'multiple_choice', 'Que instituição foi criada em Bretton Woods (1944) com foco na estabilidade financeira internacional?', '[{"id":"a","text":"OTAN"},{"id":"b","text":"FMI"},{"id":"c","text":"Mercosul"},{"id":"d","text":"OEA"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('543522d7-9c11-578b-8aa4-6a46701fd756', '{"correct":"b"}'::jsonb, 'FMI e Banco Mundial nasceram em Bretton Woods.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('e06310c6-35ec-5101-9980-90bbc228f28c', 'c740d4da-5b14-5a47-b653-3ec12a2fc2ab', 'true_false', 'As resoluções da Assembleia Geral da ONU são, em regra, juridicamente vinculantes para todos os Estados.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('e06310c6-35ec-5101-9980-90bbc228f28c', '{"correct":false}'::jsonb, 'Falso. Em regra, não são vinculantes; as decisões do Conselho de Segurança, sim.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('2719f248-bb1b-5697-b320-5292d883afef', 'c740d4da-5b14-5a47-b653-3ec12a2fc2ab', 'open_response', 'Apresente um argumento a favor e outro crítico à estrutura atual do Conselho de Segurança, em sua melhor versão.', null, '["Explica a lógica do veto e da adesão das potências","Apresenta a crítica sobre representatividade ou paralisia","Menciona possíveis reformas","Evita tomar partido"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('2719f248-bb1b-5697-b320-5292d883afef', '{"model_answer":"A favor: o veto foi condição para que as grandes potências aderissem à organização, e um Conselho sem elas teria pouca capacidade de ação. Crítica: a composição reflete 1945, exclui regiões inteiras de assentos permanentes e o veto pode paralisar respostas a atrocidades. Propostas incluem ampliar o número de membros e limitar o veto em casos de atrocidades em massa, o que exige consenso difícil.","criteria":["Explica a lógica do veto e da adesão das potências","Apresenta a crítica sobre representatividade ou paralisia","Menciona possíveis reformas","Evita tomar partido"]}'::jsonb, 'A favor: o veto foi condição para que as grandes potências aderissem à organização, e um Conselho sem elas teria pouca capacidade de ação. Crítica: a composição reflete 1945, exclui regiões inteiras de assentos permanentes e o veto pode paralisar respostas a atrocidades. Propostas incluem ampliar o número de membros e limitar o veto em casos de atrocidades em massa, o que exige consenso difícil.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('ded76624-b386-5acf-96d1-cea7c450a897', 'e565dbe7-e58f-59eb-8e67-849d436893a1', 'pol6-direito-internacional', 'Direito internacional, direitos humanos e o uso da força', array['Distinguir fontes do direito internacional','Explicar a proibição do uso da força e suas exceções','Debater legalidade e legitimidade em um caso']::text[], '{}'::text[], '## Fontes do direito internacional
+
+O direito internacional se forma por **tratados** (acordos entre Estados), **costume** (prática reiterada aceita como obrigatória) e **princípios gerais de direito**; decisões judiciais e doutrina são meios auxiliares. Existem **normas imperativas** (*jus cogens*), como a proibição de genocídio, escravidão e tortura, das quais nenhum Estado pode se afastar por acordo.
+
+### Aplicação e limites
+
+Não há polícia mundial: a aplicação depende de **consentimento**, **reciprocidade**, **sanções**, **reputação** e, em alguns casos, de **tribunais**. Por isso, há quem questione o caráter `jurídico` do sistema; defensores lembram que a maior parte das normas é cumprida na maioria das vezes, sobretudo nas relações cotidianas (comércio, aviação, telecomunicações).
+
+## Tribunais internacionais
+
+- **Corte Internacional de Justiça (CIJ):** solve disputas **entre Estados**, mediante consentimento, e emite pareceres.
+- **Tribunal Penal Internacional (TPI):** criado pelo **Estatuto de Roma (1998, em vigor em 2002)**, julga **indivíduos** por genocídio, crimes contra a humanidade, crimes de guerra e agressão, de forma **complementar** às cortes nacionais. Nem todos os Estados são partes.
+- **Cortes regionais de direitos humanos:** a **Corte Interamericana** (Convenção Americana, ou Pacto de São José, 1969) e a **Corte Europeia**.
+
+## Direitos humanos
+
+A **Declaração Universal (1948)** e os pactos de 1966 fundamentam o regime internacional. Há debate entre **universalismo** (direitos válidos para todos) e **relativismo cultural** (valorização de tradições locais). Hoje, a posição predominante é a de que há um núcleo universal, com margem para variação de implementação. Outra discussão: a tensão entre **soberania** e **proteção de direitos**, expressa na doutrina da **responsabilidade de proteger** (2005), que afirma que Estados têm o dever de proteger suas populações de atrocidades e que, em último caso, a comunidade internacional pode agir por meio do Conselho de Segurança.
+
+## Uso da força
+
+A **Carta da ONU**, art. 2(4), proíbe a ameaça ou o uso da força contra a integridade territorial ou a independência política de outro Estado. Há duas exceções reconhecidas:
+
+1. **Legítima defesa** individual ou coletiva contra ataque armado (art. 51);
+2. **Autorização do Conselho de Segurança** (Capítulo VII).
+
+Debates doutrinários envolvem a **legítima defesa preventiva** (contra ameaças iminentes ou futuras) e as chamadas `intervenções humanitárias` sem autorização.
+
+### Estudo de caso: Kosovo (1999)
+
+A OTAN bombardeou a Iugoslávia sem autorização do Conselho de Segurança, alegando prevenir atrocidades contra a população albanesa de Kosovo. A **Comissão Internacional Independente sobre Kosovo (2000)** concluiu que a intervenção foi **`ilegal, mas legítima`**, sinalizando a distinção entre **legalidade** (conformidade com as regras) e **legitimidade** (justificação moral e política). Críticos veem risco de abrir precedentes que enfraqueçam a proibição; defensores vêem a omissão diante de atrocidades como moralmente inaceitável. A discussão continua entre juristas.
+
+## Direito humanitário
+
+As **Convenções de Genebra (1949)** e seus protocolos regulam a conduta na guerra: proteção de civis, feridos, prisioneiros; proibição de ataques indiscriminados; princípios de **distinção**, **proporcionalidade** e **necessidade militar**.
+
+## Como analisar um caso
+
+Pergunte: **qual norma se aplica? quem tem jurisdição? há exceção alegada? quais fatos estão comprovados e por quem? como diferentes países e tribunais reagiram?** Evite concluir só com base em manchetes.', null, 'Descreva, em um parágrafo, um caso histórico de uso da força (por exemplo, Kosovo 1999 ou Iraque 2003) e escreva duas conclusões possíveis: uma sobre sua legalidade e outra sobre sua legitimidade. Indique as fontes que usaria para verificar fatos.', 'O direito internacional se baseia em tratados, costume e princípios, com aplicação dependente de consentimento e reputação. A Carta da ONU proíbe o uso da força, com exceções (legítima defesa e autorização do Conselho). Distinguir legalidade e legitimidade ajuda a analisar casos como Kosovo.', 17, 2, '[{"title":"Carta das Nações Unidas (1945)","url":"https://www.un.org/en/about-us/un-charter"},{"title":"Estatuto de Roma do Tribunal Penal Internacional (1998)","url":"https://www.icc-cpi.int"},{"title":"Independent International Commission on Kosovo — The Kosovo Report (2000)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('07573366-fb46-511f-bc98-1d323eea6014', 'ded76624-b386-5acf-96d1-cea7c450a897', 'multiple_choice', 'Qual artigo da Carta da ONU proíbe a ameaça ou o uso da força contra outro Estado?', '[{"id":"a","text":"Art. 2(4)"},{"id":"b","text":"Art. 5"},{"id":"c","text":"Art. 51"},{"id":"d","text":"Art. 109"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('07573366-fb46-511f-bc98-1d323eea6014', '{"correct":"a"}'::jsonb, 'O art. 2(4) estabelece a proibição; o art. 51 prevê a legítima defesa.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('ead0cd47-333b-5984-9791-8b2f15407b39', 'ded76624-b386-5acf-96d1-cea7c450a897', 'multiple_choice', 'Quem o Tribunal Penal Internacional julga?', '[{"id":"a","text":"Estados"},{"id":"b","text":"Indivíduos acusados de crimes graves"},{"id":"c","text":"Empresas"},{"id":"d","text":"Organizações internacionais"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('ead0cd47-333b-5984-9791-8b2f15407b39', '{"correct":"b"}'::jsonb, 'O TPI julga indivíduos por genocídio, crimes contra a humanidade, crimes de guerra e agressão.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('e3c7c25c-dba8-52ad-b6ed-72b4f22649f5', 'ded76624-b386-5acf-96d1-cea7c450a897', 'true_false', 'Legalidade e legitimidade sempre coincidem: uma ação legal é necessariamente legítima e vice-versa.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('e3c7c25c-dba8-52ad-b6ed-72b4f22649f5', '{"correct":false}'::jsonb, 'Falso. A Comissão sobre Kosovo, por exemplo, considerou a intervenção ilegal, mas legítima; os conceitos podem divergir.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('6cb68854-4fd6-536b-acc3-98ad6b406a2b', 'ded76624-b386-5acf-96d1-cea7c450a897', 'case_study', 'Aplique a distinção entre legalidade e legitimidade ao caso de Kosovo (1999), apresentando um argumento a favor e outro crítico à intervenção, e indique que fonte consultaria.', null, '["Explica o caso brevemente","Distingue legalidade e legitimidade","Apresenta argumentos de ambos os lados","Indica fonte confiável"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('6cb68854-4fd6-536b-acc3-98ad6b406a2b', '{"model_answer":"A OTAN agiu sem autorização do Conselho de Segurança, o que, segundo a Carta, a torna ilegal; a Comissão Independente a considerou legítima porque visava a evitar atrocidades. Quem defende a intervenção cita a prevenção de violência em massa; quem a critica teme o precedente de uso da força sem autorização. A fonte principal seria o Relatório da Comissão Independente sobre Kosovo (2000), complementado por documentos da ONU e análise jurídica.","criteria":["Explica o caso brevemente","Distingue legalidade e legitimidade","Apresenta argumentos de ambos os lados","Indica fonte confiável"]}'::jsonb, 'A OTAN agiu sem autorização do Conselho de Segurança, o que, segundo a Carta, a torna ilegal; a Comissão Independente a considerou legítima porque visava a evitar atrocidades. Quem defende a intervenção cita a prevenção de violência em massa; quem a critica teme o precedente de uso da força sem autorização. A fonte principal seria o Relatório da Comissão Independente sobre Kosovo (2000), complementado por documentos da ONU e análise jurídica.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_units (id, course_id, title, description, display_order) values ('ccdc6b0c-a613-5768-b434-37387bc0880b', '16529f12-131d-51b4-ac7e-1a9955894d88', 'Segurança, economia global e Brasil', 'Conflitos, economia política internacional, clima e política externa brasileira.', 2)
+on conflict (id) do update set title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('f54772c7-46d8-5b50-ae6a-ad6a8027e5bc', '16529f12-131d-51b4-ac7e-1a9955894d88', 'ccdc6b0c-a613-5768-b434-37387bc0880b', 'Segurança e economia política internacional', null, 1)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('1ce22fad-7657-5698-8ea6-4b3230b3d46f', 'f54772c7-46d8-5b50-ae6a-ad6a8027e5bc', 'pol6-seguranca', 'Segurança internacional: equilíbrio de poder, dissuasão e armas nucleares', array['Explicar equilíbrio de poder e dissuasão','Descrever o regime de não proliferação nuclear','Reconhecer novas dimensões de segurança (ciberespaço, terrorismo, segurança humana)']::text[], '{}'::text[], '## Segurança: o que é e para quem
+
+Tradicionalmente, segurança significa proteção do **Estado** contra ameaças militares externas. Desde os anos 1990, a noção de **segurança humana** (PNUD, 1994) inclui ameaças à vida e à dignidade das pessoas: fome, doenças, violência, degradação ambiental.
+
+## Equilíbrio de poder e alianças
+
+Na visão realista, Estados buscam **equilibrar** o poder de rivais por meio de **rearmamento** (balanceamento interno) ou **alianças** (balanceamento externo). Historicamente, o **Concerto Europeu** do século XIX e a **bipolaridade** da Guerra Fria são exemplos de sistemas de equilíbrio. Liberais destacam a importância das instituições; construtivistas, de normas e identidades.
+
+## Dissuasão nuclear
+
+As armas nucleares (usadas apenas em Hiroshima e Nagasaki, em 1945) alteraram a lógica da guerra. A **dissuasão** consiste em convencer o adversário de que o custo de um ataque superaria qualquer ganho, devido à capacidade de retaliação (**destruição mútua assegurada**). Defensores da dissuasão afirmam que ela evitou guerras entre grandes potências; críticos apontam riscos de **erro, acidente e escalada**, e questões éticas.
+
+### O regime de não proliferação
+
+- **Tratado de Não Proliferação (TNP)**, aberto à assinatura em **1968** e em vigor desde **1970**: reconhece cinco potências nucleares (EUA, Rússia, Reino Unido, França e China), compromete as demais a não adquirir armas nucleares e prevê o compromisso de desarmamento e o direito ao uso pacífico da energia nuclear.
+- **Agência Internacional de Energia Atômica (AIEA)**: verifica o uso pacífico por meio de salvaguardas.
+- Estados fora do TNP ou que o abandonaram (Índia, Paquistão, Israel, Coreia do Norte) são fonte constante de debates. O Brasil aderiu ao TNP em 1998 e sua Constituição determina que a atividade nuclear só será admitida para fins pacíficos (art. 21, XXIII).
+
+Críticas ao regime: **discriminação** entre os que têm e os que não têm armas, e ritmo lento do desarmamento.
+
+## Conflitos contemporâneos
+
+Predominam conflitos **internos** e **assimétricos**, atores não estatais, **terrorismo**, **guerra híbrida** (combinação de meios militares, informacionais, econômicos e cibernéticos) e **ciberataques**. Isso desafia o direito e as doutrinas militares tradicionais. A **atribuição** de ataques cibernéticos é tecnicamente difícil, o que complica a dissuasão e a responsabilização.
+
+## Operações de paz
+
+A ONU conduz **missões de paz** com consentimento das partes, imparcialidade e uso limitado da força. O Brasil comandou o componente militar da missão no Haiti (**MINUSTAH**, 2004–2017), experiência estudada por especialistas com avaliações variadas sobre seus resultados.
+
+## Como ler notícias sobre segurança
+
+Procure **fontes primárias** (documentos oficiais, relatórios da ONU e da AIEA), compare **fontes de lados diferentes**, desconfie de números não verificados e distinga **fato**, **estimativa** e **declaração política**.', null, 'Escolha um tema (por exemplo, o TNP ou uma missão de paz) e escreva uma ficha com: objetivo, atores, instrumentos, resultados documentados e duas críticas. Indique a fonte de cada informação.', 'Equilíbrio de poder, alianças e dissuasão estruturam a segurança tradicional; o TNP (1968/1970) e a AIEA formam o regime de não proliferação, criticado por discriminação; segurança humana, terrorismo e ciberespaço ampliaram a agenda. Operações de paz têm resultados variados.', 15, 1, '[{"title":"Herz, J. — Idealist Internationalism and the Security Dilemma (World Politics, 1950)"},{"title":"Tratado de Não Proliferação de Armas Nucleares (1968)","url":"https://www.un.org/disarmament/wmd/nuclear/npt/"},{"title":"Waltz, K. — Teoria das Relações Internacionais (Gradiva)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('c4e0a949-06a9-5a08-947a-3e97d13865a1', '1ce22fad-7657-5698-8ea6-4b3230b3d46f', 'multiple_choice', 'O que o Tratado de Não Proliferação (TNP) estabelece?', '[{"id":"a","text":"Que todos os países podem ter armas nucleares"},{"id":"b","text":"Que cinco potências são reconhecidas como nucleares e as demais se comprometem a não adquirir armas nucleares"},{"id":"c","text":"Que a energia nuclear é proibida"},{"id":"d","text":"A criação do Conselho de Segurança"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('c4e0a949-06a9-5a08-947a-3e97d13865a1', '{"correct":"b"}'::jsonb, 'O TNP reconhece cinco Estados nucleares e proíbe aos demais a aquisição de armas, assegurando o uso pacífico.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('60878cde-9257-5cd0-8749-2ee860d6eb7f', '1ce22fad-7657-5698-8ea6-4b3230b3d46f', 'multiple_choice', 'O que é «dissuasão»?', '[{"id":"a","text":"Convencer o adversário de que atacar custaria mais do que ganharia"},{"id":"b","text":"Invadir preventivamente"},{"id":"c","text":"Renunciar às Forças Armadas"},{"id":"d","text":"Assinar um tratado comercial"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('60878cde-9257-5cd0-8749-2ee860d6eb7f', '{"correct":"a"}'::jsonb, 'A dissuasão depende de capacidade e credibilidade de retaliação.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('cf2997dd-59e7-55df-8838-7a55d5166168', '1ce22fad-7657-5698-8ea6-4b3230b3d46f', 'true_false', 'A noção de segurança humana inclui ameaças como fome, doenças e violência, além de ameaças militares ao Estado.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('cf2997dd-59e7-55df-8838-7a55d5166168', '{"correct":true}'::jsonb, 'Verdadeiro. Foi popularizada pelo PNUD em 1994.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('37ef891a-13c3-5c60-9ee8-ad54c6852390', '1ce22fad-7657-5698-8ea6-4b3230b3d46f', 'open_response', 'Apresente um argumento a favor e outro crítico à dissuasão nuclear como forma de evitar guerras entre grandes potências.', null, '["Explica a lógica da dissuasão","Apresenta risco ou crítica ética","Usa exemplo histórico","Mantém neutralidade"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('37ef891a-13c3-5c60-9ee8-ad54c6852390', '{"model_answer":"A favor: a capacidade de retaliação torna o custo de um ataque inaceitável, e nenhuma guerra direta entre potências nucleares ocorreu desde 1945. Crítica: depende de decisões racionais e de sistemas sem falhas; crises como a dos mísseis em Cuba (1962) mostraram o risco de escalada e de erro, e há objeções éticas à ameaça de destruição em massa.","criteria":["Explica a lógica da dissuasão","Apresenta risco ou crítica ética","Usa exemplo histórico","Mantém neutralidade"]}'::jsonb, 'A favor: a capacidade de retaliação torna o custo de um ataque inaceitável, e nenhuma guerra direta entre potências nucleares ocorreu desde 1945. Crítica: depende de decisões racionais e de sistemas sem falhas; crises como a dos mísseis em Cuba (1962) mostraram o risco de escalada e de erro, e há objeções éticas à ameaça de destruição em massa.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('9bd4bd35-b12f-51e7-b5b6-98ece2d811cd', 'f54772c7-46d8-5b50-ae6a-ad6a8027e5bc', 'pol6-economia-clima', 'Economia política global e meio ambiente: globalização, cadeias de valor e clima', array['Explicar globalização e cadeias globais de valor','Descrever o regime internacional do clima','Analisar tensões entre economia, soberania e meio ambiente']::text[], '{}'::text[], '## O que é economia política internacional
+
+É o estudo de como **política e economia** se influenciam no cenário mundial: quem estabelece as regras do comércio, das finanças e do investimento, e quem ganha ou perde com elas. **Robert Gilpin** descreve três perspectivas clássicas: **liberal** (mercados e cooperação), **nacionalista** (Estado e interesse nacional) e **marxista/estruturalista** (classes e desigualdade).
+
+## Globalização
+
+A **globalização** é o aumento da integração econômica, tecnológica e cultural entre países: comércio, investimento, finanças, migração, comunicação. Entre 1945 e a década de 2000, o comércio cresceu muito mais que o produto mundial; a **conteinerização** e as **tecnologias de informação** reduziram custos.
+
+### Cadeias globais de valor
+
+Produtos como celulares e automóveis são fabricados com **peças de muitos países**. Isso permite especialização e redução de custos, mas expõe a **choques** (pandemia, guerras, desastres) e a dependências estratégicas (semicondutores, minerais críticos). Daí o debate recente sobre **resiliência** e **segurança econômica**, com políticas de relocalização parcial e de **política industrial**.
+
+### Ganhadores e perdedores
+
+Estudos mostram que a globalização contribuiu para tirar centenas de milhões de pessoas da pobreza extrema, sobretudo na Ásia, e para reduzir a desigualdade **entre** países em alguns períodos; ao mesmo tempo, grupos de trabalhadores em setores expostos à concorrência perderam empregos e renda em vários países, e a desigualdade **dentro** de muitos países aumentou. O debate político sobre abertura, protecionismo e compensações vem daí.
+
+## Finanças e crises
+
+Fluxos de capital podem financiar investimentos, mas também gerar **crises** (Ásia 1997, **crise financeira global de 2008**). Após 2008, o G20 ganhou protagonismo. Há debates sobre **regulação financeira**, **paraísos fiscais**, tributação mínima global de multinacionais e o papel do **dólar** como moeda de reserva.
+
+## Sanções econômicas
+
+Estados e organizações usam sanções (embargos, restrições financeiras) como instrumento de política externa. Resultados são mistos: podem pressionar governos, mas também afetar populações e gerar adaptações; a avaliação exige estudos caso a caso.
+
+## O regime internacional do clima
+
+- **Convenção-Quadro das Nações Unidas sobre Mudança do Clima (UNFCCC)**, adotada em 1992 e aberta à assinatura na Rio-92, no Rio de Janeiro.
+- **Protocolo de Quioto (1997)**: metas obrigatórias para países desenvolvidos.
+- **Acordo de Paris (2015)**: manter o aquecimento `bem abaixo de 2 °C` em relação aos níveis pré-industriais e buscar limitá-lo a 1,5 °C, com **contribuições nacionalmente determinadas** (NDCs) revistas periodicamente.
+
+### Os principais debates
+
+- **Responsabilidades comuns, porém diferenciadas:** países ricos emitiram mais ao longo da história; países em desenvolvimento reivindicam espaço para crescer e financiamento. Países ricos apontam que as emissões atuais dos emergentes são grandes e crescentes.
+- **Financiamento e tecnologia:** quanto e quem paga a transição.
+- **Custos e oportunidades:** setores intensivos em carbono podem perder; outros (energias renováveis, eficiência) ganham. Instrumentos como **preço do carbono** são debatidos.
+- **Soberania e comércio:** mecanismos de ajuste de carbono na fronteira geram controvérsias em instituições comerciais.
+
+## Boa prática de análise
+
+Quando um texto afirma que `a economia exige X` ou `o clima exige Y`, pergunte: **qual evidência? qual horizonte de tempo? quem arca com os custos e quem se beneficia? que alternativas existem?**', null, 'Escolha um produto que você usa e pesquise de onde vêm seus componentes. Descreva um risco que a cadeia global traz e uma vantagem, e depois escreva como uma perspectiva liberal e uma nacionalista tratariam o risco.', 'A globalização integrou comércio, finanças e produção, com ganhos e perdedores; cadeias globais geram eficiência e riscos. O regime do clima (UNFCCC 1992, Quioto 1997, Paris 2015) enfrenta debates sobre responsabilidade, financiamento e custos de transição.', 16, 2, '[{"title":"Gilpin, R. — Global Political Economy (Princeton University Press)"},{"title":"Acordo de Paris (UNFCCC, 2015)","url":"https://unfccc.int/process-and-meetings/the-paris-agreement"},{"title":"Cardoso, F. H.; Faletto, E. — Dependência e Desenvolvimento na América Latina (LTC)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('c7962116-393a-524a-bfb6-5aca196c58e3', '9bd4bd35-b12f-51e7-b5b6-98ece2d811cd', 'multiple_choice', 'Qual é a meta central do Acordo de Paris (2015)?', '[{"id":"a","text":"Eliminar todo uso de combustíveis fósseis em 2020"},{"id":"b","text":"Manter o aquecimento bem abaixo de 2 °C e buscar limitá-lo a 1,5 °C"},{"id":"c","text":"Criar um imposto mundial sobre carbono"},{"id":"d","text":"Proibir o comércio internacional de madeira"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('c7962116-393a-524a-bfb6-5aca196c58e3', '{"correct":"b"}'::jsonb, 'O Acordo prevê limitar o aquecimento global, com metas nacionais (NDCs) revistas periodicamente.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('6df38074-f253-51fe-8e35-21fcd570b0c0', '9bd4bd35-b12f-51e7-b5b6-98ece2d811cd', 'multiple_choice', 'O que são «cadeias globais de valor»?', '[{"id":"a","text":"Redes de produção distribuídas entre vários países"},{"id":"b","text":"Rotas de navios apenas"},{"id":"c","text":"Acordos de moeda única"},{"id":"d","text":"Empresas estatais"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('6df38074-f253-51fe-8e35-21fcd570b0c0', '{"correct":"a"}'::jsonb, 'Etapas de produção se distribuem entre países, com vantagens de especialização e riscos de choques.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('c31c7f2a-ee6a-5c8a-88d2-2939c9be68a9', '9bd4bd35-b12f-51e7-b5b6-98ece2d811cd', 'true_false', 'O princípio das «responsabilidades comuns, porém diferenciadas» reconhece que países têm contribuições históricas e capacidades distintas para enfrentar a mudança do clima.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('c31c7f2a-ee6a-5c8a-88d2-2939c9be68a9', '{"correct":true}'::jsonb, 'Verdadeiro. É um princípio da UNFCCC, objeto de debate sobre sua aplicação.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('20dd57b1-ad09-5e1e-8f61-082df67ae17f', '9bd4bd35-b12f-51e7-b5b6-98ece2d811cd', 'case_study', 'Escolha um dilema (por exemplo, quem deve arcar com os custos da transição energética) e apresente dois argumentos de países ou grupos diferentes, indicando que evidência ajudaria a avaliar cada um.', null, '["Descreve o dilema","Apresenta dois pontos de vista fiéis","Indica evidência (emissões históricas, atuais, capacidade econômica)","Evita tomar partido"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('20dd57b1-ad09-5e1e-8f61-082df67ae17f', '{"model_answer":"Países desenvolvidos afirmam que as emissões atuais dos grandes emergentes são significativas e que a mitigação exige esforço de todos. Países em desenvolvimento destacam que as emissões acumuladas históricas são majoritariamente dos países ricos e que precisam de financiamento e tecnologia para a transição. Dados de emissões históricas e per capita, e de capacidade de financiamento, ajudam a avaliar cada posição.","criteria":["Descreve o dilema","Apresenta dois pontos de vista fiéis","Indica evidência (emissões históricas, atuais, capacidade econômica)","Evita tomar partido"]}'::jsonb, 'Países desenvolvidos afirmam que as emissões atuais dos grandes emergentes são significativas e que a mitigação exige esforço de todos. Países em desenvolvimento destacam que as emissões acumuladas históricas são majoritariamente dos países ricos e que precisam de financiamento e tecnologia para a transição. Dados de emissões históricas e per capita, e de capacidade de financiamento, ajudam a avaliar cada posição.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('5fb6c4ec-a324-5af3-b197-2dc5534e0c07', '16529f12-131d-51b4-ac7e-1a9955894d88', 'ccdc6b0c-a613-5768-b434-37387bc0880b', 'O Brasil no mundo', null, 2)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('c4e44527-fd2c-59c0-9e2b-d7261c14ef98', '5fb6c4ec-a324-5af3-b197-2dc5534e0c07', 'pol6-politica-externa-brasil', 'Política externa brasileira: princípios, tradições e debates', array['Listar os princípios constitucionais das relações internacionais do Brasil','Descrever marcos históricos da diplomacia brasileira','Apresentar debates sobre prioridades externas de forma plural']::text[], '{}'::text[], '## Quem faz a política externa
+
+No Brasil, a condução das relações internacionais cabe ao **Presidente da República** (art. 84, VII e VIII), com o auxílio do **Ministério das Relações Exteriores (Itamaraty)**, e depende da **aprovação do Congresso Nacional** para tratados (art. 49, I). Diplomatas de carreira ingressam por concurso e se formam no **Instituto Rio Branco**.
+
+## Princípios constitucionais (art. 4º)
+
+A Constituição estabelece que o Brasil se rege nas relações internacionais pelos princípios de:
+
+1. independência nacional;
+2. prevalência dos direitos humanos;
+3. autodeterminação dos povos;
+4. não intervenção;
+5. igualdade entre os Estados;
+6. defesa da paz;
+7. solução pacífica dos conflitos;
+8. repúdio ao terrorismo e ao racismo;
+9. cooperação entre os povos para o progresso da humanidade;
+10. concessão de asilo político.
+
+O **parágrafo único** determina que o Brasil buscará a **integração econômica, política, social e cultural** dos povos da América Latina.
+
+## Marcos históricos
+
+- **Barão do Rio Branco** (ministro de 1902 a 1912): consolidou as **fronteiras** por meio de negociações e arbitragens, como na incorporação do **Acre** (Tratado de Petrópolis, 1903).
+- **Pós-guerra:** participação na **Segunda Guerra Mundial** ao lado dos Aliados (Força Expedicionária Brasileira, 1944–1945); fundação da ONU.
+- **Política Externa Independente** (início dos anos 1960) e **pragmatismo responsável** (anos 1970): busca de autonomia e diversificação de parcerias.
+- **Redemocratização e anos 1990:** **Mercosul (1991)**, adesão ao TNP (1998), abertura econômica; sedia a **Rio-92** (Conferência da ONU sobre Meio Ambiente e Desenvolvimento).
+- **Anos 2000 em diante:** maior atuação em foros como o **G20**, **BRICS**, **IBAS** (Índia, Brasil e África do Sul), campanha por **assento permanente no Conselho de Segurança**, **comando militar da MINUSTAH** (Haiti), sediou a **Rio+20 (2012)**.
+
+## Tradições da diplomacia brasileira
+
+Especialistas descrevem como traços recorrentes: **multilateralismo**, preferência por **soluções negociadas**, ênfase no **direito internacional**, **universalismo** de relações (relações com muitos países) e a busca de **autonomia**. Estudos sobre o tema (como os de Amado Cervo) mostram que essas tradições foram **reinterpretadas** em diferentes governos.
+
+## Debates plurais
+
+Os temas abaixo são objeto de discussão entre acadêmicos, diplomatas e a sociedade, com argumentos diversos:
+
+- **Prioridade regional × global:** foco na América do Sul e no Mercosul, ou ênfase em parcerias com grandes potências e emergentes.
+- **Abertura comercial × proteção:** acordos como Mercosul–União Europeia, com debates sobre benefícios (acesso a mercados) e riscos (setores industriais e agrícolas, ambiente).
+- **Alinhamento × autonomia:** aproximação com os EUA, com a China, com a Europa ou diversificação.
+- **Meio ambiente e Amazônia:** soberania sobre o território e cooperação internacional para conservação e financiamento.
+- **Democracia e direitos humanos × não intervenção:** como aplicar os princípios do art. 4º em casos concretos.
+
+### Como analisar
+
+Para cada decisão de política externa pergunte: **qual princípio constitucional está em jogo? quais interesses econômicos, de segurança e de imagem? que alternativas existiam? qual evidência de resultado há?** O curso não indica a posição correta; indica **como argumentar com fundamento**.', null, 'Escolha uma decisão recente da diplomacia brasileira (voto em foro multilateral, acordo comercial, posição sobre um conflito). Relacione-a com dois princípios do art. 4º e escreva o argumento de quem a apoia e o de quem a critica.', 'A política externa é conduzida pelo Presidente com o Itamaraty e submetida ao Congresso no caso de tratados; o art. 4º fixa princípios e a integração latino-americana. Tradições multilateralistas convivem com debates plurais sobre prioridades, comércio, alinhamentos e meio ambiente.', 16, 1, '[{"title":"Constituição Federal de 1988, art. 4º (princípios das relações internacionais)","url":"https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"},{"title":"Ministério das Relações Exteriores (Itamaraty)","url":"https://www.gov.br/mre"},{"title":"Cervo, A.; Bueno, C. — História da Política Exterior do Brasil (Editora UnB)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('4c7443e6-3a18-5bb3-a272-ac3aa11e034a', 'c4e44527-fd2c-59c0-9e2b-d7261c14ef98', 'multiple_choice', 'Que artigo da Constituição lista os princípios que regem as relações internacionais do Brasil?', '[{"id":"a","text":"Art. 1º"},{"id":"b","text":"Art. 4º"},{"id":"c","text":"Art. 37"},{"id":"d","text":"Art. 60"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('4c7443e6-3a18-5bb3-a272-ac3aa11e034a', '{"correct":"b"}'::jsonb, 'O art. 4º lista, entre outros, independência nacional, direitos humanos, autodeterminação, não intervenção e solução pacífica de conflitos.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('793378d5-c44e-53da-a2af-8ad8460343e4', 'c4e44527-fd2c-59c0-9e2b-d7261c14ef98', 'multiple_choice', 'Quem aprova tratados internacionais assinados pelo Presidente, para que sejam incorporados ao ordenamento brasileiro?', '[{"id":"a","text":"O Congresso Nacional"},{"id":"b","text":"O Tribunal de Contas"},{"id":"c","text":"O Conselho de Segurança da ONU"},{"id":"d","text":"O Ministério Público"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('793378d5-c44e-53da-a2af-8ad8460343e4', '{"correct":"a"}'::jsonb, 'O Congresso aprova por decreto legislativo (art. 49, I), seguindo-se a ratificação e a promulgação.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('cf7b3034-8f0c-5a84-b518-605fc2a1dde2', 'c4e44527-fd2c-59c0-9e2b-d7261c14ef98', 'true_false', 'O Barão do Rio Branco foi ministro das Relações Exteriores e consolidou fronteiras brasileiras por meio de negociações e arbitragens.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('cf7b3034-8f0c-5a84-b518-605fc2a1dde2', '{"correct":true}'::jsonb, 'Verdadeiro. Atuou entre 1902 e 1912 e é associado à definição das fronteiras, como no caso do Acre.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('b47beeab-d3e7-5399-8b94-dc7c7c127725', 'c4e44527-fd2c-59c0-9e2b-d7261c14ef98', 'case_study', 'Escolha um debate da política externa (por exemplo, acordo comercial Mercosul–União Europeia) e apresente os argumentos de quem apoia e de quem critica, indicando que dados verificariam cada afirmação.', null, '["Descreve o debate","Apresenta dois lados com fidelidade","Indica dados verificáveis","Conecta a princípios do art. 4º ou interesses"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('b47beeab-d3e7-5399-8b94-dc7c7c127725', '{"model_answer":"Quem apoia o acordo destaca acesso a mercados para produtos brasileiros, redução de tarifas sobre insumos e atração de investimentos; quem o critica teme efeitos sobre a indústria nacional, exigências ambientais e assimetrias. Dados úteis: fluxo de comércio por setor, tarifas, estudos de impacto econômico e ambiental e prazos de transição.","criteria":["Descreve o debate","Apresenta dois lados com fidelidade","Indica dados verificáveis","Conecta a princípios do art. 4º ou interesses"]}'::jsonb, 'Quem apoia o acordo destaca acesso a mercados para produtos brasileiros, redução de tarifas sobre insumos e atração de investimentos; quem o critica teme efeitos sobre a indústria nacional, exigências ambientais e assimetrias. Dados úteis: fluxo de comércio por setor, tarifas, estudos de impacto econômico e ambiental e prazos de transição.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.assessments (id, course_id, slug, title, description, passing_score, questions_json) values ('d98eb181-64c2-5dfc-8d46-e4cb072ac1c7', '16529f12-131d-51b4-ac7e-1a9955894d88', 'avaliacao-pol-n6-relacoes-internacionais', 'Avaliação final — Relações internacionais e política global', 'Avaliação final de Relações internacionais e política global', 0.7, '[{"id":"q1","exercise_type":"multiple_choice","question":"Qual teoria enfatiza poder e segurança em um sistema anárquico?","options_json":[{"id":"a","text":"Realismo"},{"id":"b","text":"Construtivismo"},{"id":"c","text":"Institucionalismo liberal"},{"id":"d","text":"Teoria da dependência"}]},{"id":"q2","exercise_type":"multiple_choice","question":"Quantos membros permanentes com direito de veto tem o Conselho de Segurança?","options_json":[{"id":"a","text":"3"},{"id":"b","text":"5"},{"id":"c","text":"7"},{"id":"d","text":"10"}]},{"id":"q3","exercise_type":"true_false","question":"As resoluções da Assembleia Geral da ONU são, em regra, juridicamente vinculantes.","options_json":null},{"id":"q4","exercise_type":"multiple_choice","question":"Qual das alternativas descreve uma exceção reconhecida à proibição do uso da força pela Carta da ONU?","options_json":[{"id":"a","text":"Legítima defesa contra ataque armado (art. 51)"},{"id":"b","text":"Intervenção por motivos econômicos"},{"id":"c","text":"Pressão diplomática"},{"id":"d","text":"Sanções comerciais"}]},{"id":"q5","exercise_type":"multiple_choice","question":"O que o Tribunal Penal Internacional julga?","options_json":[{"id":"a","text":"Disputas entre Estados"},{"id":"b","text":"Indivíduos por crimes graves como genocídio e crimes de guerra"},{"id":"c","text":"Litígios comerciais"},{"id":"d","text":"Conflitos de fronteira"}]},{"id":"q6","exercise_type":"multiple_choice","question":"Qual é a meta central do Acordo de Paris (2015)?","options_json":[{"id":"a","text":"Manter o aquecimento bem abaixo de 2 °C e buscar 1,5 °C"},{"id":"b","text":"Proibir carros a combustão"},{"id":"c","text":"Eliminar o comércio de carbono"},{"id":"d","text":"Aumentar as emissões dos países ricos"}]},{"id":"q7","exercise_type":"true_false","question":"O art. 4º da Constituição prevê princípios como prevalência dos direitos humanos, não intervenção e solução pacífica dos conflitos.","options_json":null},{"id":"q8","exercise_type":"multiple_choice","question":"Quem foi o ministro das Relações Exteriores associado à consolidação das fronteiras brasileiras (1902–1912)?","options_json":[{"id":"a","text":"Barão do Rio Branco"},{"id":"b","text":"Rui Barbosa"},{"id":"c","text":"Oswaldo Cruz"},{"id":"d","text":"Santos Dumont"}]}]'::jsonb)
+on conflict (id) do update set title = excluded.title, passing_score = excluded.passing_score, questions_json = excluded.questions_json;
+insert into public.assessment_keys (assessment_id, keys_json) values ('d98eb181-64c2-5dfc-8d46-e4cb072ac1c7', '{"q1":{"answer_key":{"correct":"a"},"explanation":"Realistas destacam o poder e a autoajuda em um sistema sem autoridade central."},"q2":{"answer_key":{"correct":"b"},"explanation":"São cinco: EUA, Rússia, China, França e Reino Unido."},"q3":{"answer_key":{"correct":false},"explanation":"Em regra, não; as do Conselho de Segurança podem ser."},"q4":{"answer_key":{"correct":"a"},"explanation":"As exceções são a legítima defesa e a autorização do Conselho de Segurança."},"q5":{"answer_key":{"correct":"b"},"explanation":"O TPI julga pessoas e é complementar às cortes nacionais."},"q6":{"answer_key":{"correct":"a"},"explanation":"O acordo define metas globais com contribuições nacionais."},"q7":{"answer_key":{"correct":true},"explanation":"Verdadeiro. O art. 4º também inclui independência nacional e repúdio ao terrorismo e ao racismo."},"q8":{"answer_key":{"correct":"a"},"explanation":"Rio Branco conduziu negociações e arbitragens de fronteira, como a do Acre."}}'::jsonb)
+on conflict (assessment_id) do update set keys_json = excluded.keys_json;
+
+insert into public.courses (id, academy_id, slug, title, description, syllabus, objectives, difficulty, level_code, estimated_minutes, display_order, status, published_at) values ('39684ac3-3483-5ea8-b032-8760389a6b46', '63f16322-fb1c-55be-9080-edcce46f037b', 'pol-n7-analise-politica', 'Análise política e pensamento crítico', 'Ferramentas práticas para analisar política com rigor: estrutura de argumentos e falácias, vieses cognitivos, fontes e desinformação, leitura de dados e pesquisas, análise de políticas públicas e de atores, comportamento eleitoral e escrita analítica neutra.', 'Argumentos, falácias e vieses; fontes, checagem e desinformação; estatística básica para política (amostras, margem de erro, correlação e causa); ciclo e análise de políticas públicas, atores e vetos; comportamento eleitoral e opinião pública; memorando de política e debate respeitoso.', array['Identificar premissas, conclusões e falácias em textos e discursos','Verificar fontes e afirmações usando leitura lateral e dados primários','Ler pesquisas e gráficos sem confundir correlação, causa e amostra','Mapear atores, incentivos e pontos de veto de uma política pública','Redigir um memorando analítico neutro, com opções e incertezas']::text[], 'advanced', 'N7', 83, 7, 'published', now())
+on conflict (id) do update set title = excluded.title, description = excluded.description, syllabus = excluded.syllabus, objectives = excluded.objectives, difficulty = excluded.difficulty, level_code = excluded.level_code, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, status = 'published';
+
+insert into public.course_units (id, course_id, title, description, display_order) values ('99b6692f-e706-5a18-b7a1-616c127605f5', '39684ac3-3483-5ea8-b032-8760389a6b46', 'Pensar com rigor', 'Argumentos, vieses, fontes e dados.', 1)
+on conflict (id) do update set title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('01307ea4-8147-558a-b571-89b1bb43cd0d', '39684ac3-3483-5ea8-b032-8760389a6b46', '99b6692f-e706-5a18-b7a1-616c127605f5', 'Argumentos, vieses, fontes e dados', null, 1)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('c5161411-ad28-5e44-bff6-55928d45b225', '01307ea4-8147-558a-b571-89b1bb43cd0d', 'pol7-argumentos-vieses', 'Argumentos, falácias e vieses cognitivos', array['Decompor um argumento em premissas e conclusão','Reconhecer falácias frequentes no debate político','Descrever vieses cognitivos e estratégias para reduzi-los']::text[], '{}'::text[], '## Anatomia de um argumento
+
+Um **argumento** é um conjunto de **premissas** que sustentam uma **conclusão**. Avalie dois pontos: as premissas são **verdadeiras ou plausíveis**? A conclusão **decorre** delas? Argumentos podem falhar em um ou nos dois. Distinga também:
+
+- **Fato:** verificável (a taxa de desemprego foi X% no trimestre Y).
+- **Valor:** juízo sobre o que é bom ou justo (a igualdade deve ter prioridade sobre a eficiência).
+- **Previsão:** afirmação sobre o futuro (a medida reduzirá a inflação).
+- **Interpretação:** leitura de um fato à luz de uma teoria.
+
+Muitos desacordos políticos combinam fatos e valores. Separar os dois permite saber **o que pode ser resolvido com dados** e **o que exige argumentação moral**.
+
+## Falácias frequentes
+
+| Falácia | O que é | Exemplo |
+|---|---|---|
+| **Ad hominem** | Atacar a pessoa em vez do argumento | `Você não pode opinar sobre economia, pois nunca trabalhou em empresa.` |
+| **Espantalho** | Distorcer a posição do outro para refutá-la | `Quem defende regras fiscais quer acabar com a saúde.` |
+| **Falso dilema** | Apresentar só duas opções quando há mais | `Ou aprova esta lei, ou o país vai quebrar.` |
+| **Apelo à autoridade** | Aceitar algo apenas porque alguém famoso disse | `Um ator disse que a vacina é perigosa.` |
+| **Ladeira escorregadia** | Afirmar uma cadeia de consequências sem evidência | `Se permitirmos isso, logo permitirão tudo.` |
+| **Post hoc** | Confundir sequência com causa | `O desemprego caiu depois que o governo X assumiu, logo foi mérito dele.` |
+| **Generalização apressada** | Concluir sobre o todo com poucos casos | `Conheci um político corrupto, todos são corruptos.` |
+| **Whataboutism** | Responder a uma crítica apontando outro erro | `E o governo anterior?` (usado para evitar o tema) |
+| **Apelo à emoção** | Substituir evidências por medo ou indignação | Imagens chocantes sem contexto. |
+
+**Atenção:** apontar uma falácia **não prova** que a conclusão é falsa; apenas que aquele argumento não a sustenta.
+
+## Vieses cognitivos
+
+**Daniel Kahneman e Amos Tversky** (1974) mostraram que usamos atalhos mentais (**heurísticas**) que geram **vieses** sistemáticos:
+
+- **Viés de confirmação:** buscar e aceitar informações que confirmam o que já pensamos.
+- **Heurística de disponibilidade:** julgar a frequência de algo pelos exemplos que vêm à mente (casos vívidos nas notícias).
+- **Efeito de enquadramento:** reagir de modo diferente à mesma informação conforme a formulação (`90% de sobrevivência` × `10% de mortalidade`).
+- **Raciocínio motivado:** **Dan Kahan** e colegas mostram que pessoas com mais habilidade numérica podem usar sua habilidade para defender a posição de seu grupo quando o tema é identitário.
+- **Efeito de grupo e ancoragem:** a opinião do grupo e números iniciais influenciam o julgamento.
+
+### Estratégias
+
+1. **Considere o contrário:** liste razões pelas quais você poderia estar errado.
+2. **Defina antes o que mudaria sua opinião.**
+3. **Busque fontes que discordam** e leia a melhor versão do argumento oposto.
+4. **Separe a pessoa da posição.**
+5. **Use dados e base de comparação**, não apenas exemplos.
+6. **Atualize crenças** em graus, não em tudo ou nada.
+
+Sagan propôs um `kit de detecção de besteiras`: peça confirmação independente dos fatos, considere hipóteses alternativas, não se prenda a uma hipótese só porque é sua, e pergunte se a afirmação é **falsificável**.', null, 'Pegue um texto de opinião ou discurso político e extraia: a conclusão, duas premissas, um valor implícito e uma possível falácia. Reescreva o argumento em sua versão mais forte e indique que evidência o confirmaria ou refutaria.', 'Argumentos têm premissas e conclusão; é preciso separar fatos, valores, previsões e interpretações. Falácias como espantalho, falso dilema e post hoc são comuns e não provam, por si, que a conclusão seja falsa. Vieses cognitivos afetam a todos e podem ser mitigados com hábitos de checagem.', 16, 1, '[{"title":"Tversky, A.; Kahneman, D. — Judgment under Uncertainty: Heuristics and Biases (Science, 1974)"},{"title":"Kahneman, D. — Rápido e Devagar: duas formas de pensar (Objetiva)"},{"title":"Kahan, D. et al. — Motivated Numeracy and Enlightened Self-Government (Behavioural Public Policy, 2017)"},{"title":"Sagan, C. — O Mundo Assombrado pelos Demônios (Companhia das Letras)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('a03c838f-a19f-5da5-b4c3-106751087418', 'c5161411-ad28-5e44-bff6-55928d45b225', 'multiple_choice', 'Qual é a falácia de afirmar que, como um fato ocorreu depois de outro, o primeiro causou o segundo?', '[{"id":"a","text":"Ad hominem"},{"id":"b","text":"Post hoc"},{"id":"c","text":"Espantalho"},{"id":"d","text":"Falso dilema"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('a03c838f-a19f-5da5-b4c3-106751087418', '{"correct":"b"}'::jsonb, 'Post hoc ergo propter hoc: confunde sucessão temporal com causalidade.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('9ec02841-6efe-5097-a161-d66eedfede83', 'c5161411-ad28-5e44-bff6-55928d45b225', 'multiple_choice', 'O que é viés de confirmação?', '[{"id":"a","text":"Buscar e valorizar informações que confirmam o que já acreditamos"},{"id":"b","text":"Aceitar só dados oficiais"},{"id":"c","text":"Evitar qualquer opinião"},{"id":"d","text":"Confiar sempre em especialistas"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('9ec02841-6efe-5097-a161-d66eedfede83', '{"correct":"a"}'::jsonb, 'É a tendência a procurar, lembrar e interpretar informações de modo a confirmar crenças prévias.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('d5993fd0-6bca-548f-be39-cbdb3dbfb77f', 'c5161411-ad28-5e44-bff6-55928d45b225', 'true_false', 'Apontar que um argumento contém uma falácia prova que sua conclusão é falsa.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('d5993fd0-6bca-548f-be39-cbdb3dbfb77f', '{"correct":false}'::jsonb, 'Falso. A conclusão pode ser verdadeira por outras razões; apenas aquele argumento não a sustenta.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('2fc3df75-19fe-513d-b344-ff2e35e7eb07', 'c5161411-ad28-5e44-bff6-55928d45b225', 'matching', 'Associe a falácia ao exemplo:', '{"left":[{"id":"1","text":"Espantalho"},{"id":"2","text":"Falso dilema"},{"id":"3","text":"Ad hominem"}],"right":[{"id":"b","text":"Apresentar só duas alternativas quando há mais"},{"id":"c","text":"Atacar quem fala, não o que diz"},{"id":"a","text":"Atribuir ao oponente uma posição extrema que ele não defende"}]}'::jsonb, null, 1, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('2fc3df75-19fe-513d-b344-ff2e35e7eb07', '{"pairs":{"1":"a","2":"b","3":"c"}}'::jsonb, 'Reconhecer o padrão ajuda a responder ao argumento real.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('527e971a-5a82-5d7e-ac27-d2145f12ed27', '01307ea4-8147-558a-b571-89b1bb43cd0d', 'pol7-fontes-desinformacao', 'Fontes, checagem de fatos e desinformação', array['Distinguir fontes primárias, secundárias e opinativas','Aplicar leitura lateral e checagem em etapas','Descrever formas de desinformação e o marco legal brasileiro']::text[], '{}'::text[], '## Tipos de fonte
+
+- **Primárias:** documentos originais, dados brutos, leis, atas, relatórios, entrevistas completas (por exemplo, a íntegra de uma decisão do STF, uma tabela do IBGE).
+- **Secundárias:** análises e reportagens que interpretam as primárias (jornalismo, estudos).
+- **Terciárias:** sínteses (enciclopédias, manuais).
+- **Opinativas:** colunas, editoriais, posts: expressam pontos de vista e devem ser lidas como tal.
+
+Sempre que possível, **vá à fonte primária**: muitas distorções surgem entre o dado e a manchete.
+
+## Desordem informacional
+
+**Claire Wardle e Hossein Derakhshan** (2017) distinguem:
+
+- **Informação equivocada (*misinformation*):** falsa, mas compartilhada sem intenção de enganar.
+- **Desinformação (*disinformation*):** falsa e criada ou difundida **com intenção** de enganar ou causar dano.
+- **Informação maliciosa (*malinformation*):** verdadeira, mas usada para prejudicar (por exemplo, divulgação de dados privados).
+
+Formas comuns: **conteúdo fabricado**, **imagens fora de contexto**, **sátira tomada como notícia**, **dados cortados**, **manipulações por IA (deepfakes)**, **contas falsas coordenadas**.
+
+## Leitura lateral
+
+**Sam Wineburg e Sarah McGrew** observaram que verificadores profissionais não se aprofundam na página que estão lendo: eles **saem dela** para ver o que outras fontes dizem sobre o site ou autor. Isso se chama **leitura lateral**.
+
+### Passos práticos (checagem em 6 perguntas)
+
+1. **Quem produziu?** Há autoria, instituição, contato?
+2. **Qual a fonte original?** Há link para o dado ou a decisão? Abra-o.
+3. **O que outras fontes dizem?** Procure pelo tema em sites de naturezas diferentes.
+4. **Há data e contexto?** Imagens e textos antigos circulam como atuais.
+5. **O conteúdo apela para emoção forte?** Sinal de alerta, não de falsidade.
+6. **Posso verificar por outro meio?** Busca reversa de imagens, bases oficiais.
+
+Agências de checagem (no Brasil, por exemplo, Lupa e Aos Fatos) publicam seus métodos; avalie se as fontes e as metodologias estão expostas. Verificadores também erram, por isso vale comparar diferentes checagens.
+
+## Algoritmos, bolhas e ecossistema de informação
+
+Plataformas recomendam conteúdo com base em engajamento. **Eli Pariser** popularizou a ideia de **bolha de filtro**; a pesquisa empírica indica que o efeito varia e que escolhas pessoais e redes de contato também importam, sem consenso sobre a magnitude. Concluir sobre os efeitos exige **estudos**, não só intuições.
+
+## Marco legal brasileiro
+
+- **Marco Civil da Internet (Lei 12.965/2014):** princípios como liberdade de expressão, neutralidade da rede e proteção da privacidade; regras sobre responsabilidade de provedores.
+- **LGPD (Lei 13.709/2018):** proteção de dados pessoais.
+- **Legislação eleitoral:** propaganda, direito de resposta e regras sobre desinformação, que o TSE regulamenta a cada eleição.
+
+O equilíbrio entre **liberdade de expressão** e **combate à desinformação** é debatido: uns enfatizam o risco de censura; outros, os danos à democracia e à saúde pública. O debate exige distinguir **conteúdo ilícito** (por exemplo, incitação a crime) de **conteúdo falso porém lícito**.
+
+## Higiene informacional
+
+- Antes de compartilhar, **espere e verifique**.
+- Diversifique fontes.
+- Desconfie de conteúdo que **confirma perfeitamente** o que você já pensa.
+- Corrija publicamente seus erros: é sinal de credibilidade.', null, 'Escolha um conteúdo viral recente e aplique as seis perguntas de checagem. Registre as fontes consultadas, o que foi possível confirmar e o que permaneceu incerto. Indique se se trata de informação equivocada, desinformação ou informação maliciosa.', 'Priorize fontes primárias e identifique o tipo de cada fonte. Distinga informação equivocada, desinformação e informação maliciosa. Use leitura lateral e checagem em etapas. O marco legal brasileiro inclui o Marco Civil, a LGPD e a legislação eleitoral; o debate sobre regulação de conteúdo é plural.', 16, 2, '[{"title":"Wardle, C.; Derakhshan, H. — Information Disorder (Council of Europe, 2017)"},{"title":"Wineburg, S.; McGrew, S. — Lateral Reading: Reading Less and Learning More (Teachers College Record, 2019)"},{"title":"Pariser, E. — O Filtro Invisível (Zahar)"},{"title":"Lei nº 12.965/2014 — Marco Civil da Internet","url":"https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm"},{"title":"Lei nº 13.709/2018 — Lei Geral de Proteção de Dados","url":"https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('7fe5c4ca-e577-55a4-b8d2-2f22a195c156', '527e971a-5a82-5d7e-ac27-d2145f12ed27', 'multiple_choice', 'O que é leitura lateral?', '[{"id":"a","text":"Ler apenas o título"},{"id":"b","text":"Sair da página para verificar o que outras fontes dizem sobre o autor ou o site"},{"id":"c","text":"Ler de trás para a frente"},{"id":"d","text":"Confiar apenas na primeira fonte"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('7fe5c4ca-e577-55a4-b8d2-2f22a195c156', '{"correct":"b"}'::jsonb, 'Verificadores profissionais confirmam a credibilidade consultando outras fontes antes de aprofundar a leitura.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('c6e69f6e-23ee-5da9-82f3-d26d3aec7d2d', '527e971a-5a82-5d7e-ac27-d2145f12ed27', 'multiple_choice', 'Como Wardle e Derakhshan definem desinformação (disinformation)?', '[{"id":"a","text":"Informação falsa criada ou difundida com intenção de enganar"},{"id":"b","text":"Informação verdadeira divulgada por engano"},{"id":"c","text":"Qualquer opinião impopular"},{"id":"d","text":"Notícia atrasada"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('c6e69f6e-23ee-5da9-82f3-d26d3aec7d2d', '{"correct":"a"}'::jsonb, 'A intenção de enganar é o critério que a distingue da informação equivocada.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('e59c58c3-65e4-5d99-ad2e-7a86339c06d4', '527e971a-5a82-5d7e-ac27-d2145f12ed27', 'true_false', 'Antes de compartilhar um conteúdo que parece incrível, é recomendável verificar a fonte original e a data.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('e59c58c3-65e4-5d99-ad2e-7a86339c06d4', '{"correct":true}'::jsonb, 'Verdadeiro. Conteúdos antigos ou fora de contexto circulam como atuais.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('9ec0aafd-a24c-57f3-8140-f441a73b3484', '527e971a-5a82-5d7e-ac27-d2145f12ed27', 'open_response', 'Descreva, em passos, como você verificaria uma imagem ou frase atribuída a um político que circula nas redes, e que sinais indicariam que ela é falsa ou fora de contexto.', null, '["Descreve passos de checagem verificáveis","Cita busca de fonte primária","Considera data e contexto","Reconhece limites da verificação"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('9ec0aafd-a24c-57f3-8140-f441a73b3484', '{"model_answer":"Eu procuraria a fonte original (vídeo, discurso, documento), faria busca reversa da imagem, verificaria a data, buscaria checagens de agências diferentes e noticiário de fontes variadas. Sinais de alerta: ausência de fonte, corte sem contexto, data antiga, linguagem emocional, e contas anônimas coordenadas. Se não for possível confirmar, eu trataria como não verificado e evitaria compartilhar.","criteria":["Descreve passos de checagem verificáveis","Cita busca de fonte primária","Considera data e contexto","Reconhece limites da verificação"]}'::jsonb, 'Eu procuraria a fonte original (vídeo, discurso, documento), faria busca reversa da imagem, verificaria a data, buscaria checagens de agências diferentes e noticiário de fontes variadas. Sinais de alerta: ausência de fonte, corte sem contexto, data antiga, linguagem emocional, e contas anônimas coordenadas. Se não for possível confirmar, eu trataria como não verificado e evitaria compartilhar.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('b1065ecd-4371-503c-b743-bbbf8d3a5fc6', '01307ea4-8147-558a-b571-89b1bb43cd0d', 'pol7-dados-pesquisas', 'Dados, pesquisas e gráficos: leitura crítica', array['Interpretar amostra, margem de erro e intervalo de confiança','Distinguir correlação e causa','Reconhecer gráficos e números enganosos']::text[], '{}'::text[], '## Pesquisas de opinião
+
+Uma pesquisa estima a opinião de uma **população** a partir de uma **amostra**. Dois pontos centrais:
+
+- **Margem de erro:** indica a precisão estatística da estimativa, supondo amostra probabilística. Uma regra prática, para **95% de confiança**, é **margem ≈ 1 ÷ √n** (em proporção). Com **n = 1.000**, a margem é de cerca de **3 pontos percentuais**; com **n = 400**, cerca de **5 pontos**.
+- **Intervalo de confiança:** se uma pesquisa mostra 40% com margem de 3 pontos, o valor verdadeiro provavelmente está entre 37% e 43%. Dois candidatos com 40% e 38% estão em **empate técnico** se a margem for de 3 pontos: não se pode afirmar quem lidera.
+
+### O que a pesquisa **não** é
+
+- **Não é previsão:** é uma fotografia do momento, e a opinião muda até a eleição.
+- **Não elimina erros não amostrais:** não resposta, formulação enviesada das perguntas, amostra não representativa, mudança de eleitores indecisos.
+- **Não vale por si só:** verifique **quem contratou**, **método** (telefone, presencial, internet), **datas de campo**, **tamanho e composição da amostra**, **questionário**. No Brasil, pesquisas eleitorais devem ser **registradas na Justiça Eleitoral** antes da divulgação, com informações metodológicas.
+
+## Correlação e causa
+
+Duas variáveis podem estar associadas por **acaso**, por um **terceiro fator** (**confundidor**), por **causalidade reversa** ou por causa direta. Exemplo: o consumo de sorvete e afogamentos aumentam no verão; o fator comum é o calor.
+
+Para estabelecer **causa**, usam-se **experimentos** (randomizados), **quase-experimentos** (comparações antes e depois com grupo de controle, regressão com descontinuidade) e modelos que controlam confundidores, sempre com **incertezas**.
+
+## Médias, medianas e distribuições
+
+A **média** é sensível a valores extremos; a **mediana** é o valor central. Em renda, a média pode ser muito maior que a mediana por causa da cauda superior. Pergunte qual é a medida usada e se há **dispersão** (desvio-padrão, quantis).
+
+## Números absolutos e relativos
+
+Compare **taxas** ou **per capita**, não apenas números absolutos: um estado grande terá mais casos de qualquer coisa. Atenção também a **bases de comparação** (variação de 100% sobre uma base muito pequena) e a **períodos** (escolher um ano de pico ou de queda para distorcer).
+
+## Gráficos enganosos
+
+Sinais de alerta (inspirados em Darrell Huff):
+
+- **Eixo truncado:** barras que não partem do zero exageram diferenças.
+- **Escalas diferentes** em gráficos lado a lado.
+- **Cortes de período** que escondem tendências.
+- **Dois eixos** que sugerem correlação inexistente.
+- **Área e volume** em vez de comprimento.
+
+## Boas práticas
+
+1. **Veja a fonte e a metodologia.**
+2. **Compare com um parâmetro** (o que seria esperado?).
+3. **Considere a incerteza** e **reconheça o que os dados não dizem.**
+4. **Use mais de uma fonte.**
+5. **Evite concluir sobre causas** a partir de correlações simples.', null, 'Escolha uma pesquisa eleitoral ou de opinião recente. Anote: quem contratou, método, datas, amostra, margem de erro e registro. Escreva duas frases corretas e uma incorreta que a imprensa poderia dizer a partir dela, e explique por que a incorreta é inadequada.', 'Pesquisas estimam a opinião a partir de amostras e têm margem de erro (≈ 1/√n a 95%). Empate técnico ocorre dentro da margem. Correlação não prova causa; compare taxas, use medianas quando há extremos e desconfie de gráficos com eixo truncado.', 17, 3, '[{"title":"Huff, D. — Como Mentir com Estatística (Intrínseca)"},{"title":"Tribunal Superior Eleitoral — Pesquisas eleitorais (registro e regras)","url":"https://www.tse.jus.br"},{"title":"Kahneman, D. — Rápido e Devagar: duas formas de pensar (Objetiva)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('fe3b78b3-3f6e-511a-800e-2ed52ddfb114', 'b1065ecd-4371-503c-b743-bbbf8d3a5fc6', 'problem_solving', 'Usando a regra prática margem ≈ 1 ÷ √n (95% de confiança), qual a margem de erro aproximada, em pontos percentuais, de uma pesquisa com n = 400 entrevistas?', null, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('fe3b78b3-3f6e-511a-800e-2ed52ddfb114', '{"accepted":["5"],"numeric":true,"tolerance":0.2}'::jsonb, 'Margem ≈ 1 ÷ √400 = 1 ÷ 20 = 0,05, ou 5 pontos percentuais.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('c695efa8-f6d1-5529-9bc8-835e5f391f75', 'b1065ecd-4371-503c-b743-bbbf8d3a5fc6', 'multiple_choice', 'Dois candidatos aparecem com 41% e 39% em uma pesquisa com margem de erro de 3 pontos. Qual a interpretação mais adequada?', '[{"id":"a","text":"O primeiro lidera com certeza"},{"id":"b","text":"Empate técnico: a diferença está dentro da margem de erro"},{"id":"c","text":"O segundo lidera"},{"id":"d","text":"A pesquisa é inválida"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('c695efa8-f6d1-5529-9bc8-835e5f391f75', '{"correct":"b"}'::jsonb, 'Com margem de 3 pontos, as faixas se sobrepõem; não é possível afirmar quem lidera.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('45cbea07-4392-5396-81f3-3ed7f0611816', 'b1065ecd-4371-503c-b743-bbbf8d3a5fc6', 'true_false', 'Uma correlação entre duas variáveis demonstra, por si só, que uma causa a outra.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('45cbea07-4392-5396-81f3-3ed7f0611816', '{"correct":false}'::jsonb, 'Falso. Pode haver acaso, confundidores, causalidade reversa ou outros fatores.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('0e85a10c-dcde-5f93-8664-b439d7ac7f8e', 'b1065ecd-4371-503c-b743-bbbf8d3a5fc6', 'open_response', 'Explique por que um gráfico de barras com eixo vertical truncado pode induzir ao erro e como você reescreveria a visualização para ser justa.', null, '["Explica o exagero visual de diferenças","Indica início no zero ou outro formato adequado","Cita rótulos e fonte","Mostra preocupação com honestidade"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('0e85a10c-dcde-5f93-8664-b439d7ac7f8e', '{"model_answer":"Se o eixo não começa em zero, barras com diferença pequena parecem muito distintas, pois a altura sugere proporção. Eu reescreveria com o eixo iniciando no zero ou usaria gráfico de pontos ou linhas, que não dependem da base, indicaria claramente a escala, a fonte e o período, e mostraria também a margem de erro quando houver.","criteria":["Explica o exagero visual de diferenças","Indica início no zero ou outro formato adequado","Cita rótulos e fonte","Mostra preocupação com honestidade"]}'::jsonb, 'Se o eixo não começa em zero, barras com diferença pequena parecem muito distintas, pois a altura sugere proporção. Eu reescreveria com o eixo iniciando no zero ou usaria gráfico de pontos ou linhas, que não dependem da base, indicaria claramente a escala, a fonte e o período, e mostraria também a margem de erro quando houver.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_units (id, course_id, title, description, display_order) values ('36a10799-9c37-58bc-8706-a6f559e4eb62', '39684ac3-3483-5ea8-b032-8760389a6b46', 'Analisar políticas, atores e eleitores', 'Políticas públicas, comportamento político e escrita analítica.', 2)
+on conflict (id) do update set title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('c1589085-ceb0-5034-8c69-745a34a53c5a', '39684ac3-3483-5ea8-b032-8760389a6b46', '36a10799-9c37-58bc-8706-a6f559e4eb62', 'Políticas públicas, atores e escrita analítica', null, 1)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('13daafde-0ef2-5b65-b6a6-f3d6ac35ad88', 'c1589085-ceb0-5034-8c69-745a34a53c5a', 'pol7-politicas-publicas', 'Análise de políticas públicas: ciclo, atores e pontos de veto', array['Descrever o ciclo de políticas públicas e a abordagem de múltiplos fluxos','Mapear atores, interesses e pontos de veto','Aplicar análise de custo-benefício e de impacto']::text[], '{}'::text[], '## O ciclo de políticas
+
+Uma forma de organizar a análise é o **ciclo de políticas públicas**:
+
+1. **Identificação do problema e agenda:** como um tema vira prioridade.
+2. **Formulação de alternativas.**
+3. **Tomada de decisão** (legislação, decretos, orçamento).
+4. **Implementação:** quem executa, com que recursos e capacidade.
+5. **Avaliação:** resultados e aprendizado.
+
+O ciclo é uma **simplificação**: na prática, as fases se sobrepõem e retroalimentam. Leonardo Secchi e Celina Souza apresentam essas fases e outras abordagens para o contexto brasileiro.
+
+### Múltiplos fluxos (Kingdon)
+
+**John Kingdon** propõe que um tema entra na agenda quando três fluxos convergem em uma **janela de oportunidade**:
+
+- **Problemas:** indicadores, crises, eventos focais.
+- **Soluções (políticas):** ideias e propostas amadurecidas por especialistas.
+- **Política (*politics*):** clima político, eleições, mudança de governo, grupos de pressão.
+
+Isso explica por que boas ideias esperam anos por uma janela, e por que crises abrem oportunidades.
+
+## Atores e interesses
+
+Mapeie **quem ganha, quem perde e quem decide**:
+
+- **Governo** (Executivo, ministérios, burocracia), **Legislativo**, **Judiciário**, **órgãos de controle**.
+- **Setor privado, sindicatos, organizações da sociedade civil, mídia, academia, usuários**.
+- **Entes federativos** (União, Estados, Municípios).
+
+Para cada ator, identifique **interesse, recursos (votos, informação, dinheiro, legitimidade), posição** e **capacidade de bloquear** a política.
+
+### Atores com poder de veto
+
+**George Tsebelis** define **atores com poder de veto** como aqueles cujo acordo é necessário para alterar o *status quo* (por exemplo, câmaras legislativas, presidente, tribunais constitucionais, entes federativos). Quanto **mais atores de veto e quanto mais diferentes suas preferências**, **mais estável** é o *status quo* e mais difícil mudar. Essa abordagem ajuda a prever a facilidade de reformas.
+
+## Implementação
+
+Muitas políticas falham não por serem mal desenhadas, mas por **problemas de implementação**: falta de capacidade administrativa, coordenação federativa, recursos, incentivos para quem executa (`burocratas de nível de rua`), ou resistência. Pergunte sempre **quem executa, com que recursos e como será monitorado**.
+
+## Avaliação
+
+- **Ex ante:** antes de implementar (análise de impacto regulatório, custo-benefício, estudo de alternativas).
+- **Ex post:** depois (indicadores, avaliações de impacto com grupo de comparação, auditorias).
+
+**Análise de custo-benefício:** compara custos e benefícios, monetizados quando possível, incluindo efeitos indiretos e **distribuição** (quem paga e quem ganha). **Análise custo-efetividade:** compara custo por unidade de resultado (por exemplo, custo por vida salva) quando benefícios não são facilmente monetizáveis.
+
+## Passo a passo para análise de um caso
+
+1. **Defina o problema** com dados.
+2. **Liste opções**, incluindo `não fazer nada`.
+3. **Mapeie atores e vetos.**
+4. **Estime custos, benefícios, riscos.**
+5. **Avalie viabilidade política e administrativa.**
+6. **Defina indicadores de acompanhamento.**
+7. **Explicite incertezas e valores envolvidos.**', null, 'Escolha um problema público do seu município (por exemplo, trânsito, coleta de lixo ou fila em postos de saúde). Faça o mapa de atores com interesse e poder de veto, três opções de política e uma matriz de custos e benefícios. Indique o que seria necessário para a implementação.', 'O ciclo de políticas organiza a análise, mas é simplificação. Kingdon explica a entrada na agenda por três fluxos; Tsebelis, a dificuldade de mudar o status quo pelo número de atores com veto. Implementação e avaliação (ex ante e ex post) são tão importantes quanto o desenho.', 17, 1, '[{"title":"Secchi, L. — Políticas Públicas: conceitos, esquemas de análise, casos práticos (Cengage)"},{"title":"Souza, C. — Políticas Públicas: uma revisão da literatura (Sociologias, 2006)"},{"title":"Kingdon, J. — Agendas, Alternatives, and Public Policies (Pearson)"},{"title":"Tsebelis, G. — Atores com Poder de Veto: como funcionam as instituições políticas (FGV)"},{"title":"IPEA — Guia prático de análise ex ante e ex post de políticas públicas","url":"https://www.ipea.gov.br"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('2f4db0b3-9329-57b3-bb07-3893be614b15', '13daafde-0ef2-5b65-b6a6-f3d6ac35ad88', 'multiple_choice', 'Segundo Kingdon, que elementos convergem na «janela de oportunidade» para um tema entrar na agenda?', '[{"id":"a","text":"Problemas, soluções e política"},{"id":"b","text":"Receita, despesa e dívida"},{"id":"c","text":"Executivo, Legislativo e Judiciário"},{"id":"d","text":"Partidos, sindicatos e mídia"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('2f4db0b3-9329-57b3-bb07-3893be614b15', '{"correct":"a"}'::jsonb, 'Os fluxos de problemas, de soluções (políticas) e de política (politics) se juntam em uma janela.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('a53e7829-d41a-52af-8342-f54b88313057', '13daafde-0ef2-5b65-b6a6-f3d6ac35ad88', 'multiple_choice', 'O que são atores com poder de veto (Tsebelis)?', '[{"id":"a","text":"Atores cuja concordância é necessária para mudar o status quo"},{"id":"b","text":"Qualquer cidadão"},{"id":"c","text":"Apenas partidos pequenos"},{"id":"d","text":"Somente órgãos de controle"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('a53e7829-d41a-52af-8342-f54b88313057', '{"correct":"a"}'::jsonb, 'Quanto mais atores com veto e quanto mais divergentes, mais difícil mudar o status quo.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('c80a2037-d51f-5b5e-aa14-0986bcabd632', '13daafde-0ef2-5b65-b6a6-f3d6ac35ad88', 'true_false', 'A análise de custo-benefício deve considerar apenas o custo para o governo, sem avaliar quem arca com os custos e quem se beneficia.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('c80a2037-d51f-5b5e-aa14-0986bcabd632', '{"correct":false}'::jsonb, 'Falso. Uma boa análise inclui efeitos indiretos e a distribuição de custos e benefícios entre grupos.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('e2dde6f1-ba5f-5473-873e-9ac9477a6045', '13daafde-0ef2-5b65-b6a6-f3d6ac35ad88', 'case_study', 'Escolha uma política (por exemplo, a criação de um novo imposto ou programa) e aponte três atores com poder de veto ou de influência, seus interesses prováveis e uma estratégia de implementação que reduza resistências.', null, '["Identifica atores relevantes","Descreve interesses e recursos","Propõe estratégia de implementação","Reconhece incertezas"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('e2dde6f1-ba5f-5473-873e-9ac9477a6045', '{"model_answer":"Para um programa municipal de saúde, os atores incluem a Câmara Municipal (aprova orçamento e leis), o Conselho Municipal de Saúde (controle social) e entidades profissionais (apoio técnico e possíveis resistências). A estratégia inclui projeto-piloto, indicadores públicos, diálogo com conselhos e treinamento das equipes, reconhecendo incertezas sobre custo e adesão.","criteria":["Identifica atores relevantes","Descreve interesses e recursos","Propõe estratégia de implementação","Reconhece incertezas"]}'::jsonb, 'Para um programa municipal de saúde, os atores incluem a Câmara Municipal (aprova orçamento e leis), o Conselho Municipal de Saúde (controle social) e entidades profissionais (apoio técnico e possíveis resistências). A estratégia inclui projeto-piloto, indicadores públicos, diálogo com conselhos e treinamento das equipes, reconhecendo incertezas sobre custo e adesão.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('bacefdd7-c600-503a-8ef2-cebe2ca23893', 'c1589085-ceb0-5034-8c69-745a34a53c5a', 'pol7-comportamento-escrita', 'Comportamento eleitoral, opinião pública e escrita analítica neutra', array['Comparar modelos explicativos do voto','Reconhecer polarização afetiva e seus efeitos','Redigir um memorando analítico com opções, evidências e incertezas']::text[], '{}'::text[], '## Por que as pessoas votam como votam
+
+A ciência política oferece **modelos**, nenhum suficiente sozinho:
+
+- **Sociológico (Escola de Columbia, Lazarsfeld):** o voto reflete **grupos sociais** (classe, religião, local) e **redes de relações**.
+- **Psicossocial (Escola de Michigan, Campbell et al.):** a **identificação partidária**, formada cedo na vida, orienta percepções e voto.
+- **Racional (Anthony Downs, 1957):** eleitores comparam **benefícios esperados** de cada candidato; partidos e candidatos buscam votos. Críticas apontam que votar tem custo e probabilidade ínfima de decidir a eleição, o que torna a participação um desafio de explicação.
+- **Voto retrospectivo (Morris Fiorina):** eleitores avaliam o **desempenho passado** do governo, sobretudo na economia, e premiam ou punem.
+- **Fatores de curto prazo:** candidatos, campanhas, mídia, eventos, pesquisas.
+
+No Brasil, estudos apontam a importância de **avaliação do governo**, **fatores regionais**, **redes de apoio locais**, **identidades** e, nos últimos anos, **polarização** e **redes sociais**, com discussões sobre o peso relativo de cada um. A **volatilidade** eleitoral e a **fragmentação partidária** são temas de pesquisa.
+
+## Opinião pública
+
+Opinião pública não é uma soma mecânica de opiniões fixas: depende de **enquadramentos**, **informação**, **grupos de referência** e do **modo como as perguntas são feitas**. Respostas a pesquisas podem mudar com a formulação. **Atitudes** tendem a ser mais estáveis do que **intenções de voto**.
+
+## Polarização
+
+**Polarização ideológica** é a distância entre posições; **polarização afetiva** é a antipatia entre grupos políticos (**Iyengar** e colegas). Estudos associam a polarização afetiva a menor disposição ao diálogo, à desconfiança em instituições e a viés na percepção de fatos. Pesquisadores discutem causas (mídia, redes, instituições, desigualdade) e efeitos, sem consenso.
+
+### O que fazer como cidadão
+
+- Procure **entender o melhor argumento** do outro lado.
+- Distinga **crítica a ideias** de **ataque a pessoas**.
+- Desconfie de textos que **só retratam o outro lado como mau ou tolo**.
+- Reconheça **pontos em comum** (por exemplo, preocupação com segurança ou educação) mesmo quando as soluções divergem.
+
+## Escrita analítica: o memorando de política
+
+Um **memorando de política** (*policy memo*) é um texto curto para quem precisa decidir. Estrutura sugerida (1 a 2 páginas):
+
+1. **Resumo:** problema e recomendação em 3 a 5 linhas.
+2. **Problema:** o que acontece, com dados e fontes.
+3. **Opções:** 2 a 4 alternativas, incluindo manter como está.
+4. **Critérios:** como comparar (custo, eficácia, equidade, viabilidade, riscos).
+5. **Análise:** cada opção segundo os critérios, com evidências.
+6. **Recomendação** ou próximos passos, deixando claras as **incertezas** e os **valores** em jogo.
+7. **Fontes.**
+
+### Princípios de neutralidade e rigor
+
+- **Descreva antes de prescrever.**
+- Use **linguagem neutra**; evite adjetivos de torcida.
+- Apresente a **melhor versão** de cada opção.
+- Separe **fatos**, **estimativas** e **juízos de valor**.
+- Informe **limitações** e o que mudaria a conclusão.
+- Cite **fontes verificáveis** e reconheça **conflitos de interesse**.
+- **Proteja dados pessoais** e evite expor pessoas privadas.
+
+### Exemplo de frase neutra
+
+`Os dados do IBGE para 2023 indicam X. Defensores da proposta A argumentam Y; críticos apontam Z. A evidência disponível não permite concluir sobre W.`', null, 'Redija um memorando de uma página sobre um problema público real: resumo, problema, três opções com critérios explícitos, recomendação condicional (`se o critério prioritário for X, então a opção A`) e incertezas. Peça a uma pessoa de visão política diferente que aponte se ela se sentiu representada.', 'Há vários modelos explicativos do voto (sociológico, psicossocial, racional, retrospectivo), nenhum suficiente sozinho. Polarização afetiva afeta o diálogo. Um bom memorando apresenta problema, opções, critérios, evidências e incertezas, com linguagem neutra e fontes verificáveis.', 17, 2, '[{"title":"Downs, A. — Uma Teoria Econômica da Democracia (Edusp)"},{"title":"Campbell, A. et al. — The American Voter (1960)"},{"title":"Fiorina, M. — Retrospective Voting in American National Elections (Yale University Press)"},{"title":"Iyengar, S. et al. — The Origins and Consequences of Affective Polarization (Annual Review of Political Science, 2019)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('0e4fe11c-5c00-5d4f-8c11-b76650c79398', 'bacefdd7-c600-503a-8ef2-cebe2ca23893', 'multiple_choice', 'Que modelo explica o voto sobretudo pela avaliação do desempenho passado do governo?', '[{"id":"a","text":"Modelo sociológico"},{"id":"b","text":"Voto retrospectivo"},{"id":"c","text":"Identificação partidária apenas"},{"id":"d","text":"Modelo religioso"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('0e4fe11c-5c00-5d4f-8c11-b76650c79398', '{"correct":"b"}'::jsonb, 'Fiorina e outros mostram que eleitores recompensam ou punem o governo por resultados, sobretudo econômicos.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('c3c0b404-09b5-5a40-bbb2-cef57769431e', 'bacefdd7-c600-503a-8ef2-cebe2ca23893', 'multiple_choice', 'O que é polarização afetiva?', '[{"id":"a","text":"A distância entre posições ideológicas apenas"},{"id":"b","text":"A antipatia e a desconfiança entre grupos políticos"},{"id":"c","text":"O voto em branco"},{"id":"d","text":"A abstenção"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('c3c0b404-09b5-5a40-bbb2-cef57769431e', '{"correct":"b"}'::jsonb, 'Refere-se à hostilidade emocional entre grupos políticos, e não só à distância de ideias.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('c5de3461-2eeb-5bb0-b09a-5ccb16bf45d4', 'bacefdd7-c600-503a-8ef2-cebe2ca23893', 'true_false', 'Um bom memorando de política deve apresentar apenas a opção preferida pelo autor, sem discutir alternativas.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('c5de3461-2eeb-5bb0-b09a-5ccb16bf45d4', '{"correct":false}'::jsonb, 'Falso. Deve comparar alternativas com critérios explícitos, incluindo manter o status quo, e informar incertezas.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('6fbe6aa7-d233-5bd0-82f8-874488e24af4', 'bacefdd7-c600-503a-8ef2-cebe2ca23893', 'project', 'Escolha um problema público e escreva o resumo (5 linhas) de um memorando de política que apresente duas opções com critérios explícitos, sem indicar partido ou candidato.', null, '["Define o problema com um dado","Apresenta duas opções","Explicita critérios de comparação","Usa linguagem neutra e indica incertezas"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('6fbe6aa7-d233-5bd0-82f8-874488e24af4', '{"model_answer":"Problema: a fila para consultas básicas na rede municipal de saúde supera 40 dias (dados do município). Opção A: ampliar horário das unidades; Opção B: contratar mais equipes com telessaúde. Critérios: custo, tempo de espera, equidade de acesso e viabilidade administrativa. A evidência sobre B ainda é limitada em locais com baixa conectividade; a escolha depende do peso dado a velocidade de implementação e a equidade territorial.","criteria":["Define o problema com um dado","Apresenta duas opções","Explicita critérios de comparação","Usa linguagem neutra e indica incertezas"]}'::jsonb, 'Problema: a fila para consultas básicas na rede municipal de saúde supera 40 dias (dados do município). Opção A: ampliar horário das unidades; Opção B: contratar mais equipes com telessaúde. Critérios: custo, tempo de espera, equidade de acesso e viabilidade administrativa. A evidência sobre B ainda é limitada em locais com baixa conectividade; a escolha depende do peso dado a velocidade de implementação e a equidade territorial.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.assessments (id, course_id, slug, title, description, passing_score, questions_json) values ('3b24c48f-e290-5227-ae81-adbc2119fe17', '39684ac3-3483-5ea8-b032-8760389a6b46', 'avaliacao-pol-n7-analise-politica', 'Avaliação final — Análise política e pensamento crítico', 'Avaliação final de Análise política e pensamento crítico', 0.7, '[{"id":"q1","exercise_type":"multiple_choice","question":"Qual falácia consiste em distorcer a posição do oponente para refutá-la com mais facilidade?","options_json":[{"id":"a","text":"Espantalho"},{"id":"b","text":"Post hoc"},{"id":"c","text":"Apelo à autoridade"},{"id":"d","text":"Falso dilema"}]},{"id":"q2","exercise_type":"multiple_choice","question":"Qual é a melhor descrição de desinformação (disinformation)?","options_json":[{"id":"a","text":"Informação falsa difundida com intenção de enganar"},{"id":"b","text":"Erro inocente"},{"id":"c","text":"Notícia verdadeira e útil"},{"id":"d","text":"Opinião impopular"}]},{"id":"q3","exercise_type":"problem_solving","question":"Pela regra prática margem ≈ 1 ÷ √n, qual a margem de erro aproximada, em pontos percentuais, de uma pesquisa com n = 1.600 entrevistas?","options_json":null},{"id":"q4","exercise_type":"true_false","question":"Quando dois candidatos estão dentro da margem de erro, não se pode afirmar com segurança quem lidera.","options_json":null},{"id":"q5","exercise_type":"multiple_choice","question":"Segundo Tsebelis, o que torna mais difícil mudar o status quo?","options_json":[{"id":"a","text":"Poucos atores de veto com preferências semelhantes"},{"id":"b","text":"Muitos atores de veto com preferências diferentes"},{"id":"c","text":"Mais eleições"},{"id":"d","text":"Mais impostos"}]},{"id":"q6","exercise_type":"multiple_choice","question":"Que elemento NÃO deve faltar em um memorando de política?","options_json":[{"id":"a","text":"Opções e critérios explícitos"},{"id":"b","text":"Slogans de campanha"},{"id":"c","text":"Ataques a adversários"},{"id":"d","text":"Previsões sem fonte"}]},{"id":"q7","exercise_type":"true_false","question":"Correlação entre duas variáveis prova, por si só, que uma causa a outra.","options_json":null},{"id":"q8","exercise_type":"multiple_choice","question":"Que modelo explica o voto sobretudo pela identificação partidária formada cedo na vida?","options_json":[{"id":"a","text":"Escola de Michigan (psicossocial)"},{"id":"b","text":"Escola de Columbia (sociológico)"},{"id":"c","text":"Modelo racional de Downs"},{"id":"d","text":"Voto retrospectivo"}]}]'::jsonb)
+on conflict (id) do update set title = excluded.title, passing_score = excluded.passing_score, questions_json = excluded.questions_json;
+insert into public.assessment_keys (assessment_id, keys_json) values ('3b24c48f-e290-5227-ae81-adbc2119fe17', '{"q1":{"answer_key":{"correct":"a"},"explanation":"O espantalho substitui o argumento real por uma versão enfraquecida."},"q2":{"answer_key":{"correct":"a"},"explanation":"A intenção é o critério que a distingue da informação equivocada."},"q3":{"answer_key":{"accepted":["2.5"],"numeric":true,"tolerance":0.1},"explanation":"Margem ≈ 1 ÷ √1600 = 1 ÷ 40 = 0,025, ou 2,5 pontos percentuais."},"q4":{"answer_key":{"correct":true},"explanation":"Verdadeiro: é o chamado empate técnico."},"q5":{"answer_key":{"correct":"b"},"explanation":"Quanto mais vetos e quanto mais distintas as preferências, maior a estabilidade do status quo."},"q6":{"answer_key":{"correct":"a"},"explanation":"Um bom memorando compara alternativas por critérios claros, com fontes e incertezas."},"q7":{"answer_key":{"correct":false},"explanation":"Falso. Pode haver acaso, confundidores ou causalidade reversa."},"q8":{"answer_key":{"correct":"a"},"explanation":"A Escola de Michigan (Campbell et al.) enfatiza a identificação partidária."}}'::jsonb)
+on conflict (assessment_id) do update set keys_json = excluded.keys_json;
+
+insert into public.courses (id, academy_id, slug, title, description, syllabus, objectives, difficulty, level_code, estimated_minutes, display_order, status, published_at) values ('c5cf8206-8d19-57bc-a0ad-d41330019d65', '63f16322-fb1c-55be-9080-edcce46f037b', 'pol-n8-ciencia-politica-avancada', 'Ciência política avançada', 'Nível de aprofundamento: teorias do Estado e da democracia, institucionalismo, sistemas eleitorais e partidários comparados, teoria política contemporânea, administração pública e accountability, direito constitucional avançado e métodos de pesquisa, com leitura de autores e projeto final.', 'Teorias do Estado; teoria democrática; institucionalismos; sistemas eleitorais, partidários e de governo comparados; teoria política contemporânea (justiça, liberdade, reconhecimento); administração pública, governança e integridade; constitucionalismo e jurisdição constitucional; métodos de pesquisa e projeto final.', array['Comparar teorias do Estado e da democracia a partir de fontes primárias','Aplicar os três institucionalismos a um mesmo problema','Calcular e interpretar indicadores como o número efetivo de partidos','Debater teorias de justiça e liberdade apresentando o melhor argumento de cada uma','Desenhar uma pesquisa com pergunta, hipótese, método, limites e ética']::text[], 'advanced', 'N8', 167, 8, 'published', now())
+on conflict (id) do update set title = excluded.title, description = excluded.description, syllabus = excluded.syllabus, objectives = excluded.objectives, difficulty = excluded.difficulty, level_code = excluded.level_code, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, status = 'published';
+
+insert into public.course_units (id, course_id, title, description, display_order) values ('9dbb3354-1d71-5a4e-8ecb-1835c153d78f', 'c5cf8206-8d19-57bc-a0ad-d41330019d65', 'Teorias do Estado, da democracia e das instituições', 'Autores e conceitos centrais da ciência política.', 1)
+on conflict (id) do update set title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('7be62378-0762-5a0f-9e80-0646d2d7af87', 'c5cf8206-8d19-57bc-a0ad-d41330019d65', '9dbb3354-1d71-5a4e-8ecb-1835c153d78f', 'Estado e democracia', null, 1)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('667c99fa-af9e-55e1-a111-7045883151d5', '7be62378-0762-5a0f-9e80-0646d2d7af87', 'pol8-teorias-estado', 'Teorias do Estado: contrato, força legítima, classe, pluralismo e capacidades', array['Comparar teorias contratualistas, weberiana, marxista, pluralista e de capacidades estatais','Distinguir poder despótico e poder infraestrutural','Aplicar as teorias a um caso']::text[], '{}'::text[], '## A pergunta de fundo
+
+**O que é o Estado e por que o obedecemos?** As respostas variam conforme o enfoque: justificar a autoridade, descrever como ela funciona, explicar a quem serve e medir sua capacidade.
+
+## Contratualismo
+
+- **Hobbes** (*Leviatã*, 1651): no estado de natureza, a vida seria `solitária, pobre, sórdida, brutal e curta`; os indivíduos transferem poder a um soberano para obter segurança.
+- **Locke** (1689): o contrato protege direitos naturais (vida, liberdade, propriedade); o governo é limitado e pode ser resistido se os violar.
+- **Rousseau** (*Do Contrato Social*, 1762): legitimidade vem da **vontade geral** de cidadãos que obedecem a leis que eles mesmos fazem.
+
+O contratualismo é uma **ferramenta de justificação**, não uma narrativa histórica.
+
+## Weber: monopólio da força legítima
+
+**Max Weber** (*A Política como Vocação*, 1919) define o Estado como a comunidade humana que reivindica, com êxito, **o monopólio do uso legítimo da força física** em um território. Distingue três tipos de **dominação legítima**: **tradicional**, **carismática** e **racional-legal**. O Estado moderno se apoia sobretudo na última, com burocracia e leis impessoais.
+
+## Marxismo e crítica
+
+Para **Marx e Engels**, o Estado capitalista tende a refletir os interesses da classe dominante. Desenvolvimentos posteriores: **Gramsci** (*Cadernos do Cárcere*) enfatiza a **hegemonia**, isto é, a direção intelectual e moral exercida pelas classes dominantes por meio de instituições da sociedade civil, além da coerção; teóricos do Estado como `relativamente autônomo` (Poulantzas) discutem seu papel na organização do capitalismo. Críticos apontam que o enfoque pode subestimar a autonomia do Estado e o peso de outros conflitos (religião, etnia, território).
+
+## Pluralismo
+
+**Robert Dahl** (*Who Governs?*, 1961), em estudo de New Haven, concluiu que o poder era **disperso entre grupos** que prevaleciam em questões diferentes. O **pluralismo** vê o Estado como arena de competição entre grupos de interesse. Críticos (neocorporativistas, elitistas) lembram que nem todos os grupos têm os mesmos recursos e que algumas questões **nem entram** na agenda.
+
+## Capacidades estatais
+
+- **Charles Tilly**: `a guerra fez o Estado e o Estado fez a guerra`. A competição militar levou à criação de impostos, burocracias e exércitos permanentes na Europa.
+- **Michael Mann** distingue **poder despótico** (capacidade da elite estatal de agir sem negociar com a sociedade) e **poder infraestrutural** (capacidade de **penetrar o território** e implementar decisões: arrecadar, registrar, prover serviços). Estados democráticos fortes tendem a ter alto poder infraestrutural e baixo poder despótico.
+- **Peter Evans**: **autonomia inserida**: burocracias coesas e com vínculos com a sociedade e o setor produtivo promovem desenvolvimento; autonomia sem inserção leva ao isolamento, e inserção sem autonomia, à captura.
+
+## Aplicação: um mesmo caso por quatro lentes
+
+Considere a criação de um sistema nacional de saúde. A lente **contratualista** pergunta sobre o dever do Estado perante cidadãos; a **weberiana**, sobre a burocracia que o administra; a **marxista**, sobre quem se beneficia e quem financia; a **pluralista**, sobre grupos que disputam recursos; a de **capacidades**, sobre a possibilidade real de chegar a todo o território.
+
+## Cuidados
+
+Teorias são **modelos**: iluminam aspectos e escondem outros. Compare-as, teste-as com evidências e evite aplicar uma só a todos os casos.', null, 'Escolha um Estado e um período (por exemplo, Brasil nos anos 1930 ou Coreia do Sul nos anos 1960). Descreva em um parágrafo cada: o que a teoria de Weber, a de Mann (poder infraestrutural) e a de Evans permitiriam dizer sobre a capacidade desse Estado, e que evidência você buscaria.', 'Contratualismo justifica a autoridade; Weber a define pelo monopólio da força legítima; o marxismo enfatiza a relação com classes e hegemonia; o pluralismo, a competição entre grupos; Tilly, Mann e Evans, a formação e a capacidade do Estado. Cada teoria ilumina aspectos distintos.', 20, 1, '[{"title":"Hobbes, T. — Leviatã (1651)"},{"title":"Rousseau, J.-J. — Do Contrato Social (1762)"},{"title":"Weber, M. — A Política como Vocação (1919)"},{"title":"Gramsci, A. — Cadernos do Cárcere (Civilização Brasileira)"},{"title":"Dahl, R. — Poliarquia: Participação e Oposição (Edusp)"},{"title":"Tilly, C. — Coerção, Capital e Estados Europeus (Edusp)"},{"title":"Mann, M. — The Autonomous Power of the State (European Journal of Sociology, 1984)"},{"title":"Evans, P. — Embedded Autonomy: States and Industrial Transformation (Princeton University Press)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('eb24851e-5792-5be7-81e9-8d4a542725de', '667c99fa-af9e-55e1-a111-7045883151d5', 'multiple_choice', 'Como Weber define o Estado?', '[{"id":"a","text":"Pelo monopólio do uso legítimo da força física em um território"},{"id":"b","text":"Pela existência de eleições livres"},{"id":"c","text":"Pelo mercado"},{"id":"d","text":"Pela religião oficial"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('eb24851e-5792-5be7-81e9-8d4a542725de', '{"correct":"a"}'::jsonb, 'A definição está em A Política como Vocação (1919).')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('1237d8d9-163c-5719-9166-324e9226e62f', '667c99fa-af9e-55e1-a111-7045883151d5', 'multiple_choice', 'O que Michael Mann chama de poder infraestrutural?', '[{"id":"a","text":"A capacidade de o Estado penetrar o território e implementar decisões"},{"id":"b","text":"A capacidade de agir sem consultar ninguém"},{"id":"c","text":"O orçamento militar"},{"id":"d","text":"A rede elétrica nacional"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('1237d8d9-163c-5719-9166-324e9226e62f', '{"correct":"a"}'::jsonb, 'Distingue-se do poder despótico, que é a capacidade de agir sem negociar com a sociedade.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('358970f0-5886-5df3-8a18-d7578e2ca3cb', '667c99fa-af9e-55e1-a111-7045883151d5', 'true_false', 'Para Evans, autonomia sem vínculos com a sociedade e o setor produtivo é sempre a melhor combinação para promover desenvolvimento.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('358970f0-5886-5df3-8a18-d7578e2ca3cb', '{"correct":false}'::jsonb, 'Falso. Evans defende a «autonomia inserida»: coesão burocrática combinada com vínculos que permitem informação e colaboração.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('8337ba13-c921-564b-a9e6-79010d9b392a', '667c99fa-af9e-55e1-a111-7045883151d5', 'matching', 'Associe o autor à ideia:', '{"left":[{"id":"1","text":"Gramsci"},{"id":"2","text":"Tilly"},{"id":"3","text":"Dahl"}],"right":[{"id":"b","text":"A guerra fez o Estado"},{"id":"c","text":"Pluralismo e poder disperso"},{"id":"a","text":"Hegemonia"}]}'::jsonb, null, 1, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('8337ba13-c921-564b-a9e6-79010d9b392a', '{"pairs":{"1":"a","2":"b","3":"c"}}'::jsonb, 'Cada autor é referência de uma teoria diferente do Estado.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('864e1fbf-3e4c-5b4c-ab4a-8e01d6b93521', '7be62378-0762-5a0f-9e80-0646d2d7af87', 'pol8-teoria-democratica', 'Teoria democrática: competição, poliarquia, deliberação e modelos de democracia', array['Comparar concepções procedimental, poliárquica, deliberativa e participativa','Distinguir democracia majoritária e consensual em Lijphart','Avaliar a qualidade de uma democracia com critérios explícitos']::text[], '{}'::text[], '## Democracia: um conceito disputado
+
+Concordamos que democracia é `governo do povo`, mas divergimos sobre **o que isso exige**: eleições competitivas? participação ampla? deliberação? igualdade social? Eis as principais concepções.
+
+### Concepção procedimental (competitiva)
+
+**Joseph Schumpeter** (*Capitalismo, Socialismo e Democracia*, 1942) define democracia como o **arranjo institucional em que indivíduos adquirem poder de decidir por meio da luta competitiva pelo voto**. O povo escolhe governantes e pode destituí-los; não governa diretamente. **Adam Przeworski** resume: democracia é um sistema em que **partidos perdem eleições**, isto é, a **incerteza institucionalizada** de resultados com **regras aceitas**. Críticos: a definição pode ser `mínima` demais.
+
+### Poliarquia (Dahl)
+
+**Robert Dahl** (*Poliarquia*, 1971) usa duas dimensões: **contestação pública** (liberdade de oposição) e **inclusão/participação**. Lista condições institucionais: funcionários eleitos, eleições livres e justas, sufrágio inclusivo, direito de concorrer, liberdade de expressão, **fontes alternativas de informação**, liberdade de associação. Poliarquias são regimes reais **próximos** do ideal democrático.
+
+### Democracia participativa
+
+**Carole Pateman** (1970) argumenta que a participação em diferentes esferas (trabalho, comunidade) **educa** cidadãos e fortalece a democracia. Experiências como **orçamentos participativos** e **conselhos** são estudadas empiricamente, com resultados variados e dependentes de desenho institucional e vontade política.
+
+### Democracia deliberativa
+
+**Habermas** e outros propõem que a legitimidade vem da **troca pública de razões** entre cidadãos livres e iguais, e não só da agregação de preferências. Assembleias de cidadãos sorteados (minipúblicos) são experiências concretas. Críticas: exigem tempo e informação, e podem favorecer quem tem mais capital cultural; defensores respondem com desenhos institucionais que mitigam essas assimetrias.
+
+### Agonismo
+
+**Chantal Mouffe** sustenta que o conflito político é **inevitável**: a democracia deve transformar **antagonismo** (inimigos) em **agonismo** (adversários que respeitam as regras comuns).
+
+## Padrões de democracia (Lijphart)
+
+**Arend Lijphart** (*Modelos de Democracia*) compara democracias em duas dimensões:
+
+- **Modelo majoritário:** poder concentrado na maioria (governos de partido único, sistema distrital, executivo dominante).
+- **Modelo consensual:** poder compartilhado (coalizões, proporcionalidade, federalismo, bancos centrais independentes).
+
+Em sociedades **muito divididas** (étnica, religiosa), o **consociativismo** busca estabilidade por meio de grandes coalizões, vetos mútuos e autonomia de segmentos. Lijphart argumenta que democracias consensuais tendem a ter melhor desempenho em representação inclusiva, embora haja debate sobre eficiência e responsabilização.
+
+## Qualidade da democracia
+
+Indicadores usados em pesquisa: **liberdades civis e políticas**, **estado de direito**, **competição eleitoral**, **participação**, **responsividade**, **prestação de contas** e **igualdade política**. Cada índice faz escolhas metodológicas; sempre cite a fonte e o critério.
+
+## Democracia e desigualdade
+
+Debate persistente: a democracia reduz desigualdades? Há evidência de efeito em alguns contextos (expansão de serviços públicos), mas também de **captura** por grupos com mais recursos. **Amartya Sen** sustenta que a democracia tem **valor intrínseco, instrumental e construtivo** (permite debater e formar valores), e menciona a relação entre liberdade de imprensa e prevenção de fomes.', null, 'Escolha duas democracias (por exemplo, Reino Unido e Suíça, ou Brasil e Alemanha) e classifique cada uma nas dimensões majoritária/consensual com três indicadores observáveis (sistema eleitoral, número de partidos, federalismo). Registre as fontes.', 'Há concepções procedimental, poliárquica, participativa, deliberativa e agonista de democracia, cada uma com críticas. Lijphart distingue modelos majoritário e consensual. A qualidade da democracia se avalia por critérios explícitos, com fontes e metodologia.', 20, 2, '[{"title":"Schumpeter, J. — Capitalismo, Socialismo e Democracia (Unesp)"},{"title":"Dahl, R. — Poliarquia: Participação e Oposição (Edusp)"},{"title":"Przeworski, A. — Democracy and the Market (Cambridge University Press)"},{"title":"Pateman, C. — Participation and Democratic Theory (Cambridge University Press)"},{"title":"Habermas, J. — Direito e Democracia: entre facticidade e validade (Tempo Brasileiro)"},{"title":"Lijphart, A. — Modelos de Democracia (Civilização Brasileira)"},{"title":"Sen, A. — Desenvolvimento como Liberdade (Companhia das Letras)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('0bf5ad28-671b-535b-bb3d-d7f2b3b9c49f', '864e1fbf-3e4c-5b4c-ab4a-8e01d6b93521', 'multiple_choice', 'Como Przeworski resume a democracia?', '[{"id":"a","text":"Sistema em que partidos perdem eleições"},{"id":"b","text":"Regime sem oposição"},{"id":"c","text":"Governo de especialistas"},{"id":"d","text":"Poder do mais forte"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('0bf5ad28-671b-535b-bb3d-d7f2b3b9c49f', '{"correct":"a"}'::jsonb, 'A incerteza institucionalizada dos resultados é traço central.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('58793f9d-9ef6-516d-8d7f-d85567720f79', '864e1fbf-3e4c-5b4c-ab4a-8e01d6b93521', 'multiple_choice', 'Quais são as duas dimensões da poliarquia de Dahl?', '[{"id":"a","text":"Contestação pública e inclusão/participação"},{"id":"b","text":"Liberdade e propriedade"},{"id":"c","text":"Federalismo e unitarismo"},{"id":"d","text":"Direita e esquerda"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('58793f9d-9ef6-516d-8d7f-d85567720f79', '{"correct":"a"}'::jsonb, 'Poliarquias combinam alta contestação e ampla participação.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('300ffaa2-42dc-53b7-b27c-c679b11da89b', '864e1fbf-3e4c-5b4c-ab4a-8e01d6b93521', 'true_false', 'Para Lijphart, o modelo consensual de democracia concentra o poder na maioria governante.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('300ffaa2-42dc-53b7-b27c-c679b11da89b', '{"correct":false}'::jsonb, 'Falso. O modelo consensual compartilha o poder (coalizões, proporcionalidade, federalismo); o majoritário o concentra.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('430b6ba8-61cb-5502-861c-ba51c2deeaf0', '864e1fbf-3e4c-5b4c-ab4a-8e01d6b93521', 'open_response', 'Compare a concepção procedimental (Schumpeter/Przeworski) e a deliberativa (Habermas): o que cada uma enfatiza, qual crítica recebe e que evidência ajudaria a avaliá-las.', null, '["Descreve cada concepção fielmente","Apresenta uma crítica a cada uma","Indica evidência empírica possível","Mantém neutralidade"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('430b6ba8-61cb-5502-861c-ba51c2deeaf0', '{"model_answer":"A concepção procedimental enfatiza eleições competitivas e a possibilidade de remover governantes; é criticada como minimalista. A deliberativa enfatiza a troca pública de razões como fonte de legitimidade; é criticada por exigir tempo e informação e poder reproduzir desigualdades. Evidências: pesquisas sobre minipúblicos, qualidade da participação e efeitos sobre decisões e confiança, além da comparação entre países com diferentes desenhos institucionais.","criteria":["Descreve cada concepção fielmente","Apresenta uma crítica a cada uma","Indica evidência empírica possível","Mantém neutralidade"]}'::jsonb, 'A concepção procedimental enfatiza eleições competitivas e a possibilidade de remover governantes; é criticada como minimalista. A deliberativa enfatiza a troca pública de razões como fonte de legitimidade; é criticada por exigir tempo e informação e poder reproduzir desigualdades. Evidências: pesquisas sobre minipúblicos, qualidade da participação e efeitos sobre decisões e confiança, além da comparação entre países com diferentes desenhos institucionais.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('d7ef5214-9d6d-52d6-be22-564602646174', 'c5cf8206-8d19-57bc-a0ad-d41330019d65', '9dbb3354-1d71-5a4e-8ecb-1835c153d78f', 'Instituições e sistemas comparados', null, 2)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('90a45865-9e7c-59b4-997c-47ceb9f780cf', 'd7ef5214-9d6d-52d6-be22-564602646174', 'pol8-institucionalismos', 'Institucionalismos: histórico, de escolha racional e sociológico', array['Explicar os três novos institucionalismos','Aplicar conceitos como dependência de trajetória e conjunturas críticas','Distinguir instituições inclusivas e extrativas']::text[], '{}'::text[], '## O que são instituições
+
+**Instituições** são regras, formais e informais, que estruturam a interação social e política (**Douglass North**: `regras do jogo`). Incluem constituições, leis eleitorais, regras partidárias, costumes e normas. Explicam por que escolhas individuais agregam resultados coletivos.
+
+## Os três novos institucionalismos (Hall e Taylor)
+
+### 1. Institucionalismo histórico
+
+Enfatiza o **tempo** e as **trajetórias**. Conceitos:
+
+- **Dependência de trajetória (*path dependence*):** escolhas iniciais criam **retornos crescentes**, tornando mudanças futuras mais custosas (**Paul Pierson**, 2000). Exemplo: sistemas de previdência criados em um período condicionam reformas posteriores.
+- **Conjunturas críticas:** momentos em que escolhas têm efeitos duradouros (como pós-guerras ou crises).
+- **Mudança gradual:** instituições podem mudar por **conversão**, **camadas** e **deriva** sem ruptura formal.
+
+### 2. Institucionalismo da escolha racional
+
+Atores com **preferências** buscam maximizar benefícios sob **regras**; instituições reduzem custos de transação e resolvem problemas de ação coletiva. Instrumentos: teoria dos jogos, **atores com poder de veto** (Tsebelis), modelos de agenda. **Elinor Ostrom** (*Governing the Commons*, 1990, Nobel de 2009) mostrou, com estudos de caso, que comunidades podem gerir recursos comuns **sem** privatização nem controle estatal, quando há regras claras, monitoramento, sanções graduais e participação dos usuários.
+
+### 3. Institucionalismo sociológico
+
+Instituições incluem **normas, símbolos e esquemas cognitivos**; atores seguem a **lógica da adequação** (o que é apropriado nesta situação?), não apenas a lógica de consequências. Explica **isomorfismo institucional** (organizações tendem a se parecer por imitação e pressão normativa).
+
+## Instituições inclusivas e extrativas
+
+**Acemoglu e Robinson** (*Por que as Nações Fracassam*, 2012) defendem que instituições **inclusivas** (direitos de propriedade amplos, Estado de Direito, concorrência política) favorecem prosperidade, enquanto as **extrativas** concentram poder e riqueza em poucos. Há críticas sobre simplificação histórica e dificuldade de testar a causalidade, mas o trabalho estimulou ampla pesquisa.
+
+## Mudança institucional
+
+Fatores: **crises**, **choques externos**, **empreendedores institucionais**, **coalizões reformistas**, **aprendizado** e **mudança de ideias**. A literatura discute por que instituições formais iguais produzem resultados diferentes: **instituições informais**, **capacidades** e **contexto** importam.
+
+## Aplicando às três lentes: a reforma da previdência
+
+- **Histórico:** o desenho anterior condicionou os custos e as resistências à reforma.
+- **Escolha racional:** quais atores têm veto e quais ganham ou perdem em cada proposta?
+- **Sociológico:** que normas e expectativas de aposentadoria moldaram a percepção de justiça?
+
+Cada lente produz perguntas diferentes e evidências diferentes.', null, 'Escolha uma instituição brasileira (por exemplo, o voto obrigatório, o Supremo, o SUS). Escreva uma pergunta de pesquisa para cada um dos três institucionalismos e indique que fontes ou dados usaria.', 'O institucionalismo histórico destaca trajetória, conjunturas críticas e mudança gradual; o de escolha racional, incentivos, vetos e ação coletiva (Ostrom); o sociológico, normas e lógica da adequação. Acemoglu e Robinson contrastam instituições inclusivas e extrativas.', 18, 1, '[{"title":"Hall, P.; Taylor, R. — As três versões do neo-institucionalismo (Lua Nova, 2003)"},{"title":"Pierson, P. — Increasing Returns, Path Dependence, and the Study of Politics (American Political Science Review, 2000)"},{"title":"Ostrom, E. — Governing the Commons (Cambridge University Press)"},{"title":"Acemoglu, D.; Robinson, J. — Por que as Nações Fracassam (Elsevier)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('2f2e6f62-7d73-505c-83c6-7d52c45a38e6', '90a45865-9e7c-59b4-997c-47ceb9f780cf', 'multiple_choice', 'O que é dependência de trajetória (path dependence)?', '[{"id":"a","text":"Escolhas iniciais criam retornos crescentes e tornam a mudança posterior mais custosa"},{"id":"b","text":"A obrigatoriedade de seguir sempre a lei"},{"id":"c","text":"A impossibilidade de reformas"},{"id":"d","text":"A simples passagem do tempo"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('2f2e6f62-7d73-505c-83c6-7d52c45a38e6', '{"correct":"a"}'::jsonb, 'A ideia é de Pierson (2000) e relaciona-se a custos de mudar de trajetória.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('f6c1c03f-fceb-5d37-8b10-e73f7ae5451d', '90a45865-9e7c-59b4-997c-47ceb9f780cf', 'multiple_choice', 'O que Elinor Ostrom mostrou sobre recursos comuns?', '[{"id":"a","text":"Que só podem ser geridos por privatização"},{"id":"b","text":"Que só podem ser geridos pelo Estado"},{"id":"c","text":"Que comunidades podem geri-los com regras claras, monitoramento e sanções graduais"},{"id":"d","text":"Que não podem ser geridos"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('f6c1c03f-fceb-5d37-8b10-e73f7ae5451d', '{"correct":"c"}'::jsonb, 'Seus estudos de caso mostraram arranjos autogeridos bem-sucedidos.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('b171f167-1174-5da4-8679-85da25528189', '90a45865-9e7c-59b4-997c-47ceb9f780cf', 'true_false', 'Instituições se limitam a regras formais escritas em leis.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('b171f167-1174-5da4-8679-85da25528189', '{"correct":false}'::jsonb, 'Falso. Incluem também normas, costumes e práticas informais.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('520db2d2-93df-50ad-9f72-d32e4eb58792', '90a45865-9e7c-59b4-997c-47ceb9f780cf', 'open_response', 'Aplique dois institucionalismos (por exemplo, histórico e de escolha racional) a um caso de reforma de uma instituição e diga que pergunta cada um priorizaria.', null, '["Descreve o caso","Aplica corretamente os dois enfoques","Formula perguntas diferentes para cada um","Aponta evidências possíveis"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('520db2d2-93df-50ad-9f72-d32e4eb58792', '{"model_answer":"No caso de uma reforma eleitoral, o enfoque histórico perguntaria como o desenho anterior e a conjuntura em que foi criado condicionaram as opções atuais. O da escolha racional perguntaria quais partidos ganham ou perdem com as novas regras e quem tem poder de veto. Evidências: documentos de criação das regras, votações nominais e simulações de resultados.","criteria":["Descreve o caso","Aplica corretamente os dois enfoques","Formula perguntas diferentes para cada um","Aponta evidências possíveis"]}'::jsonb, 'No caso de uma reforma eleitoral, o enfoque histórico perguntaria como o desenho anterior e a conjuntura em que foi criado condicionaram as opções atuais. O da escolha racional perguntaria quais partidos ganham ou perdem com as novas regras e quem tem poder de veto. Evidências: documentos de criação das regras, votações nominais e simulações de resultados.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('ed404842-6c3e-5425-9d77-fc3a64894a42', 'd7ef5214-9d6d-52d6-be22-564602646174', 'pol8-sistemas-comparados', 'Sistemas eleitorais, partidários e de governo: análise comparada', array['Explicar a lei de Duverger e suas qualificações','Calcular o número efetivo de partidos','Debater presidencialismo, parlamentarismo e semipresidencialismo']::text[], '{}'::text[], '## Sistemas eleitorais e partidários
+
+**Maurice Duverger** (1951) formulou o que ficou conhecido como **lei de Duverger**: o sistema de **maioria simples em distritos uninominais** tende ao **bipartidarismo**, e a **representação proporcional** tende ao **multipartidarismo**. A tendência é explicada por um efeito **mecânico** (partidos pequenos obtêm poucas cadeiras) e um **psicológico** (eleitores evitam o `voto perdido` e votam estrategicamente). **Gary Cox** refina a ideia: o número de candidatos competitivos depende do número de vagas e das divisões sociais. A `lei` é uma **tendência**, com muitas exceções (Índia, Canadá).
+
+### Número efetivo de partidos
+
+Medida de **Laakso e Taagepera** (1979): **N = 1 ÷ Σ(pᵢ²)**, onde pᵢ é a fração de votos (ou cadeiras) do partido i. Pondera o tamanho de cada partido.
+
+- Dois partidos iguais (50% e 50%): N = 1 ÷ (0,25 + 0,25) = 2.
+- Partidos com 50%, 30% e 20%: N = 1 ÷ (0,25 + 0,09 + 0,04) = 1 ÷ 0,38 ≈ 2,63.
+
+Um parlamento com muitos partidos pequenos tem N alto; um com dominância de poucos tem N baixo. **Sartori** (1976) propõe tipologias de sistemas partidários (partido dominante, bipartidarismo, pluralismo moderado e polarizado, atomizado), que levam em conta a **distância ideológica**, além do número.
+
+## Sistemas de governo
+
+- **Presidencialismo:** chefe de governo eleito separadamente do legislativo, com mandato fixo.
+- **Parlamentarismo:** governo depende da confiança do parlamento; pode cair por voto de desconfiança.
+- **Semipresidencialismo:** presidente eleito diretamente e primeiro-ministro responsável perante o parlamento.
+
+### O debate
+
+**Juan Linz** (1990), em `Os perigos do presidencialismo`, argumentou que o presidencialismo cria **legitimidade dual** (presidente e legislativo, ambos eleitos) e **rigidez** (mandatos fixos), aumentando risco de impasses e quebras democráticas. Estudos posteriores relativizaram a tese: **Scott Mainwaring e Matthew Shugart** destacam que o resultado depende da combinação com o sistema partidário e dos poderes constitucionais do presidente; **José Antônio Cheibub** (2007) mostra que o risco maior está em contextos de **ditaduras prévias** e fatores econômicos, e que o presidencialismo com coalizões pode funcionar. O **presidencialismo de coalizão brasileiro** é caso estudado: o presidente forma coalizões multipartidárias, usa poderes de agenda (MPs, urgência) e distribui cargos e recursos.
+
+## Fatores que moldam a competição
+
+Além de fórmula eleitoral: **magnitude do distrito**, **cláusulas de barreira**, **financiamento**, **federalismo**, **clivagens sociais** (classe, religião, etnia, região) e **tecnologia de comunicação**.
+
+## Perguntas de pesquisa comparada
+
+- Como a mudança do sistema eleitoral afetou o número efetivo de partidos?
+- Sistemas proporcionais produzem maior representação de minorias? Com que custos para a governabilidade?
+- Em que condições o presidencialismo é estável?
+
+## Cuidados metodológicos
+
+Comparações entre países exigem **cuidado com casos** (poucos casos, muitas variáveis), **conceitos equivalentes** (o que é `partido`?) e **inferência causal** (instituições e sociedade se influenciam).', null, 'Pesquise a distribuição de votos para a Câmara dos Deputados em uma eleição e calcule o número efetivo de partidos (por votos ou cadeiras). Compare com o de outro país escolhido. Escreva duas hipóteses para a diferença.', 'A lei de Duverger indica tendências entre sistema eleitoral e número de partidos; o número efetivo (N = 1/Σp²) mede a fragmentação. Linz criticou o presidencialismo, mas a literatura posterior destaca outros fatores. O presidencialismo de coalizão é um caso estudado.', 20, 2, '[{"title":"Duverger, M. — Os Partidos Políticos (Zahar)"},{"title":"Laakso, M.; Taagepera, R. — Effective Number of Parties (Comparative Political Studies, 1979)"},{"title":"Sartori, G. — Partidos e Sistemas Partidários (Zahar)"},{"title":"Linz, J. — The Perils of Presidentialism (Journal of Democracy, 1990)"},{"title":"Cheibub, J. A. — Presidentialism, Parliamentarism, and Democracy (Cambridge University Press)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('296063b1-98ab-5b3c-80e3-fd82a445d67c', 'ed404842-6c3e-5425-9d77-fc3a64894a42', 'problem_solving', 'Em uma eleição, três partidos obtiveram 50%, 30% e 20% dos votos. Qual o número efetivo de partidos (N = 1/Σp²), com duas casas decimais?', null, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('296063b1-98ab-5b3c-80e3-fd82a445d67c', '{"accepted":["2.63"],"numeric":true,"tolerance":0.02}'::jsonb, 'Σp² = 0,25 + 0,09 + 0,04 = 0,38; N = 1/0,38 ≈ 2,63.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('21b61069-7bf2-541b-9a76-e1136845749b', 'ed404842-6c3e-5425-9d77-fc3a64894a42', 'multiple_choice', 'O que afirma a lei de Duverger?', '[{"id":"a","text":"Maioria simples em distritos uninominais tende ao bipartidarismo e a proporcional, ao multipartidarismo"},{"id":"b","text":"Eleições nunca influenciam o número de partidos"},{"id":"c","text":"Todos os sistemas tendem ao partido único"},{"id":"d","text":"A proporcional sempre leva ao bipartidarismo"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('21b61069-7bf2-541b-9a76-e1136845749b', '{"correct":"a"}'::jsonb, 'É uma tendência, com exceções, explicada por efeitos mecânico e psicológico.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('be704fa2-962e-5782-8d24-712459f52310', 'ed404842-6c3e-5425-9d77-fc3a64894a42', 'true_false', 'Linz argumentou que o presidencialismo cria legitimidade dual e rigidez, aumentando riscos de impasses.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('be704fa2-962e-5782-8d24-712459f52310', '{"correct":true}'::jsonb, 'Verdadeiro. A tese é discutida por Mainwaring, Shugart, Cheibub e outros, que apontam outros fatores.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('ebf0c474-6078-552f-94ae-5e54b11e9a0e', 'ed404842-6c3e-5425-9d77-fc3a64894a42', 'open_response', 'Escolha um dos debates (Duverger ou Linz) e apresente a tese, uma crítica baseada em evidências e uma pergunta de pesquisa derivada.', null, '["Descreve a tese corretamente","Apresenta crítica ou qualificação","Formula pergunta de pesquisa","Indica dados ou métodos"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('ebf0c474-6078-552f-94ae-5e54b11e9a0e', '{"model_answer":"Tese: o presidencialismo, por criar duas fontes de legitimidade e mandatos fixos, tende a gerar impasses e crises. Qualificação: estudos posteriores apontam que o desenho partidário e os poderes constitucionais do presidente, e não só o sistema de governo, afetam a estabilidade. Pergunta: em que medida a formação de coalizões reduz o risco de impasses em presidencialismos multipartidários? Dados: composição de gabinetes, apoio legislativo e episódios de crise em amostras comparadas.","criteria":["Descreve a tese corretamente","Apresenta crítica ou qualificação","Formula pergunta de pesquisa","Indica dados ou métodos"]}'::jsonb, 'Tese: o presidencialismo, por criar duas fontes de legitimidade e mandatos fixos, tende a gerar impasses e crises. Qualificação: estudos posteriores apontam que o desenho partidário e os poderes constitucionais do presidente, e não só o sistema de governo, afetam a estabilidade. Pergunta: em que medida a formação de coalizões reduz o risco de impasses em presidencialismos multipartidários? Dados: composição de gabinetes, apoio legislativo e episódios de crise em amostras comparadas.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('0ea1139e-05a0-54da-933e-eb02ca69e0e9', 'c5cf8206-8d19-57bc-a0ad-d41330019d65', '9dbb3354-1d71-5a4e-8ecb-1835c153d78f', 'Teoria política contemporânea', null, 3)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('af64f115-f410-5aad-bf4b-dfeedb9b3bfb', '0ea1139e-05a0-54da-933e-eb02ca69e0e9', 'pol8-justica-liberdade', 'Justiça, liberdade e reconhecimento: Rawls, Nozick, comunitaristas, Sen, Fraser e o republicanismo', array['Explicar a teoria da justiça de Rawls e as principais críticas','Distinguir liberdade negativa, positiva e como não dominação','Comparar paradigmas de justiça distributiva e de reconhecimento']::text[], '{}'::text[], '## Rawls: justiça como equidade
+
+**John Rawls** (*Uma Teoria da Justiça*, 1971) propõe um experimento: as regras básicas da sociedade seriam justas se escolhidas por pessoas racionais sob o **véu da ignorância**, sem saber sua classe, talentos, gênero, religião ou concepção de bem. Ele argumenta que escolheriam dois princípios:
+
+1. **Liberdades básicas iguais** para todos.
+2. **Igualdade equitativa de oportunidades** e o **princípio da diferença**: desigualdades só se justificam se beneficiarem os **menos favorecidos**.
+
+### Críticas e debates
+
+- **Nozick** (1974): o foco em padrões de distribuição desrespeita a **titularidade** (direito sobre o que se adquiriu justamente); tributar a renda seria semelhante a trabalho forçado, segundo ele. Rawlsianos respondem que a propriedade é um arranjo institucional definido por regras coletivas.
+- **Comunitaristas** (**Sandel**, **Taylor**, **Walzer**, **MacIntyre**): o `eu` desvinculado de Rawls ignora que identidades são formadas em comunidades; justiça depende de significados compartilhados. Rawls respondeu em *Liberalismo Político* (1993) com a ideia de **consenso sobreposto** entre doutrinas razoáveis.
+- **Sen** (*A Ideia de Justiça*, 2009): em vez de buscar instituições perfeitamente justas (abordagem `transcendental`), compare **arranjos concretos** para reduzir injustiças manifestas. Propõe a **abordagem das capacidades**: avaliar o que as pessoas são realmente capazes de ser e fazer (**Martha Nussbaum** desenvolve uma lista de capacidades).
+
+## Três concepções de liberdade
+
+**Isaiah Berlin** (1958) distingue:
+
+- **Liberdade negativa:** ausência de **interferência** externa; `livre de`.
+- **Liberdade positiva:** capacidade de **autodeterminação**; `livre para`. Berlin alerta que, em algumas versões, ela pode justificar coerção em nome da `verdadeira vontade` das pessoas; defensores respondem que condições materiais e educacionais ampliam a liberdade efetiva.
+- **Liberdade como não dominação** (**Philip Pettit**, republicanismo): ser livre é **não estar sujeito à vontade arbitrária** de outrem, mesmo que não haja interferência efetiva (o escravo de um senhor benevolente continua dominado).
+
+## Redistribuição e reconhecimento
+
+**Nancy Fraser** e **Axel Honneth** debatem se as injustiças são de **má distribuição** (econômica) ou de **falta de reconhecimento** (status, identidade). **Iris Marion Young** (1990) sustenta que a justiça deve olhar para **dominação e opressão** de grupos, e não só para a distribuição de bens. Fraser propõe uma teoria bidimensional, com **representação** como terceira dimensão (quem tem voz nas decisões).
+
+## Justiça global
+
+Os princípios de justiça se aplicam apenas dentro de Estados, ou também entre eles? **Peter Singer** argumenta que ricos têm deveres de ajuda a pobres no exterior; **Rawls** (*O Direito dos Povos*) defende deveres de assistência, mas não distribuição global igualitária; **Thomas Pogge** destaca deveres negativos ligados a instituições globais injustas. Debate aberto.
+
+## Como usar essas teorias
+
+São **lentes normativas**, não fórmulas. Podem esclarecer o que está em jogo em debates como impostos, cotas, saúde, educação e migração. Evite concluir apenas porque uma teoria `dá` a resposta: examine premissas, consequências e objeções.', null, 'Escolha uma política (por exemplo, cotas em universidades ou renda básica). Escreva um parágrafo defendendo-a segundo Rawls e outro criticando-a segundo Nozick; depois um terceiro com a perspectiva de Fraser sobre redistribuição e reconhecimento. Indique qual premissa de cada autor pesa mais no argumento.', 'Rawls justifica princípios de justiça pelo véu da ignorância; Nozick, comunitaristas, Sen, Fraser, Young e Pettit oferecem críticas e alternativas (titularidade, comunidade, capacidades, reconhecimento, não dominação). Berlin distingue liberdade negativa e positiva. Teorias são lentes normativas.', 22, 1, '[{"title":"Rawls, J. — Uma Teoria da Justiça (Martins Fontes)"},{"title":"Nozick, R. — Anarquia, Estado e Utopia (Zahar)"},{"title":"Sandel, M. — O Liberalismo e os Limites da Justiça (Fundação Calouste Gulbenkian)"},{"title":"Berlin, I. — Dois Conceitos de Liberdade (1958)"},{"title":"Sen, A. — Desenvolvimento como Liberdade (Companhia das Letras)"},{"title":"Fraser, N.; Honneth, A. — Redistribuição ou Reconhecimento? (Verso)"},{"title":"Young, I. M. — Justice and the Politics of Difference (Princeton University Press)"},{"title":"Pettit, P. — Republicanismo: uma teoria sobre a liberdade e o governo (Loyola)"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('5a4d5c8c-2fdf-55fb-a291-1c4506595fcc', 'af64f115-f410-5aad-bf4b-dfeedb9b3bfb', 'multiple_choice', 'O que é o véu da ignorância em Rawls?', '[{"id":"a","text":"Condição em que as partes escolhem princípios de justiça sem conhecer sua posição social, talentos ou concepção de bem"},{"id":"b","text":"Censura de informações públicas"},{"id":"c","text":"Um tipo de voto secreto"},{"id":"d","text":"Falta de educação"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('5a4d5c8c-2fdf-55fb-a291-1c4506595fcc', '{"correct":"a"}'::jsonb, 'O artifício serve para garantir imparcialidade na escolha dos princípios.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('31cf5142-576a-5390-ac04-5858c7d9619c', 'af64f115-f410-5aad-bf4b-dfeedb9b3bfb', 'multiple_choice', 'Segundo o princípio da diferença, desigualdades são aceitáveis quando:', '[{"id":"a","text":"Beneficiam os menos favorecidos"},{"id":"b","text":"São herdadas"},{"id":"c","text":"Beneficiam a maioria"},{"id":"d","text":"São pequenas"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('31cf5142-576a-5390-ac04-5858c7d9619c', '{"correct":"a"}'::jsonb, 'Esse é o segundo princípio de Rawls, combinado à igualdade equitativa de oportunidades.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('5cf8b221-2c16-5c86-b6b0-3c255d1ba67c', 'af64f115-f410-5aad-bf4b-dfeedb9b3bfb', 'true_false', 'Para Pettit, ser livre significa apenas não sofrer interferência efetiva, mesmo sob a vontade arbitrária de alguém.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('5cf8b221-2c16-5c86-b6b0-3c255d1ba67c', '{"correct":false}'::jsonb, 'Falso. Na liberdade como não dominação, estar sujeito à vontade arbitrária de outro já a compromete, mesmo sem interferência.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('1fde92f6-694f-55c3-a71f-00b1af70509d', 'af64f115-f410-5aad-bf4b-dfeedb9b3bfb', 'matching', 'Associe o autor à ideia:', '{"left":[{"id":"1","text":"Nozick"},{"id":"2","text":"Sen"},{"id":"3","text":"Fraser"}],"right":[{"id":"b","text":"Abordagem das capacidades"},{"id":"c","text":"Redistribuição, reconhecimento e representação"},{"id":"a","text":"Titularidade e Estado mínimo"}]}'::jsonb, null, 1, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('1fde92f6-694f-55c3-a71f-00b1af70509d', '{"pairs":{"1":"a","2":"b","3":"c"}}'::jsonb, 'Cada autor oferece um paradigma diferente de justiça.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_units (id, course_id, title, description, display_order) values ('bd4d12db-f814-579d-85e8-00cec9769178', 'c5cf8206-8d19-57bc-a0ad-d41330019d65', 'Prática avançada: governança, constituição e pesquisa', 'Administração pública, jurisdição constitucional e métodos de pesquisa.', 2)
+on conflict (id) do update set title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('038db1b4-065f-55e5-a903-a994c814580d', 'c5cf8206-8d19-57bc-a0ad-d41330019d65', 'bd4d12db-f814-579d-85e8-00cec9769178', 'Governança, integridade e jurisdição constitucional', null, 1)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('b06ed8ec-944e-542c-9668-7e75d48dce97', '038db1b4-065f-55e5-a903-a994c814580d', 'pol8-administracao-publica', 'Administração pública, accountability e integridade', array['Comparar modelos de administração pública (patrimonialista, burocrático, gerencial)','Distinguir accountability vertical, horizontal e social','Descrever instrumentos brasileiros de integridade e controle']::text[], '{}'::text[], '## Modelos de administração
+
+- **Patrimonialista:** o Estado é tratado como extensão do patrimônio do governante; favorecimentos pessoais, ausência de distinção entre público e privado.
+- **Burocrático (Weber):** regras impessoais, hierarquia, mérito e profissionalização; busca combater o patrimonialismo. Pode se tornar **rígido** e voltado a processos, não a resultados.
+- **Gerencial / Nova Gestão Pública:** foco em **resultados**, eficiência, metas, contratos de gestão e participação do setor privado e social na provisão de serviços. No Brasil, o **Plano Diretor da Reforma do Aparelho do Estado (1995)** e a **Emenda Constitucional 19/1998** introduziram o princípio da **eficiência** e instrumentos gerenciais. Críticos apontam o risco de reduzir a administração a indicadores e de enfraquecer carreiras; defensores destacam ganhos de desempenho e transparência.
+- **Governança colaborativa / pública:** redes entre Estado, sociedade e mercado, com ênfase em coordenação e legitimidade.
+
+Na prática, os modelos **coexistem** em um mesmo país.
+
+## Burocracia de nível de rua
+
+**Michael Lipsky** mostra que professores, policiais, médicos e assistentes sociais **decidem na ponta** como aplicar normas com poucos recursos e muita discricionariedade. Isso significa que a **implementação** reescreve a política e que a qualidade do serviço depende da capacidade e das condições de trabalho dessas pessoas.
+
+## Accountability
+
+**Guillermo O''Donnell** distingue:
+
+- **Vertical:** eleitores controlam governantes (eleições).
+- **Horizontal:** instituições estatais controlam umas às outras (Legislativo, Tribunais de Contas, Judiciário, Ministério Público, controladorias).
+- **Social:** imprensa, organizações civis e cidadãos monitoram e denunciam.
+
+Condições: **informação** (transparência), **justificação** (respostas) e **sanção** (consequências). Falhas em qualquer uma enfraquecem o controle.
+
+## Controle e integridade no Brasil
+
+- **Tribunais de Contas** (TCU e tribunais estaduais) e controladorias (CGU) fiscalizam contas e contratos.
+- **Lei de Acesso à Informação** (12.527/2011) e portais de transparência.
+- **Nova Lei de Licitações (Lei 14.133/2021):** disciplina contratações com ênfase em planejamento, gestão de riscos e transparência, incluindo o Portal Nacional de Contratações Públicas.
+- **Lei Anticorrupção (12.846/2013):** responsabiliza **pessoas jurídicas** por atos contra a administração pública, com acordos de leniência e programas de integridade (*compliance*).
+- **Lei de Improbidade Administrativa (8.429/1992)**, alterada pela **Lei 14.230/2021**, que passou a exigir, em regra, **dolo** (intenção) para a configuração de improbidade, tema debatido entre quem vê proteção a gestores de boa-fé e quem teme enfraquecimento do combate à corrupção.
+- **Conflito de interesses (Lei 12.813/2013):** regras para ocupantes de cargos federais.
+
+## Medir a corrupção
+
+O **Índice de Percepção da Corrupção** (Transparência Internacional) usa **percepções** de especialistas e empresários, não medidas diretas; é útil como indicador comparativo, mas tem limites metodológicos (percepção, escolha de fontes). Outras abordagens: **auditorias aleatórias** de recursos públicos, **dados de contratos** e **experimentos**.
+
+## Capacidades e reforma
+
+Reformas administrativas exigem **capacidades técnicas, coordenação federativa e legitimidade**. Debates atuais: **carreiras e estabilidade**, **remuneração**, **governo digital**, **compras públicas**, **avaliação de desempenho** e **participação social**. A boa análise distingue **diagnóstico**, **instrumento** e **efeitos esperados**, e evita atribuir problemas apenas a um modelo.', null, 'Escolha um órgão público e mapeie: sua função, os mecanismos de accountability vertical, horizontal e social existentes, o acesso a dados (transparência) e um exemplo de decisão de nível de rua. Aponte um ponto fraco e uma recomendação.', 'Modelos patrimonialista, burocrático e gerencial coexistem. A implementação depende da burocracia de nível de rua. Accountability tem dimensões vertical, horizontal e social e exige informação, justificação e sanção. O Brasil conta com Tribunais de Contas, CGU, Lei de Licitações, Lei Anticorrupção e Lei de Improbidade.', 20, 1, '[{"title":"Brasil — Plano Diretor da Reforma do Aparelho do Estado (1995)"},{"title":"Lipsky, M. — Street-Level Bureaucracy (Russell Sage Foundation)"},{"title":"O’Donnell, G. — Accountability horizontal e novas poliarquias (Lua Nova, 1998)"},{"title":"Lei nº 14.133/2021 — Nova Lei de Licitações e Contratos","url":"https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"},{"title":"Lei nº 12.846/2013 — Lei Anticorrupção","url":"https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12846.htm"},{"title":"Lei nº 8.429/1992 — Improbidade administrativa (alterada pela Lei nº 14.230/2021)","url":"https://www.planalto.gov.br/ccivil_03/leis/l8429.htm"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('db9ad2a1-2fcf-5fbc-8f4a-a8d0a2e63161', 'b06ed8ec-944e-542c-9668-7e75d48dce97', 'multiple_choice', 'O que é accountability horizontal, segundo O’Donnell?', '[{"id":"a","text":"Controle exercido pelos eleitores nas urnas"},{"id":"b","text":"Controle mútuo entre instituições estatais"},{"id":"c","text":"Controle da imprensa"},{"id":"d","text":"Controle por organizações internacionais"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('db9ad2a1-2fcf-5fbc-8f4a-a8d0a2e63161', '{"correct":"b"}'::jsonb, 'Refere-se à fiscalização entre agências e poderes do Estado, como tribunais de contas e Judiciário.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('f6ce6fbd-7426-5a52-bec8-3d6ef6c11af4', 'b06ed8ec-944e-542c-9668-7e75d48dce97', 'multiple_choice', 'Qual lei brasileira responsabiliza pessoas jurídicas por atos contra a administração pública?', '[{"id":"a","text":"Lei 12.846/2013 (Lei Anticorrupção)"},{"id":"b","text":"Lei 8.112/1990"},{"id":"c","text":"Lei 9.868/1999"},{"id":"d","text":"Lei 13.303/2016"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('f6ce6fbd-7426-5a52-bec8-3d6ef6c11af4', '{"correct":"a"}'::jsonb, 'A Lei Anticorrupção prevê responsabilização objetiva da pessoa jurídica, acordos de leniência e programas de integridade.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('d8250728-7abd-5e91-92af-3a646d85dd74', 'b06ed8ec-944e-542c-9668-7e75d48dce97', 'true_false', 'Para Lipsky, a implementação de uma política independe das decisões de quem atua na ponta, como professores e policiais.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('d8250728-7abd-5e91-92af-3a646d85dd74', '{"correct":false}'::jsonb, 'Falso. Os burocratas de nível de rua exercem discricionariedade que molda a política na prática.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('9167c093-a934-533a-8ce9-c479f3c3171b', 'b06ed8ec-944e-542c-9668-7e75d48dce97', 'case_study', 'Discuta, em sua melhor versão, a mudança que a Lei 14.230/2021 trouxe à improbidade administrativa (exigência de dolo): um argumento a favor e um argumento crítico, e que dados ajudariam a avaliar seus efeitos.', null, '["Descreve a mudança corretamente","Apresenta um argumento favorável","Apresenta um argumento crítico","Indica dados avaliáveis"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('9167c093-a934-533a-8ce9-c479f3c3171b', '{"model_answer":"A mudança passou a exigir, em regra, dolo para caracterizar improbidade. A favor: protege gestores de boa-fé de punições por meros erros e evita o chamado «apagão das canetas». Crítica: pode dificultar a responsabilização em casos de negligência grave e enfraquecer o combate à corrupção. Dados úteis: número e resultado de ações antes e depois da lei, taxa de condenações e tempo de tramitação.","criteria":["Descreve a mudança corretamente","Apresenta um argumento favorável","Apresenta um argumento crítico","Indica dados avaliáveis"]}'::jsonb, 'A mudança passou a exigir, em regra, dolo para caracterizar improbidade. A favor: protege gestores de boa-fé de punições por meros erros e evita o chamado «apagão das canetas». Crítica: pode dificultar a responsabilização em casos de negligência grave e enfraquecer o combate à corrupção. Dados úteis: número e resultado de ações antes e depois da lei, taxa de condenações e tempo de tramitação.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('275b41b5-66f5-51d8-bee6-df88decfe584', '038db1b4-065f-55e5-a903-a994c814580d', 'pol8-constitucionalismo', 'Constitucionalismo avançado: jurisdição constitucional, ponderação e democracia', array['Explicar a origem e as críticas ao controle de constitucionalidade','Distinguir regras e princípios e a técnica da ponderação','Analisar um caso com critérios jurídicos e políticos explícitos']::text[], '{}'::text[], '## Constitucionalismo
+
+**Constitucionalismo** é a ideia de que o poder deve ser **limitado por uma constituição** com normas superiores, direitos e separação de poderes. Distingue-se **poder constituinte originário** (que funda a ordem, teorizado por **Sieyès**) de **poder constituinte derivado** (que reforma dentro dos limites da constituição, como o poder de emenda sujeito a cláusulas pétreas).
+
+## Origem do controle de constitucionalidade
+
+- **Marbury v. Madison (EUA, 1803):** a Suprema Corte afirmou que cabe ao Judiciário declarar a nulidade de leis contrárias à Constituição. É o marco do **controle difuso**.
+- **Hans Kelsen** (Constituição da Áustria, 1920): propôs um **tribunal constitucional** especializado, com controle **concentrado** e abstrato. Seu modelo influenciou a Europa. O Brasil combina os dois.
+
+### A dificuldade contramajoritária
+
+**Alexander Bickel** (1962) destacou o paradoxo: juízes **não eleitos** podem invalidar decisões de representantes eleitos. Respostas principais:
+
+- **Proteção de direitos e das regras do jogo democrático** (como em **Dworkin**, que sustenta que direitos funcionam como `trunfos` contra maiorias).
+- **Teoria procedimental** (**John Hart Ely**): o Judiciário deve **proteger o processo político** (participação, voto, representação de minorias) e não impor valores substantivos.
+- **Constitucionalismo popular e diálogo institucional:** defendem que a interpretação constitucional se faz em **diálogo** com Legislativo e sociedade.
+- **Minimalismo:** decisões estreitas, deixando espaço ao debate democrático.
+
+Críticos como **Jeremy Waldron** sustentam que decisões sobre direitos em desacordo razoável devem ser tomadas por **maiorias democráticas**, não por tribunais.
+
+## Regras, princípios e ponderação
+
+**Dworkin** e **Alexy** distinguem **regras** (aplicadas por tudo ou nada) de **princípios** (mandados de otimização, que podem entrar em colisão e ser **ponderados**). A **proporcionalidade** examina: **adequação** (a medida promove o fim?), **necessidade** (há meio menos gravoso?) e **proporcionalidade em sentido estrito** (benefícios superam os custos ao direito afetado?). Críticos temem a **discricionariedade** e a insegurança; defensores a veem como método racional e controlável.
+
+## No Brasil
+
+- **Controle concentrado no STF:** **ADI**, **ADC**, **ADPF** (art. 102), com legitimados do art. 103 (Presidente, mesas das casas, partidos políticos com representação, confederações sindicais, OAB, entre outros).
+- **Súmula vinculante** (EC 45/2004, art. 103-A) e **repercussão geral** (art. 102, §3º): orientam a uniformidade.
+- **Modulação de efeitos** (Lei 9.868/1999, art. 27): o tribunal pode limitar os efeitos temporais da declaração de inconstitucionalidade, por razões de segurança jurídica, com maioria de dois terços.
+- **Estado de coisas inconstitucional:** em 2015, na ADPF 347 (medida cautelar), o STF reconheceu violação massiva de direitos no sistema prisional, categoria inspirada na Corte Constitucional da Colômbia; o debate envolve a capacidade do Judiciário de induzir políticas públicas complexas.
+- **Cláusulas pétreas** (art. 60, §4º) e o debate sobre **limites materiais** à reforma.
+
+## Democracia militante e constitucionalismo abusivo
+
+- **Democracia militante** (**Karl Loewenstein**, 1937): democracias podem adotar medidas defensivas contra forças que usam as liberdades democráticas para destruí-las. O debate: até onde restringir a liberdade para protegê-la?
+- **Constitucionalismo abusivo** (**David Landau**, 2013): uso de mecanismos constitucionais (emendas, reformas judiciais) para **erodir a democracia** de modo gradual e formalmente legal.
+
+## Estudo de caso para a prática
+
+Escolha uma decisão do STF disponível no portal do tribunal e responda: **qual norma constitucional estava em jogo? quais princípios colidiram? como cada voto aplicou a proporcionalidade? o tribunal agiu como legislador negativo ou positivo? quais argumentos de legitimidade democrática foram usados por quem concordou e por quem divergiu?**
+
+## Cautelas
+
+A análise de decisões deve **separar** o que o tribunal decidiu do que as notícias disseram, **ler os votos** e reconhecer **divergências razoáveis**. Evite avaliar por simpatia pelas partes: avalie **argumentos**.', null, 'Escolha uma ADI ou ADPF julgada. Escreva uma ficha com tema, norma questionada, parâmetro constitucional, resultado, votos divergentes e uma crítica de legitimidade democrática a favor e outra contra a decisão.', 'O controle de constitucionalidade nasceu em Marbury v. Madison e foi sistematizado por Kelsen; enfrenta a dificuldade contramajoritária, com respostas como proteção de direitos, teoria procedimental, diálogo e minimalismo. A ponderação e a proporcionalidade orientam colisões de princípios. No Brasil, há controle difuso e concentrado.', 22, 2, '[{"title":"Kelsen, H. — Jurisdição Constitucional (Martins Fontes)"},{"title":"Bickel, A. — The Least Dangerous Branch (Yale University Press)"},{"title":"Dworkin, R. — Levando os Direitos a Sério (Martins Fontes)"},{"title":"Alexy, R. — Teoria dos Direitos Fundamentais (Malheiros)"},{"title":"Landau, D. — Abusive Constitutionalism (UC Davis Law Review, 2013)"},{"title":"Constituição Federal de 1988","url":"https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm"},{"title":"Supremo Tribunal Federal — Pesquisa de jurisprudência","url":"https://portal.stf.jus.br"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('ccaf164c-ff70-537c-b7e1-5dab2da00599', '275b41b5-66f5-51d8-bee6-df88decfe584', 'multiple_choice', 'Que decisão de 1803 é marco do controle de constitucionalidade pelo Judiciário?', '[{"id":"a","text":"Marbury v. Madison"},{"id":"b","text":"Brown v. Board of Education"},{"id":"c","text":"Roe v. Wade"},{"id":"d","text":"Dred Scott v. Sandford"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('ccaf164c-ff70-537c-b7e1-5dab2da00599', '{"correct":"a"}'::jsonb, 'Na decisão, a Suprema Corte dos EUA afirmou seu poder de declarar leis inconstitucionais.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('2939961c-cc6d-511c-b793-c7b079d4dd47', '275b41b5-66f5-51d8-bee6-df88decfe584', 'multiple_choice', 'O que é a «dificuldade contramajoritária»?', '[{"id":"a","text":"A possibilidade de juízes não eleitos invalidarem decisões de representantes eleitos"},{"id":"b","text":"A regra de decisão por maioria simples"},{"id":"c","text":"A impossibilidade de reformar a Constituição"},{"id":"d","text":"O voto obrigatório"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('2939961c-cc6d-511c-b793-c7b079d4dd47', '{"correct":"a"}'::jsonb, 'Foi formulada por Bickel (1962) e é central ao debate sobre jurisdição constitucional.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('a8238f09-15ed-5418-8844-ab731f88f3f1', '275b41b5-66f5-51d8-bee6-df88decfe584', 'true_false', 'Em Alexy, princípios são mandados de otimização e, em caso de colisão, são ponderados segundo a proporcionalidade.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('a8238f09-15ed-5418-8844-ab731f88f3f1', '{"correct":true}'::jsonb, 'Verdadeiro. A proporcionalidade examina adequação, necessidade e proporcionalidade em sentido estrito.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('73abdc2e-741a-5db2-92b7-ff7fa64307f9', '275b41b5-66f5-51d8-bee6-df88decfe584', 'case_study', 'Escolha uma decisão do STF e discuta, com um argumento a favor e outro crítico, a legitimidade democrática da intervenção do tribunal naquele caso, sem tomar partido político.', null, '["Descreve o caso e a norma em jogo","Apresenta argumento a favor da atuação","Apresenta crítica de legitimidade","Usa critérios jurídicos explícitos"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('73abdc2e-741a-5db2-92b7-ff7fa64307f9', '{"model_answer":"No caso do estado de coisas inconstitucional (ADPF 347), a favor da atuação: havia violação massiva de direitos de pessoas privadas de liberdade, com inércia dos demais poderes, e o tribunal buscou induzir a ação coordenada. Crítica: a decisão envolve escolhas orçamentárias e de política penitenciária complexas, que cabem a representantes eleitos, e o Judiciário tem capacidade limitada para monitorar sua execução. Critérios: gravidade da violação, subsidiariedade e capacidade institucional.","criteria":["Descreve o caso e a norma em jogo","Apresenta argumento a favor da atuação","Apresenta crítica de legitimidade","Usa critérios jurídicos explícitos"]}'::jsonb, 'No caso do estado de coisas inconstitucional (ADPF 347), a favor da atuação: havia violação massiva de direitos de pessoas privadas de liberdade, com inércia dos demais poderes, e o tribunal buscou induzir a ação coordenada. Crítica: a decisão envolve escolhas orçamentárias e de política penitenciária complexas, que cabem a representantes eleitos, e o Judiciário tem capacidade limitada para monitorar sua execução. Critérios: gravidade da violação, subsidiariedade e capacidade institucional.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.course_modules (id, course_id, unit_id, title, description, display_order) values ('6116ec2e-e763-507e-add8-aea1a24389ef', 'c5cf8206-8d19-57bc-a0ad-d41330019d65', 'bd4d12db-f814-579d-85e8-00cec9769178', 'Métodos de pesquisa e projeto final', null, 2)
+on conflict (id) do update set unit_id = excluded.unit_id, title = excluded.title, description = excluded.description, display_order = excluded.display_order;
+
+insert into public.lessons (id, module_id, slug, title, objectives, prerequisites, content, examples, practical_application, summary, estimated_minutes, display_order, references_json) values ('febb1acf-c7d7-5d6a-90ce-fcbf06589a91', '6116ec2e-e763-507e-add8-aea1a24389ef', 'pol8-metodos-pesquisa', 'Métodos de pesquisa em ciência política e projeto final', array['Formular pergunta, hipótese, variáveis e desenho de pesquisa','Escolher entre métodos comparado, estudo de caso, survey e experimento','Considerar viés, validade e ética na pesquisa']::text[], '{}'::text[], '## Da curiosidade à pergunta de pesquisa
+
+Uma boa pesquisa começa com uma **pergunta** que seja: **relevante** (para a teoria ou para o mundo real), **específica** e **respondível** com evidências. Evite perguntas com resposta óbvia, perguntas de valor puro (`qual é o melhor sistema?`) e perguntas amplas demais.
+
+- Fraca: `A corrupção é ruim para a democracia?`
+- Melhor: `Como a exposição a auditorias públicas aleatórias afetou o voto em prefeitos entre 2003 e 2008 em municípios brasileiros?`
+
+## Teoria, hipótese e variáveis
+
+1. **Teoria:** um conjunto de proposições sobre como e por que algo acontece (mecanismos).
+2. **Hipótese:** afirmação testável derivada da teoria (`Se X aumenta, Y aumenta`).
+3. **Variáveis:** **dependente** (o que se quer explicar), **independente** (a possível causa), **de controle** (outros fatores a manter constantes).
+4. **Operacionalização:** como medir cada conceito (por exemplo, `qualidade da democracia` por um índice específico, com limites reconhecidos).
+
+**Falseabilidade** (Popper): uma hipótese científica deve poder ser **refutada** por evidências. Pergunte: **que resultado me faria mudar de ideia?**
+
+## Inferência causal
+
+**King, Keohane e Verba** (*Designing Social Inquiry*, 1994) argumentam que métodos qualitativos e quantitativos compartilham a **lógica da inferência**; **Brady e Collier** respondem que métodos qualitativos têm **ferramentas próprias** (rastreamento de processos). O desafio central é o **problema fundamental da inferência causal**: não observamos o mesmo caso com e sem o tratamento.
+
+Fontes de viés: **variáveis omitidas**, **causalidade reversa**, **viés de seleção** (escolher casos pela variável dependente), **erros de medida**, **viés de publicação**.
+
+## Principais desenhos
+
+- **Experimentos** (de laboratório, de survey, de campo): a **aleatorização** permite isolar efeitos. Limitações: custo, ética e generalização.
+- **Quase-experimentos** e **desenhos naturais:** regressão com descontinuidade, diferenças em diferenças, variáveis instrumentais, loterias naturais.
+- **Surveys:** medem atitudes e comportamentos; exigem amostra representativa e cuidado com a formulação das perguntas.
+- **Método comparado** (**Lijphart**, 1971; métodos de **Mill**, da concordância e da diferença): comparar poucos casos selecionados com cuidado.
+- **Estudo de caso e rastreamento de processos** (**George e Bennett**): análise aprofundada de mecanismos causais e testes de hipóteses (por exemplo, testes `de palha no vento` e `arma fumegante`).
+- **Análise de textos e dados em larga escala:** discursos, votações nominais, notícias, redes sociais, com cuidado com representatividade e ética.
+- **Métodos mistos:** combinam desenhos para triangular evidências.
+
+## Validade e confiabilidade
+
+- **Validade interna:** o efeito observado é realmente causado pelo fator estudado?
+- **Validade externa:** resultados valem em outros contextos?
+- **Validade de construto:** a medida captura o conceito?
+- **Confiabilidade:** a medida produz resultados consistentes?
+
+## Ética e transparência
+
+- Pesquisas com seres humanos no Brasil seguem normas éticas: a **Resolução CNS 510/2016** trata de pesquisas em Ciências Humanas e Sociais, com **consentimento livre e esclarecido** e análise por **comitês de ética** (Plataforma Brasil), salvo exceções previstas.
+- **Proteção de dados** (LGPD) e **anonimização**.
+- **Transparência:** registrar hipóteses antes (**pré-registro**), compartilhar dados e código, **replicar** resultados e reconhecer **limitações** e **conflitos de interesse**.
+- **Citação:** referenciar corretamente (ABNT/APA) e evitar plágio.
+
+## Estrutura de um projeto
+
+1. **Título e pergunta.**
+2. **Justificativa:** relevância e lacuna na literatura.
+3. **Revisão da literatura e teoria:** autores centrais e mecanismos.
+4. **Hipóteses.**
+5. **Desenho e métodos:** casos ou amostra, variáveis, fontes de dados, técnicas de análise.
+6. **Limitações e ameaças à validade.**
+7. **Ética.**
+8. **Cronograma.**
+9. **Referências.**
+
+## Projeto final do curso
+
+O exercício de projeto desta aula é a **conclusão de todo o programa**: elabore um **projeto de pesquisa** sobre uma questão política, que mobilize ao menos **dois níveis** do curso (por exemplo, instituições + análise de dados), com **linguagem neutra**, **fontes verificáveis** e **limitações explícitas**.', null, 'Redija a primeira página de um projeto de pesquisa: título, pergunta, justificativa em 5 linhas, hipótese, variáveis, método e uma ameaça à validade. Troque com um colega ou revise sozinho aplicando a pergunta: `que resultado me faria mudar de ideia?`.', 'Uma pesquisa parte de uma pergunta relevante e respondível, formula hipóteses falseáveis, define variáveis e escolhe um desenho (experimento, quase-experimento, comparação, estudo de caso, survey). A inferência causal exige cuidado com viés. Ética, transparência e limitações são parte do método.', 25, 1, '[{"title":"King, G.; Keohane, R.; Verba, S. — Designing Social Inquiry (Princeton University Press)"},{"title":"Brady, H.; Collier, D. (orgs.) — Rethinking Social Inquiry (Rowman & Littlefield)"},{"title":"George, A.; Bennett, A. — Case Studies and Theory Development in the Social Sciences (MIT Press)"},{"title":"Lijphart, A. — Comparative Politics and the Comparative Method (American Political Science Review, 1971)"},{"title":"Resolução CNS nº 510/2016 — Pesquisas em Ciências Humanas e Sociais","url":"https://conselho.saude.gov.br/resolucoes/2016/Reso510.pdf"}]'::jsonb)
+on conflict (id) do update set module_id = excluded.module_id, title = excluded.title, objectives = excluded.objectives, prerequisites = excluded.prerequisites, content = excluded.content, examples = excluded.examples, practical_application = excluded.practical_application, summary = excluded.summary, estimated_minutes = excluded.estimated_minutes, display_order = excluded.display_order, references_json = excluded.references_json;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('6a1cea69-5e7a-5b3e-af87-e7ecfe938a51', 'febb1acf-c7d7-5d6a-90ce-fcbf06589a91', 'multiple_choice', 'O que torna uma hipótese falseável?', '[{"id":"a","text":"Poder ser refutada por evidências"},{"id":"b","text":"Ser sempre verdadeira"},{"id":"c","text":"Ser aceita por todos"},{"id":"d","text":"Ser baseada em opinião"}]'::jsonb, null, 1, 1)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('6a1cea69-5e7a-5b3e-af87-e7ecfe938a51', '{"correct":"a"}'::jsonb, 'Para Popper, a refutabilidade é critério de científicidade: deve haver resultados incompatíveis com a hipótese.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('36b13bf7-49b5-536c-b61b-4955302d7a02', 'febb1acf-c7d7-5d6a-90ce-fcbf06589a91', 'multiple_choice', 'Qual é o «problema fundamental da inferência causal»?', '[{"id":"a","text":"Não observamos o mesmo caso ao mesmo tempo com e sem o tratamento"},{"id":"b","text":"A falta de computadores"},{"id":"c","text":"O alto custo das pesquisas"},{"id":"d","text":"A ausência de teoria"}]'::jsonb, null, 1, 2)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('36b13bf7-49b5-536c-b61b-4955302d7a02', '{"correct":"a"}'::jsonb, 'É preciso estimar o contrafactual, o que exige desenhos que criem comparações válidas.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('4baabce0-2f71-598c-b19d-aac92ce7357a', 'febb1acf-c7d7-5d6a-90ce-fcbf06589a91', 'true_false', 'Selecionar casos de estudo escolhendo apenas aqueles em que o resultado desejado ocorreu (variável dependente) é uma fonte de viés de seleção.', null, null, 1, 3)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('4baabce0-2f71-598c-b19d-aac92ce7357a', '{"correct":true}'::jsonb, 'Verdadeiro. Isso pode levar a conclusões enganosas sobre causas.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.exercises (id, lesson_id, exercise_type, question, options_json, rubric_json, difficulty, display_order) values ('cf20ced0-85f7-56f8-9d46-7ff46748de13', 'febb1acf-c7d7-5d6a-90ce-fcbf06589a91', 'project', 'Projeto final: elabore um projeto de pesquisa (pergunta, justificativa, hipótese, variáveis, método, limites, ética, fontes) sobre uma questão política que mobilize pelo menos dois níveis do curso, usando linguagem neutra e fontes verificáveis.', null, '["Pergunta relevante, específica e respondível","Hipótese falseável e variáveis operacionalizadas","Método adequado e discussão de viés e validade","Ética, limitações e fontes verificáveis"]'::jsonb, 2, 4)
+on conflict (id) do update set exercise_type = excluded.exercise_type, question = excluded.question, options_json = excluded.options_json, rubric_json = excluded.rubric_json, difficulty = excluded.difficulty, display_order = excluded.display_order;
+insert into public.exercise_keys (exercise_id, answer_key, explanation) values ('cf20ced0-85f7-56f8-9d46-7ff46748de13', '{"model_answer":"Exemplo: «Como a adoção do orçamento participativo em municípios brasileiros afetou a alocação de gastos em saneamento entre 2005 e 2015?» Justificativa: lacuna sobre efeitos distributivos. Hipótese: municípios com orçamento participativo gastam proporcionalmente mais em saneamento. Variáveis: dependente = proporção de gasto; independente = adoção do mecanismo; controles = população, renda, partido do prefeito. Método: diferença em diferenças com dados do Tesouro (Finbra) e do IBGE. Limitações: seleção dos municípios que adotam, qualidade dos dados. Ética: dados públicos agregados, sem dados pessoais.","criteria":["Pergunta relevante, específica e respondível","Hipótese falseável e variáveis operacionalizadas","Método adequado e discussão de viés e validade","Ética, limitações e fontes verificáveis"]}'::jsonb, 'Exemplo: «Como a adoção do orçamento participativo em municípios brasileiros afetou a alocação de gastos em saneamento entre 2005 e 2015?» Justificativa: lacuna sobre efeitos distributivos. Hipótese: municípios com orçamento participativo gastam proporcionalmente mais em saneamento. Variáveis: dependente = proporção de gasto; independente = adoção do mecanismo; controles = população, renda, partido do prefeito. Método: diferença em diferenças com dados do Tesouro (Finbra) e do IBGE. Limitações: seleção dos municípios que adotam, qualidade dos dados. Ética: dados públicos agregados, sem dados pessoais.')
+on conflict (exercise_id) do update set answer_key = excluded.answer_key, explanation = excluded.explanation;
+
+insert into public.assessments (id, course_id, slug, title, description, passing_score, questions_json) values ('d0c54ab6-a40e-52a3-a1d0-9664f4ee9a2d', 'c5cf8206-8d19-57bc-a0ad-d41330019d65', 'avaliacao-pol-n8-avancada', 'Avaliação final — Ciência política avançada', 'Avaliação final de Ciência política avançada', 0.7, '[{"id":"q1","exercise_type":"multiple_choice","question":"Como Weber define o Estado?","options_json":[{"id":"a","text":"Pelo monopólio do uso legítimo da força física em um território"},{"id":"b","text":"Pela religião oficial"},{"id":"c","text":"Pelos partidos políticos"},{"id":"d","text":"Pelo mercado"}]},{"id":"q2","exercise_type":"multiple_choice","question":"Quais são as duas dimensões da poliarquia de Dahl?","options_json":[{"id":"a","text":"Contestação pública e participação"},{"id":"b","text":"Federalismo e unitarismo"},{"id":"c","text":"Esquerda e direita"},{"id":"d","text":"Executivo e Legislativo"}]},{"id":"q3","exercise_type":"problem_solving","question":"Três partidos obtiveram 40%, 40% e 20% dos votos. Qual o número efetivo de partidos (N = 1/Σp²), com duas casas decimais?","options_json":null},{"id":"q4","exercise_type":"multiple_choice","question":"O que a abordagem de Mann chama de poder infraestrutural?","options_json":[{"id":"a","text":"A capacidade do Estado de implementar decisões no território"},{"id":"b","text":"O poder militar"},{"id":"c","text":"A obediência religiosa"},{"id":"d","text":"A mídia"}]},{"id":"q5","exercise_type":"multiple_choice","question":"Qual a crítica de Bickel ao controle de constitucionalidade?","options_json":[{"id":"a","text":"A dificuldade contramajoritária"},{"id":"b","text":"A inexistência de juízes"},{"id":"c","text":"A excessiva participação popular"},{"id":"d","text":"A falta de leis"}]},{"id":"q6","exercise_type":"true_false","question":"Rawls defende que desigualdades são justificáveis se beneficiarem os menos favorecidos (princípio da diferença).","options_json":null},{"id":"q7","exercise_type":"multiple_choice","question":"O que caracteriza a accountability horizontal?","options_json":[{"id":"a","text":"Controle mútuo entre instituições do Estado"},{"id":"b","text":"Voto nas eleições"},{"id":"c","text":"Controle só pela imprensa"},{"id":"d","text":"Controle só por organismos internacionais"}]},{"id":"q8","exercise_type":"true_false","question":"Um viés de seleção ocorre quando os casos são escolhidos de forma a distorcer a relação entre as variáveis, como escolher apenas casos em que o resultado desejado ocorreu.","options_json":null},{"id":"q9","exercise_type":"multiple_choice","question":"Que resolução trata de pesquisas em Ciências Humanas e Sociais no Brasil?","options_json":[{"id":"a","text":"Resolução CNS 510/2016"},{"id":"b","text":"Lei 12.527/2011"},{"id":"c","text":"Resolução CNJ 400"},{"id":"d","text":"Lei 9.868/1999"}]}]'::jsonb)
+on conflict (id) do update set title = excluded.title, passing_score = excluded.passing_score, questions_json = excluded.questions_json;
+insert into public.assessment_keys (assessment_id, keys_json) values ('d0c54ab6-a40e-52a3-a1d0-9664f4ee9a2d', '{"q1":{"answer_key":{"correct":"a"},"explanation":"A definição vem de A Política como Vocação."},"q2":{"answer_key":{"correct":"a"},"explanation":"A poliarquia combina contestação e inclusão."},"q3":{"answer_key":{"accepted":["2.78"],"numeric":true,"tolerance":0.02},"explanation":"Σp² = 0,16 + 0,16 + 0,04 = 0,36; N = 1/0,36 ≈ 2,78."},"q4":{"answer_key":{"correct":"a"},"explanation":"É a capacidade de penetrar a sociedade e executar políticas."},"q5":{"answer_key":{"correct":"a"},"explanation":"Juízes não eleitos podem invalidar decisões de representantes eleitos."},"q6":{"answer_key":{"correct":true},"explanation":"Verdadeiro; é o segundo princípio de justiça."},"q7":{"answer_key":{"correct":"a"},"explanation":"Para O’Donnell, trata-se da fiscalização entre agências e poderes estatais."},"q8":{"answer_key":{"correct":true},"explanation":"Verdadeiro; isso compromete a inferência causal."},"q9":{"answer_key":{"correct":"a"},"explanation":"A Resolução CNS 510/2016 estabelece normas éticas para essas pesquisas."}}'::jsonb)
 on conflict (assessment_id) do update set keys_json = excluded.keys_json;
 
 insert into public.courses (id, academy_id, slug, title, description, syllabus, objectives, difficulty, level_code, estimated_minutes, display_order, status, published_at) values ('1243d833-ca85-5015-a6eb-1d17282cdafd', '70052b87-916c-5187-99e7-4759cbe2605a', 'economia-fundamentos', 'Fundamentos de economia', 'Entenda escassez, preços, oferta e demanda, inflação, juros, PIB e câmbio com exemplos do dia a dia e do Brasil, para ler o noticiário econômico e decidir melhor sobre dinheiro.', 'Escassez e custo de oportunidade; oferta, demanda e equilíbrio de mercado; inflação e poder de compra; juros simples e compostos e política monetária; PIB, emprego e crescimento; comércio internacional e câmbio. Aborda correntes econômicas de forma descritiva, sem recomendações de investimento.', array['Explicar escassez, escolha e custo de oportunidade','Analisar mudanças de preço com oferta e demanda','Interpretar inflação e calcular perda de poder de compra','Calcular juros simples e compostos','Ler indicadores como PIB, desemprego e câmbio e entender suas limitações']::text[], 'beginner', null, 72, 1, 'published', now())

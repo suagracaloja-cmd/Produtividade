@@ -9,13 +9,13 @@ inteligente, jornal com notícias reais, preparação para concursos e um Profes
 | Módulo | Estado |
 |---|---|
 | Início (dashboard com dados reais), Aprender, Notícias, Professor IA, Perfil, onboarding, login/cadastro/recuperação | ✅ implementado e verificado na interface |
-| 8 academias · **11 cursos · 62 aulas · 251 exercícios** (Administração, Excel, Comunicação, Lógica de programação, JavaScript, Backend, English A1, Ciência Política, Economia, Raciocínio lógico, Organização/foco) | ✅ conteúdo autoral, validado |
+| 8 academias · **18 cursos · 107 aulas · 431 exercícios** (Administração, Excel, Comunicação, Lógica de programação, JavaScript, Backend, English A1, Ciência Política, Economia, Raciocínio lógico, Organização/foco) | ✅ conteúdo autoral, validado |
 | Exercícios auto-corrigidos no servidor (gabarito nunca vai ao cliente), avaliações, competência só com evidência, revisão espaçada (SM-2) | ✅ testado (PGlite) |
 | Planejamento semanal/mensal, "Sugerir meu dia", "Reorganizar meu dia" (reagenda sem apagar histórico) | ✅ |
 | Diagnóstico inicial (23 perguntas) com sugestões sem rótulos | ✅ |
 | Concursos: cadastro, matérias, treino, simulado, caderno de erros (questões **autorais**, sinalizadas) | ✅ |
 | Laboratório de prática (comunicação/entrevistas/escrita), desenvolvimento pessoal (sem culpa), portfólio | ✅ |
-| Ciência Política (apartidária): 1 curso + 18 conceitos, 16 leituras, 4 casos com perspectivas plurais | ✅ parcial — ver pendências |
+| Escola de Ciência Política (apartidária): **8 níveis (N1–N8) · 51 aulas · 266 exercícios/questões de avaliação** com referências, estudos de caso e projeto final + 18 conceitos, 16 leituras, 4 casos com perspectivas plurais | ✅ conteúdo autoral validado por testes automáticos; ⚠️ revisão por especialistas recomendada antes de divulgar |
 | Evolve News: coleta RSS (Edge Function), deduplicação, controle de frequência, última atualização, falha preserva notícias antigas | ✅ código e testes; ⚠️ fontes por confirmar |
 | Evolve AI: gateway com cota/rate limit e abstração de provedor; app funciona sem IA | ✅ código e testes; 🔑 requer chave de provedor |
 
@@ -60,6 +60,8 @@ docs/              ARCHITECTURE · DECISIONS · DATABASE · SECURITY · NEWS · 
 
 * **Não testado em ambiente real:** projeto Supabase de verdade (GoTrue/e-mail, runtime Deno das Edge Functions), feeds RSS reais (as 14 fontes
   estão `unverified` até o primeiro ciclo de coleta) e dispositivos iOS/Android (a interface foi verificada em build web, 360–768 px, claro/escuro).
-* **Conteúdo:** Ciência Política tem 1 dos 8 níveis planejados autorado; os demais cursos cobrem o nível inicial. O banco de questões de concurso
+* **Conteúdo:** os 8 níveis de Ciência Política foram escritos e validados estruturalmente (tamanho, referências, gabaritos, apartidarismo), mas
+  **não passaram por revisão de especialistas** (cientistas políticos/juristas): datas, números e normas citados devem ser conferidos nas fontes
+  listadas em cada aula antes da divulgação — leis e regras mudam (ex.: regras fiscais, sobras eleitorais). O banco de questões de concurso
   é pequeno (30) e **autoral** — questões oficiais só devem entrar com fonte verificada.
 * **Credenciais suas:** projeto Supabase, `CRON_SECRET`, chave do provedor de IA, SMTP, contas EAS/lojas.

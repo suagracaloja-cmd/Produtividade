@@ -35,7 +35,7 @@ O cálculo do plano do dia/"Reorganizar meu dia" é lógica pura em `src/feature
 
 ## Seed (conteúdo real)
 
-`npm run content:build` → `010_curriculum.sql` (academias, 11 cursos, 62 aulas, 251 exercícios, avaliações) e
+`npm run content:build` → `010_curriculum.sql` (academias, 18 cursos — incluindo os 8 níveis da Escola de Ciência Política —, 107 aulas, 431 exercícios, avaliações) e
 `020_reference.sql` (diagnóstico de 23 perguntas, 30 questões de concurso de autoria própria, 10 propostas de prática, referências de política, 14 fontes de notícia).
 Validação (`content:check`): aula ≥ 600 caracteres, ≥ 2 exercícios (≥ 1 auto-corrigível), ≥ 1 referência, explicações ≥ 20 caracteres,
 avaliação com ≥ 5 questões automáticas, ≥ 3 objetivos, sem *placeholders*. As questões de concurso são **autorais** e marcadas como tal na interface.

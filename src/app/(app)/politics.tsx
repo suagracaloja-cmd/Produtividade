@@ -42,6 +42,7 @@ function Courses() {
             {academy?.description ? <Text variant="bodySmall" color="textMuted">{academy.description}</Text> : null}
             {courses.map((c) => (
               <Card key={c.id} onPress={() => router.push(`/course/${c.id}`)} style={{ gap: 6 }} testID={`politics-course-${c.slug}`}>
+                {c.level_code ? <Text variant="caption" color="textMuted">{`NÍVEL ${c.level_code.replace(/^N/, '')} DE 8`}</Text> : null}
                 <Text variant="heading">{c.title}</Text>
                 <Text variant="bodySmall" color="textMuted" numberOfLines={3}>{c.description}</Text>
               </Card>
