@@ -12,6 +12,9 @@ import { cienciaPoliticaFundamentos } from './courses/ciencia-politica-fundament
 import { polN2Ideologias } from './courses/pol-n2-ideologias';
 import { polN3Historia } from './courses/pol-n3-historia';
 import { polN4SistemaBrasileiro } from './courses/pol-n4-sistema-brasileiro';
+import { polN5EconomiaEstado } from './courses/pol-n5-economia-estado';
+import { polN6RelacoesInternacionais } from './courses/pol-n6-relacoes-internacionais';
+import { polN7AnalisePolitica } from './courses/pol-n7-analise-politica';
 import { economiaFundamentos } from './courses/economia-fundamentos';
 import { raciocinioLogico } from './courses/raciocinio-logico';
 import { organizacaoFocoImagem } from './courses/organizacao-foco-imagem';
@@ -19,7 +22,7 @@ import { diagnostic } from './diagnostic';
 import { examQuestions } from './exam-questions';
 import { practice } from './practice';
 
-export const courses: Course[] = [logicaProgramacao, fundamentosAdministracao, excelTrabalho, comunicacaoProfissional, javascriptFundamentos, backendFundamentos, englishA1, cienciaPoliticaFundamentos, polN2Ideologias, polN3Historia, polN4SistemaBrasileiro, economiaFundamentos, raciocinioLogico, organizacaoFocoImagem];
+export const courses: Course[] = [logicaProgramacao, fundamentosAdministracao, excelTrabalho, comunicacaoProfissional, javascriptFundamentos, backendFundamentos, englishA1, cienciaPoliticaFundamentos, polN2Ideologias, polN3Historia, polN4SistemaBrasileiro, polN5EconomiaEstado, polN6RelacoesInternacionais, polN7AnalisePolitica, economiaFundamentos, raciocinioLogico, organizacaoFocoImagem];
 
 export const bundle: ContentBundle = {
   academies,
