@@ -1,8 +1,7 @@
 # OLVE — Validação com um projeto Supabase real
 
-Estado em 2026-12-06: **nenhuma integração foi validada contra um Supabase real.** Não existe (ainda) um projeto de validação do OLVE: o Claude
-**não criou nem alterou nenhum projeto** e não executou nada contra projetos existentes. O ambiente de build também não alcança `*.supabase.co`.
-Este documento é o roteiro para **você** (ou o Claude, depois que o host do projeto for liberado na rede do ambiente) fechar essa lacuna.
+Estado em 2026-12-06: **validado contra o stack REAL do Supabase rodando em Docker no GitHub Actions** (workflow `supabase-real.yml`: Postgres, GoTrue, PostgREST, Storage, Kong, Edge Runtime e e-mail de teste, com as migrations e o seed do repositório; CLI 3.5.0). Última execução: **89 PASS · 0 FAIL · 0 WARN · 0 SKIP** — Auth, RLS (A × B), gabaritos, seed, fluxo de aprendizagem, Edge Functions (ai-gateway sem provedor; news-refresh coletando as 14 fontes reais), busca, histórico, Storage da foto de perfil, recuperação de senha por e-mail e exclusão de conta.
+**Ainda NÃO validado:** um projeto Supabase *hospedado* (nuvem). Não existe projeto de validação/produção do OLVE: o Claude **não criou nem alterou nenhum projeto** e não executou nada contra projetos existentes (o ambiente de build também não alcança `*.supabase.co`). O que fecha essa lacuna é o workflow **`supabase-deploy.yml`** (você cadastra 2 *secrets* e 3 *variables* no GitHub; veja “Implantar pelo GitHub Actions”) ou o roteiro manual deste documento. O primeiro teste real já valeu a pena: achou um defeito que os testes simulados não pegavam (`URI too long` na coleta de notícias do G1, corrigido).
 
 | Já verificado (sem Supabase real) | Como | Limite |
 |---|---|---|
@@ -93,7 +92,7 @@ Depois do primeiro ciclo de coleta: `select slug, verification_status, last_succ
 ### Se o Claude for executar a validação
 O ambiente de build só alcança hosts liberados. Depois que o projeto existir, o Claude propõe liberar **somente** `REF.supabase.co` (e, para o `db push`, o host do banco que o CLI indicar) — você aprova no prompt do ambiente. Credenciais **nunca** vão no chat: o Claude pede a chave pelo formulário seguro do ambiente.
 
-## O que o validador cobre (cerca de 60 verificações)
+## O que o validador cobre (cerca de 90 verificações)
 
 1. **Anônimo**: não lê cursos, perfis, gabaritos, tarefas nem artigos; não executa RPCs privadas (`check_rate_limit`, `reserve_ai_request`, `delete_my_account`…).
 2. **Auth**: cadastro, login certo/errado, refresh, `/auth/v1/user`, JWT adulterado recusado, gatilho que cria perfil/preferências.
@@ -102,9 +101,30 @@ O ambiente de build só alcança hosts liberados. Depois que o projeto existir, 
 5. **Seed**: 8 academias, ≥18 cursos, ≥107 aulas, ≥431 exercícios, 8 níveis de Política, ≥91 questões de concurso, 14 fontes.
 6. **RPCs**: matrícula idempotente, iniciar aula, corrigir exercício e questão de concurso no servidor, concluir aula, painel, status do jornal.
 7. **Edge Functions**: `ai-gateway` (401 sem sessão/anon, 400 tarefa inválida, 501 ou 200 conforme `EXPECT_AI`, conversa de A inacessível a B) e `news-refresh` (401 sem/errado segredo, 405, coleta real, idempotência, status).
+7b. **Busca, histórico, lembrete e foto (migration 0011)**: `search_content` (acentos, curingas, validação), `learning_history` (só do próprio usuário), `reminder_minutes` (0–1439), Storage do avatar (bucket privado, URL assinada, B × A, pasta própria, tipo e 2 MB, `avatar_path` com CHECK, remoção).
+7c. **Recuperação de senha** (só com `MAILPIT_URL`, ou seja, no stack local do CI): `/auth/v1/recover` com o `redirect_to` do app, e-mail recebido, link → sessão de recuperação em `olve://reset-password`, nova senha, senha antiga recusada.
 8. **Exclusão de conta**: `delete_my_account` remove os dados e impede novo login.
 
-Contra o backend local (`npm run dev:mock` + `VALIDATE_AGAINST_MOCK=1`) o script roda para testar a sua própria lógica: 52 PASS, 0 FAIL e 11 SKIP (execução de 2026-12-06) (itens que só valem no Supabase real). **Isso não valida o Supabase.**
+Contra o backend local (`npm run dev:mock` + `VALIDATE_AGAINST_MOCK=1`) o script roda para testar a sua própria lógica: 70 PASS, 0 FAIL e 12 SKIP (execução de 2026-12-06) (itens que só valem no Supabase real). **Isso não valida o Supabase.**
+
+## Implantar pelo GitHub Actions (sem terminal)
+
+O workflow **`supabase-deploy.yml`** ("Implantar backend (Supabase hospedado)") faz os passos 1–4 acima por você, no runner do GitHub:
+vincula o projeto, ensaia e aplica as 11 migrations com o seed, envia a configuração de Auth (`config.toml`), publica `ai-gateway` e `news-refresh`, gera o `CRON_SECRET`
+(só existe dentro da função e no Vault do banco), agenda a coleta de notícias a cada 15 min (`pg_cron` + `pg_net`) e termina com um teste de fumaça (401 esperado nas funções e no currículo sem login).
+O que **você** cadastra em *Settings → Secrets and variables → Actions* (nada disso entra no código nem no app):
+
+| Tipo | Nome | Onde obter |
+|---|---|---|
+| Secret | `SUPABASE_ACCESS_TOKEN` | supabase.com → Account → Access Tokens |
+| Secret | `SUPABASE_DB_PASSWORD` | a senha do banco definida ao criar o projeto |
+| Variable | `SUPABASE_PROJECT_REF` | Project Settings → General → Reference ID (20 letras) |
+| Variable | `EXPO_PUBLIC_SUPABASE_URL` | `https://<ref>.supabase.co` (Project Settings → API) |
+| Variable | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | a chave **anon/publishable** (nunca a `service_role`) |
+
+Depois rode *Actions → Implantar backend → Run workflow* e, em seguida, *Android preview (APK)*: com as duas variáveis `EXPO_PUBLIC_*` ele compila o **aplicativo completo** (sem modo demonstração) e publica `olve.apk` em
+`https://github.com/<dono>/<repositório>/releases/download/olve-latest/olve.apk`. **Este workflow ainda não foi executado contra um projeto real** (não há projeto): os comandos foram conferidos contra o `--help` do CLI 3.5.0 e a geração do SQL do agendamento foi simulada, mas o resultado real só aparece na primeira execução.
+Antes: o Auth do projeto novo vem com “Confirm email” ligado e e-mail embutido do Supabase com limite baixo de envios por hora — para uso real, configure SMTP próprio (Dashboard → Authentication → SMTP).
 
 ## Se algo falhar
 

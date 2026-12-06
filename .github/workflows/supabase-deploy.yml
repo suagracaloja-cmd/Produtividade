@@ -1,0 +1,106 @@
+# Implanta o backend do OLVE num projeto Supabase HOSPEDADO (o seu): migrations + seed, configuração de Auth, Edge Functions,
+# segredo da coleta de notícias e agendamento. Só roda quando VOCÊ dispara (Actions → "Implantar backend" → Run workflow).
+#
+# Pré-requisitos (Settings → Secrets and variables → Actions) — nada disso vai para o código nem para o app:
+#   Secrets:    SUPABASE_ACCESS_TOKEN  (token pessoal: supabase.com → Account → Access Tokens)
+#               SUPABASE_DB_PASSWORD   (a senha do banco definida ao criar o projeto)
+#   Variables:  SUPABASE_PROJECT_REF   (20 letras minúsculas: Project Settings → General → Reference ID)
+#               EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_ANON_KEY (Project Settings → API; a chave é a anon/publishable,
+#               NUNCA a service_role) — estas duas são o que o workflow do APK usa para gerar o aplicativo completo.
+# Cada projeto Supabase tem custos/limites do seu plano: confira antes de criar o projeto (veja docs/SUPABASE_VALIDATION.md).
+name: Implantar backend (Supabase hospedado)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Migrations, seed, Auth, Edge Functions e agendamento
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_YES: '1'
+      REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      PUBLIC_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      PUBLIC_ANON: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir a configuração (sem imprimir valores)
+        run: |
+          missing=""
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || missing="$missing secret:SUPABASE_ACCESS_TOKEN"
+          [ -n "$SUPABASE_DB_PASSWORD" ] || missing="$missing secret:SUPABASE_DB_PASSWORD"
+          [ -n "$REF" ] || missing="$missing variável:SUPABASE_PROJECT_REF"
+          [ -n "$PUBLIC_URL" ] || missing="$missing variável:EXPO_PUBLIC_SUPABASE_URL"
+          [ -n "$PUBLIC_ANON" ] || missing="$missing variável:EXPO_PUBLIC_SUPABASE_ANON_KEY"
+          if [ -n "$missing" ]; then echo "::error::Faltam em Settings → Secrets and variables → Actions:$missing"; exit 1; fi
+          if ! printf '%s' "$REF" | grep -Eq '^[a-z]{20}$'; then echo "::error::SUPABASE_PROJECT_REF deve ter exatamente 20 letras minúsculas"; exit 1; fi
+          if [ "$PUBLIC_URL" != "https://$REF.supabase.co" ]; then echo "::error::EXPO_PUBLIC_SUPABASE_URL não aponta para o projeto SUPABASE_PROJECT_REF (o app e o backend seriam de projetos diferentes)"; exit 1; fi
+          echo "::add-mask::$SUPABASE_DB_PASSWORD"
+          echo "Configuração completa para o projeto $REF"
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+
+      - name: Vincular e listar migrations
+        run: |
+          supabase link --project-ref "$REF"
+          supabase migration list --remote="$REF"
+
+      - name: Ensaio das migrations (não grava nada)
+        run: supabase db push --remote="$REF" --dry-run
+
+      - name: Aplicar migrations e seed do currículo
+        run: supabase db push --remote="$REF" --include-seed
+
+      - name: Enviar a configuração de Auth (site_url, redirecionamentos, senha mínima)
+        run: supabase config push --remote="$REF"
+
+      - name: Publicar as Edge Functions
+        run: |
+          supabase functions deploy ai-gateway --remote="$REF" --use-api
+          supabase functions deploy news-refresh --remote="$REF" --use-api --no-verify-jwt
+
+      - name: Segredo da coleta de notícias (gerado aqui, usado só pela função e pelo agendador)
+        run: |
+          CRON_SECRET=$(openssl rand -hex 32)
+          echo "::add-mask::$CRON_SECRET"
+          supabase secrets set --remote="$REF" CRON_SECRET="$CRON_SECRET"
+          # Agenda a coleta a cada 15 min (pg_cron + pg_net); o segredo vai para o Vault, não para o texto do job.
+          cat > "$RUNNER_TEMP/schedule.sql" <<SQL
+          create extension if not exists pg_cron;
+          create extension if not exists pg_net;
+          delete from vault.secrets where name = 'olve_cron_secret';
+          select vault.create_secret('$CRON_SECRET', 'olve_cron_secret');
+          select cron.unschedule(jobid) from cron.job where jobname = 'olve-news-refresh';
+          select cron.schedule('olve-news-refresh', '*/15 * * * *', \$job\$
+            select net.http_post(
+              url := '$PUBLIC_URL/functions/v1/news-refresh',
+              headers := jsonb_build_object('content-type', 'application/json',
+                'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'olve_cron_secret')),
+              body := '{}'::jsonb);
+          \$job\$);
+          SQL
+          supabase db query --remote="$REF" --file "$RUNNER_TEMP/schedule.sql"
+          rm -f "$RUNNER_TEMP/schedule.sql"
+
+      - name: Teste de fumaça do projeto implantado
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$PUBLIC_URL/functions/v1/news-refresh" || true)
+          echo "news-refresh sem segredo → HTTP $code (esperado 401)"; [ "$code" = "401" ]
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$PUBLIC_URL/functions/v1/ai-gateway" -H "apikey: $PUBLIC_ANON" -H 'content-type: application/json' -d '{}' || true)
+          echo "ai-gateway sem sessão → HTTP $code (esperado 401)"; [ "$code" = "401" ]
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$PUBLIC_URL/rest/v1/courses?select=id&limit=1" -H "apikey: $PUBLIC_ANON" || true)
+          echo "cursos sem login → HTTP $code (esperado 401: só usuários autenticados leem o currículo)"; [ "$code" = "401" ]
+          echo "Backend implantado. Agora rode o workflow \"Android preview (APK)\": com as variáveis EXPO_PUBLIC_* ele gera o aplicativo completo." | tee -a "$GITHUB_STEP_SUMMARY"
