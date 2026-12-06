@@ -1,4 +1,4 @@
-import type { Exercise, Lesson } from './types';
+import type { AutoExercise, Exercise, Lesson } from './types';
 import { opts } from './types';
 
 /** Converte a notação de autoria para Markdown padrão: «código» → `código` e linhas ~~~ → ``` (cerca de código). */
@@ -12,20 +12,20 @@ export function md(text: string): string {
 }
 
 type D = 1 | 2 | 3;
-export const mc = (question: string, options: string[], correctIndex: number, explanation: string, difficulty: D = 1): Exercise => ({
+export const mc = (question: string, options: string[], correctIndex: number, explanation: string, difficulty: D = 1): AutoExercise => ({
   type: 'multiple_choice', question, options: opts(...options), correct: String.fromCharCode(97 + correctIndex), explanation, difficulty,
 });
-export const tf = (question: string, correct: boolean, explanation: string, difficulty: D = 1): Exercise => ({
+export const tf = (question: string, correct: boolean, explanation: string, difficulty: D = 1): AutoExercise => ({
   type: 'true_false', question, correct, explanation, difficulty,
 });
-export const num = (question: string, answer: number | string, explanation: string, tolerance = 0, difficulty: D = 1): Exercise => ({
+export const num = (question: string, answer: number | string, explanation: string, tolerance = 0, difficulty: D = 1): AutoExercise => ({
   type: 'problem_solving', question, accepted: [String(answer)], numeric: true, tolerance, explanation, difficulty,
 });
-export const txt = (question: string, accepted: string[], explanation: string, difficulty: D = 1): Exercise => ({
+export const txt = (question: string, accepted: string[], explanation: string, difficulty: D = 1): AutoExercise => ({
   type: 'problem_solving', question, accepted, numeric: false, explanation, difficulty,
 });
 /** Pares [esquerda, direita]. A coluna da direita é embaralhada de forma determinística para não ficar alinhada ao gabarito. */
-export const match = (question: string, pairs: [string, string][], explanation: string, difficulty: D = 1): Exercise => {
+export const match = (question: string, pairs: [string, string][], explanation: string, difficulty: D = 1): AutoExercise => {
   const left = pairs.map(([t], i) => ({ id: String(i + 1), text: t }));
   const rightAll = pairs.map(([, t], i) => ({ id: String.fromCharCode(97 + i), text: t }));
   const shift = Math.max(1, Math.floor(pairs.length / 2));
