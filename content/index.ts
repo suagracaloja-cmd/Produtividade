@@ -7,8 +7,12 @@ import { excelTrabalho } from './courses/excel-trabalho';
 import { comunicacaoProfissional } from './courses/comunicacao-profissional';
 import { javascriptFundamentos } from './courses/javascript-fundamentos';
 import { backendFundamentos } from './courses/backend-fundamentos';
+import { englishA1 } from './courses/english-a1';
+import { cienciaPoliticaFundamentos } from './courses/ciencia-politica-fundamentos';
+import { economiaFundamentos } from './courses/economia-fundamentos';
+import { raciocinioLogico } from './courses/raciocinio-logico';
 
-export const courses: Course[] = [logicaProgramacao, fundamentosAdministracao, excelTrabalho, comunicacaoProfissional, javascriptFundamentos, backendFundamentos];
+export const courses: Course[] = [logicaProgramacao, fundamentosAdministracao, excelTrabalho, comunicacaoProfissional, javascriptFundamentos, backendFundamentos, englishA1, cienciaPoliticaFundamentos, economiaFundamentos, raciocinioLogico];
 
 export const bundle: ContentBundle = {
   academies,
