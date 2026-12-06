@@ -11,7 +11,8 @@ aparelho, nem acesso ao EAS). Esta página separa o que foi realmente verificado
 | Configuração nativa resolve sem erro (`app.json` → manifesto) | ✅ `package=app.olve.mobile`, `versionCode=1` | `npx expo config --type prebuild --json` |
 | Permissões do manifesto | ✅ só `INTERNET` (as de armazenamento e `SYSTEM_ALERT_WINDOW` que o Expo adiciona por padrão foram bloqueadas em `app.json`) | idem |
 | Backup automático do Android desligado (`allowBackup:false`) para a sessão não ir para o backup em nuvem | ✅ configurado | idem |
-| Fluxos principais com perfil **Pixel 7** do Playwright (viewport, user agent Android, toque) | ✅ 29/29 verificações (cadastro, onboarding, curso/aula/exercícios, diagnóstico, planejador, concursos, prática, hábitos, portfólio, IA sem provedor, 8 níveis de Política, links de privacidade) | `npm run e2e -- --device="Pixel 7"` |
+| Armazenamento da sessão (Keystore via `expo-secure-store`, em blocos de ≤ 1.800 **bytes** UTF-8) | ✅ lógica testada em memória: ida e volta com acentos/emoji, sobrescrita sem blocos órfãos, estado corrompido = sem sessão (`src/lib/__tests__/chunked-store.test.ts`). **O Keystore real do aparelho não foi exercitado** | `npm test -- src/lib` |
+| Fluxos principais com perfil **Pixel 7** do Playwright (viewport, user agent Android, toque) | ✅ 33/33 verificações (cadastro, onboarding, curso/aula/exercícios, diagnóstico, planejador e disponibilidade, concursos, prática, hábitos, portfólio, IA sem provedor, 8 níveis de Política, links de privacidade) | `npm run e2e -- --device="Pixel 7"` |
 | Sem rolagem horizontal em 360×640 (telas comuns de entrada) | ✅ 8 telas principais | incluído no `npm run e2e` |
 
 Limite honesto: o perfil do Playwright **emula** viewport/toque no Chromium; usa `react-native-web`, não o runtime nativo
