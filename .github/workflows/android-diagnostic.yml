@@ -61,8 +61,12 @@ jobs:
       - name: Publicar no release instalador-teste
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: instalador-teste
         run: |
           set -euo pipefail
-          gh release view instalador-teste >/dev/null 2>&1 || gh release create instalador-teste --prerelease --title "OLVE — APK de teste do instalador" --notes "APK mínimo (sem o app OLVE) só para diagnosticar a instalação no celular. Não é o aplicativo; o app está no release olve-latest." --target "${{ github.sha }}"
-          gh release upload instalador-teste olve-teste-instalador.apk --clobber
-          echo "baixar: https://github.com/${{ github.repository }}/releases/download/instalador-teste/olve-teste-instalador.apk"
+          gh release delete "$TAG" --cleanup-tag --yes || echo "(nenhum release anterior com a tag $TAG)"
+          # Mesmo procedimento do release do APK real: a tag é criada por push (a API de releases recusa criar a tag sozinha com 403).
+          git tag -f "$TAG" "$GITHUB_SHA"
+          git push --force origin "refs/tags/$TAG"
+          gh release create "$TAG" olve-teste-instalador.apk --verify-tag --prerelease --title "OLVE — APK de teste do instalador" --notes "APK mínimo (sem o app OLVE) só para diagnosticar a instalação no celular. Não é o aplicativo; o app está no release olve-latest."
+          echo "baixar: https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/olve-teste-instalador.apk"
