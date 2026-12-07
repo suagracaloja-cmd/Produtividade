@@ -230,13 +230,43 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
       log('a remoção persiste depois de recarregar', (await T('avatar-image').count()) === 0 && (await T('avatar-pick').count()) === 1);
     });
 
+    await flow('metas: criar, concluir, persistir e excluir', async () => {
+      await go('/profile', 2000);
+      await T('open-goals').click(); await page.waitForTimeout(1500);
+      log('Metas abre a partir do perfil', /Suas metas/.test(await text()) && page.url().endsWith('/goals'), page.url().replace(base, ''));
+      await T('goal-title').fill('ab'); await T('goal-add').click(); await page.waitForTimeout(400);
+      log('meta curta demais é recusada com explicação', /ao menos 3 letras/.test(await text()));
+      await T('goal-title').fill('Concluir o curso de inglês intermediário');
+      await T('goal-cat-language').click(); await T('goal-deadline-90').click();
+      await T('goal-add').click(); await page.waitForTimeout(1800);
+      log('meta criada aparece em "Ativas" com prazo', /Ativas \(/.test(await text()) && /Concluir o curso de inglês intermediário/.test(await text()) && /Faltam 90 dias/.test(await text()) && /Meta adicionada/.test(await text()));
+      await go('/goals', 2000);
+      log('a meta persiste depois de recarregar', /Concluir o curso de inglês intermediário/.test(await text()));
+      await T('goal-pause').first().click(); await page.waitForTimeout(1500);
+      log('pausar move para "Pausadas"', /Pausadas \(1\)/.test(await text()) && (await T('goal-resume').count()) >= 1);
+      await T('goal-resume').first().click(); await page.waitForTimeout(1500);
+      await T('goal-complete').first().click(); await page.waitForTimeout(1800);
+      log('concluir move para "Concluídas" e atualiza o resumo', /Concluídas \(1\)/.test(await text()) && (await T('goal-reopen').count()) >= 1 && /100% das suas metas/.test(await text()), (await text()).slice(0, 160));
+      await go('/goals', 2000);
+      log('a conclusão persiste depois de recarregar', (await T('goal-reopen').count()) >= 1 && /Concluídas \(1\)/.test(await text()));
+      await T('goal-delete').first().click(); await page.waitForTimeout(500);
+      log('excluir pede confirmação', /Excluir esta meta de vez/.test(await text()));
+      await T('goal-delete-cancel').click(); await page.waitForTimeout(400);
+      log('cancelar mantém a meta', /Concluir o curso de inglês intermediário/.test(await text()));
+      await T('goal-delete').first().click(); await T('goal-delete-confirm').click(); await page.waitForTimeout(1800);
+      log('meta excluída some da lista', !/Concluir o curso de inglês intermediário/.test(await text()) && /Meta excluída/.test(await text()));
+      await go('/goals', 2000);
+      log('a exclusão persiste depois de recarregar', !/Concluir o curso de inglês intermediário/.test(await text()));
+      await shot('metas');
+    });
+
     for (const [route, must] of [['/news', /Evolve News/], ['/politics', /apartidária/], ['/review', /Revis/], ['/settings', /Configurações/], ['/profile', /Ferramentas de estudo/]]) {
       await flow(`tela ${route}`, async () => { await go(route, 1800); log(`tela ${route} renderiza`, must.test(await text())); });
     }
     await flow('sem rolagem horizontal em telas pequenas (360×640)', async () => {
       await page.setViewportSize({ width: 360, height: 640 });
       const bad = [];
-      for (const route of ['/', '/learn', '/search', '/history', '/planner', '/concursos', '/politics', '/personal', '/portfolio', '/settings']) {
+      for (const route of ['/', '/learn', '/search', '/history', '/goals', '/planner', '/concursos', '/politics', '/personal', '/portfolio', '/settings']) {
         await go(route, 1500);
         const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (over > 1) bad.push(`${route}(+${over}px)`);

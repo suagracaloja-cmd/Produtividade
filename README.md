@@ -15,6 +15,7 @@ inteligente, jornal com notícias reais, preparação para concursos e um Profes
 | Diagnóstico inicial (23 perguntas) com sugestões sem rótulos | ✅ |
 | Concursos: cadastro, matérias, treino, simulado, caderno de erros (questões **autorais**, sinalizadas) | ✅ |
 | Laboratório de prática (comunicação/entrevistas/escrita), desenvolvimento pessoal (sem culpa), portfólio | ✅ |
+| Metas (criar com área e prazo, pausar, concluir, reabrir, excluir; resumo de progresso e prazos vencidos), foto de perfil (Storage privado), lembretes de estudo locais | ✅ testado na interface (e2e) e no banco; lembretes só no app Android |
 | Escola de Ciência Política (apartidária): **8 níveis (N1–N8) · 51 aulas · 266 exercícios/questões de avaliação** com referências, estudos de caso e projeto final + 18 conceitos, 16 leituras, 4 casos com perspectivas plurais | ✅ conteúdo autoral validado por testes automáticos; ⚠️ revisão por especialistas recomendada antes de divulgar |
 | Evolve News: coleta RSS (Edge Function), deduplicação, controle de frequência, última atualização, falha preserva notícias antigas | ✅ código e testes; ✅ parser real lê os 14 feeds reais (`npm run news:verify`, 2026-12-06); ⚠️ coleta gravando no Supabase ainda não validada |
 | Evolve AI: gateway com cota/rate limit e abstração de provedor; app funciona sem IA | ✅ código e testes; 🔑 requer chave de provedor |

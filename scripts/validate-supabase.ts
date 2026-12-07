@@ -198,6 +198,28 @@ async function main() {
       const name = asArray(await rest('GET', 'profiles', `select=full_name&id=eq.${A.id}`, { token: A.token }))[0]?.full_name;
       return asArray(r).length === 0 && name === 'Validação A' ? true : ['FAIL', `leu ${asArray(r).length}; nome agora ${name}`];
     });
+    let goalId = '';
+    await check('A cria, conclui e lê a própria meta (user_goals)', async () => {
+      const r = await rest('POST', 'user_goals', '', { token: A.token, body: { user_id: A.id, title: 'meta de validação', category: 'study', target_date: today }, headers: { prefer: 'return=representation' } });
+      goalId = asArray(r)[0]?.id ?? '';
+      if (!isUuid(goalId)) return ['FAIL', `HTTP ${r.status} ${msg(r)}`];
+      await rest('PATCH', 'user_goals', `id=eq.${goalId}`, { token: A.token, body: { status: 'achieved' } });
+      const st = asArray(await rest('GET', 'user_goals', `select=status&id=eq.${goalId}`, { token: A.token }))[0]?.status;
+      return st === 'achieved' ? true : ['FAIL', `status ${st}`];
+    });
+    if (goalId) {
+      await check('B NÃO lê, altera nem apaga a meta de A', async () => {
+        const seen = asArray(await rest('GET', 'user_goals', `select=id&id=eq.${goalId}`, { token: B.token })).length;
+        await rest('PATCH', 'user_goals', `id=eq.${goalId}`, { token: B.token, body: { status: 'dropped' } });
+        await rest('DELETE', 'user_goals', `id=eq.${goalId}`, { token: B.token });
+        const st = asArray(await rest('GET', 'user_goals', `select=status&id=eq.${goalId}`, { token: A.token }))[0]?.status;
+        return seen === 0 && st === 'achieved' ? true : ['FAIL', `B leu ${seen}; status de A agora ${st}`];
+      });
+      await check('A apaga a própria meta', async () => {
+        await rest('DELETE', 'user_goals', `id=eq.${goalId}`, { token: A.token });
+        return asArray(await rest('GET', 'user_goals', `select=id&id=eq.${goalId}`, { token: A.token })).length === 0;
+      });
+    }
     await check('A não consegue conceder conquistas/competências a si mesma', async () => {
       const r = await rest('POST', 'achievements', '', { token: A.token, body: { user_id: A.id, achievement_type: 'x', title: 'forjada' } });
       const c = await rest('POST', 'user_competencies', '', { token: A.token, body: { user_id: A.id, competency: 'x', current_level: 'proficient' } });

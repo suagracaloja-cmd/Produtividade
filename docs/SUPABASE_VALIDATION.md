@@ -96,7 +96,7 @@ O ambiente de build só alcança hosts liberados. Depois que o projeto existir, 
 
 1. **Anônimo**: não lê cursos, perfis, gabaritos, tarefas nem artigos; não executa RPCs privadas (`check_rate_limit`, `reserve_ai_request`, `delete_my_account`…).
 2. **Auth**: cadastro, login certo/errado, refresh, `/auth/v1/user`, JWT adulterado recusado, gatilho que cria perfil/preferências.
-3. **RLS A×B**: B não lê/edita/apaga/forja/transfere dados de A; ninguém concede a si mesmo conquistas ou competências.
+3. **RLS A×B**: B não lê/edita/apaga/forja/transfere dados de A; metas (`user_goals`): A cria, conclui e apaga a sua e B não lê, altera nem apaga; ninguém concede a si mesmo conquistas ou competências.
 4. **Gabaritos**: tabelas `*_keys` inacessíveis; `exercises` sem colunas de resposta.
 5. **Seed**: 8 academias, ≥18 cursos, ≥107 aulas, ≥431 exercícios, 8 níveis de Política, ≥91 questões de concurso, 14 fontes.
 6. **RPCs**: matrícula idempotente, iniciar aula, corrigir exercício e questão de concurso no servidor, concluir aula, painel, status do jornal.
@@ -105,7 +105,7 @@ O ambiente de build só alcança hosts liberados. Depois que o projeto existir, 
 7c. **Recuperação de senha** (só com `MAILPIT_URL`, ou seja, no stack local do CI): `/auth/v1/recover` com o `redirect_to` do app, e-mail recebido, link → sessão de recuperação em `olve://reset-password`, nova senha, senha antiga recusada.
 8. **Exclusão de conta**: `delete_my_account` remove os dados e impede novo login.
 
-Contra o backend local (`npm run dev:mock` + `VALIDATE_AGAINST_MOCK=1`) o script roda para testar a sua própria lógica: 70 PASS, 0 FAIL e 12 SKIP (execução de 2026-12-06) (itens que só valem no Supabase real). **Isso não valida o Supabase.**
+Contra o backend local (`npm run dev:mock` + `VALIDATE_AGAINST_MOCK=1`) o script roda para testar a sua própria lógica: 73 PASS, 0 FAIL e 12 SKIP (execução de 2026-12-07) (itens que só valem no Supabase real). **Isso não valida o Supabase.**
 
 ## Implantar pelo GitHub Actions (sem terminal)
 

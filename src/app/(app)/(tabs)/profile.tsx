@@ -46,6 +46,7 @@ export default function Profile() {
             <View style={{ flex: 1 }}><Text variant="label">{g.title}</Text>{g.description ? <Text variant="caption" color="textMuted">{g.description}</Text> : null}</View>
           </Card>
         )) : <Card><Text variant="bodySmall" color="textMuted">Nenhum objetivo definido ainda.</Text></Card>}
+        <Button label="Gerenciar metas" icon="flag-outline" variant="secondary" onPress={() => router.push('/goals')} testID="open-goals" />
       </View>
 
       <View style={{ gap: 8 }}>
