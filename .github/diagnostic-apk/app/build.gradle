@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'app.olve.teste'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'app.olve.teste'
+        minSdk 24
+        targetSdk 36
+        versionCode 1
+        versionName '0.0.1'
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Mesma ideia do APK do OLVE: build "release" assinado com a chave de depuração.
+            signingConfig signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

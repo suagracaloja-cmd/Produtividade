@@ -1,0 +1,68 @@
+# APK MÍNIMO de diagnóstico (sem nada do OLVE) para descobrir se o celular aceita instalar um APK baixado do navegador e assinado como o
+# do OLVE. Se este instalar e o do OLVE não, o problema está no APK do OLVE; se nenhum instalar, é política/limitação do celular.
+# Publica em um release separado (instalador-teste) e não toca no release do APK real (olve-latest).
+name: APK de diagnóstico do instalador
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - '.github/workflows/android-diagnostic.yml'
+      - '.github/diagnostic-apk/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Compilar (release assinado com a chave de depuração)
+        working-directory: .github/diagnostic-apk
+        run: gradle --no-daemon assembleRelease
+      - name: Conferir assinatura e conteúdo
+        run: |
+          set -euo pipefail
+          APK=.github/diagnostic-apk/app/build/outputs/apk/release/app-release.apk
+          cp "$APK" olve-teste-instalador.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose --print-certs olve-teste-instalador.apk | grep -E "Verifies|v[0-9] scheme|Signer #1 certificate (DN|SHA-256)"
+          "$BT/aapt2" dump badging olve-teste-instalador.apk | grep -E "^package|sdkVersion|targetSdk|native-code" || true
+          ls -l olve-teste-instalador.apk; sha256sum olve-teste-instalador.apk
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Instalar e abrir num emulador (Android 15)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb install -r olve-teste-instalador.apk
+            adb shell monkey -p app.olve.teste -c android.intent.category.LAUNCHER 1
+            sleep 15
+            adb shell pidof app.olve.teste && echo "RESULTADO: INSTALOU E ABRIU"
+      - name: Publicar no release instalador-teste
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view instalador-teste >/dev/null 2>&1 || gh release create instalador-teste --prerelease --title "OLVE — APK de teste do instalador" --notes "APK mínimo (sem o app OLVE) só para diagnosticar a instalação no celular. Não é o aplicativo; o app está no release olve-latest." --target "${{ github.sha }}"
+          gh release upload instalador-teste olve-teste-instalador.apk --clobber
+          echo "baixar: https://github.com/${{ github.repository }}/releases/download/instalador-teste/olve-teste-instalador.apk"
