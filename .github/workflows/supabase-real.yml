@@ -7,7 +7,7 @@ name: Supabase real (stack local)
 on:
   push:
     branches: [main, 'claude/**']
-    paths: ['supabase/**', 'scripts/validate-supabase.ts', 'scripts/validation-guard.ts', '.github/workflows/supabase-real.yml']
+    paths: ['supabase/**', 'scripts/validate-supabase.ts', 'scripts/validation-guard.ts', 'scripts/check-public-key.js', '.github/workflows/supabase-real.yml', '.github/workflows/supabase-deploy.yml']
   workflow_dispatch:
 
 permissions:
@@ -51,6 +51,11 @@ jobs:
           ANON=$(jq -r .ANON_KEY "$RUNNER_TEMP/status.json")
           echo "::add-mask::$ANON"
           echo "SUPABASE_ANON_KEY=$ANON" >> "$GITHUB_ENV"
+          # Chave NOVA (sb_publishable_…): as chaves legadas anon/service_role deixam de funcionar no fim de 2026, então o app implantado usa esta.
+          PUB=$(jq -r '.PUBLISHABLE_KEY // empty' "$RUNNER_TEMP/status.json")
+          if [ -z "$PUB" ]; then echo "::error::O status do Supabase local não trouxe PUBLISHABLE_KEY. Campos disponíveis: $(jq -r 'keys | join(", ")' "$RUNNER_TEMP/status.json")"; exit 1; fi
+          echo "::add-mask::$PUB"
+          echo "SUPABASE_PUBLISHABLE_KEY=$PUB" >> "$GITHUB_ENV"
           echo "CRON_SECRET=ci-$(openssl rand -hex 16)" >> "$GITHUB_ENV"
 
       - name: Servir as Edge Functions (ai-gateway sem provedor de IA; news-refresh com segredo de teste)
@@ -66,6 +71,18 @@ jobs:
 
       - name: Validar (RLS, Storage, Auth, recuperação de senha, busca, Edge Functions)
         env:
+          OLVE_VALIDATION_PROJECT_REF: 127.0.0.1
+          OLVE_VALIDATE_YES: '1'
+          EXPECT_AI: unconfigured
+          MAILPIT_URL: http://127.0.0.1:54324
+        run: npm run supabase:validate
+
+      # Mesma bateria com a chave publishable (a que o app usa no projeto hospedado). A coleta de notícias já foi exercitada acima, então aqui
+      # fica de fora (sem CRON_SECRET) para não depender do estado do banco depois da primeira execução.
+      - name: Validar de novo com a chave publishable (formato novo)
+        env:
+          SUPABASE_ANON_KEY: ${{ env.SUPABASE_PUBLISHABLE_KEY }}
+          CRON_SECRET: ''
           OLVE_VALIDATION_PROJECT_REF: 127.0.0.1
           OLVE_VALIDATE_YES: '1'
           EXPECT_AI: unconfigured

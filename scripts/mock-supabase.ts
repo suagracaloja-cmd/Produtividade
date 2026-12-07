@@ -242,6 +242,11 @@ async function handleAuth(req: IncomingMessage, url: URL, path: string, body: an
   if (path === '/auth/v1/signup' && req.method === 'POST') {
     const email = String(body?.email ?? '').toLowerCase();
     if (!email || !body?.password) throw new HttpError(422, { code: 422, error_code: 'validation_failed', msg: 'E-mail e senha são obrigatórios' });
+    // O Auth hospedado valida o domínio do e-mail (pode recusar `example.com`); MOCK_REJECT_EMAIL_DOMAINS=a.test,b.test reproduz isso nos testes do validador.
+    const domain = email.split('@')[1] ?? '';
+    if (String(process.env.MOCK_REJECT_EMAIL_DOMAINS ?? '').split(',').map((d) => d.trim()).filter(Boolean).includes(domain)) {
+      throw new HttpError(422, { code: 422, error_code: 'email_address_invalid', msg: `Email address "${email}" is invalid` });
+    }
     if (accounts.has(email)) throw new HttpError(422, { code: 422, error_code: 'user_already_exists', msg: 'User already registered' });
     const meta = (body.data ?? {}) as Record<string, unknown>;
     const id = await db.createUser(email, typeof meta.full_name === 'string' ? meta.full_name : undefined);

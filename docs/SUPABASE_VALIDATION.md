@@ -17,8 +17,8 @@ Ele tem uma **trava**: só roda se você digitar o ref do projeto-alvo em `OLVE_
 
 ## Antes de começar (decisões e pré-requisitos seus)
 
-1. 🔑 **Um projeto NOVO e exclusivo**, nome sugerido `olve-validacao`, região `sa-east-1`. **Não** reutilize projetos de outros apps nem o de produção: o validador cria contas, grava e apaga dados.
-2. 💲 **Custo/limite**: o plano gratuito limita projetos ativos por organização. Se a sua organização já estiver no limite, criar mais um exige plano pago, pausar outro projeto (decisão sua, nunca do Claude) ou usar uma **outra organização**. Conferir em *Organization → Billing*.
+1. 🔑 **Um projeto NOVO e exclusivo**, nome sugerido `olve`, região `sa-east-1`. **Não** reutilize projetos de outros apps nem o de produção: o validador cria contas, grava e apaga dados.
+2. 💲 **Custo/limite**: o plano gratuito permite 2 projetos ativos **somando todas as organizações em que você é dono ou administrador** (projetos pausados não contam) — outra *organização* na mesma conta não resolve. Sem custo, o caminho é uma **conta Supabase separada** só para o OLVE (veja a seção "Implantar pelo GitHub Actions"). Nunca pause ou reutilize projetos de outros apps.
 3. Anote a **senha do banco** definida na criação (o CLI a pede) e o **ref** do projeto (20 letras minúsculas; *Project Settings → General → Reference ID*).
 4. Um **token de acesso pessoal** (*Account → Access Tokens*) ou `npx supabase login`.
 5. Node 22 e este repositório com `npm ci` feito. O CLI do Supabase é usado via `npx` (testado com a **versão 3.5.0**; nas versões 2.x `db push` já mirava o projeto vinculado, na 3.x o padrão é o banco **local** — por isso os comandos abaixo trazem `--remote` explícito).
@@ -107,24 +107,46 @@ O ambiente de build só alcança hosts liberados. Depois que o projeto existir, 
 
 Contra o backend local (`npm run dev:mock` + `VALIDATE_AGAINST_MOCK=1`) o script roda para testar a sua própria lógica: 73 PASS, 0 FAIL e 12 SKIP (execução de 2026-12-07) (itens que só valem no Supabase real). **Isso não valida o Supabase.**
 
-## Implantar pelo GitHub Actions (sem terminal)
+## Implantar pelo GitHub Actions (sem terminal, sem custo)
 
-O workflow **`supabase-deploy.yml`** ("Implantar backend (Supabase hospedado)") faz os passos 1–4 acima por você, no runner do GitHub:
-vincula o projeto, ensaia e aplica as 12 migrations com o seed, envia a configuração de Auth (`config.toml`), publica `ai-gateway` e `news-refresh`, gera o `CRON_SECRET`
-(só existe dentro da função e no Vault do banco), agenda a coleta de notícias a cada 15 min (`pg_cron` + `pg_net`) e termina com um teste de fumaça (401 esperado nas funções e no currículo sem login).
-O que **você** cadastra em *Settings → Secrets and variables → Actions* (nada disso entra no código nem no app):
+**Princípio:** o OLVE usa um projeto Supabase **exclusivo e gratuito**, numa conta Supabase **separada** de qualquer outro app seu. O plano gratuito permite 2 projetos ativos
+**somando todas as organizações em que você é dono ou administrador** (projetos pausados não contam), então um projeto novo na mesma conta pode esbarrar nesse limite. Nenhum projeto existente é pausado, alterado ou reutilizado, e nada aqui exige plano pago.
 
-| Tipo | Nome | Onde obter |
-|---|---|---|
-| Secret | `SUPABASE_ACCESS_TOKEN` | supabase.com → Account → Access Tokens |
-| Secret | `SUPABASE_DB_PASSWORD` | a senha do banco definida ao criar o projeto |
-| Variable | `SUPABASE_PROJECT_REF` | Project Settings → General → Reference ID (20 letras) |
-| Variable | `EXPO_PUBLIC_SUPABASE_URL` | `https://<ref>.supabase.co` (Project Settings → API) |
-| Variable | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | a chave **anon/publishable** (nunca a `service_role`) |
+### 1. Criar a conta e o projeto (uma vez)
+1. Em supabase.com, crie uma conta **nova** (outro e-mail ou outro login do GitHub que não seja administrador de outros projetos) e crie o projeto **olve** no **Free plan**, região **South America (São Paulo)**.
+2. Defina uma **senha do banco** forte e guarde-a: ela é o segredo `SUPABASE_DB_PASSWORD`.
+3. Gere um **token de acesso** em *Account → Access Tokens* (`supabase.com/dashboard/account/tokens`): é o segredo `SUPABASE_ACCESS_TOKEN`. Ele vale só para essa conta nova, que só contém o OLVE.
 
-Depois rode *Actions → Implantar backend → Run workflow* e, em seguida, *Android preview (APK)*: com as duas variáveis `EXPO_PUBLIC_*` ele compila o **aplicativo completo** (sem modo demonstração) e publica `olve.apk` em
-`https://github.com/<dono>/<repositório>/releases/download/olve-latest/olve.apk`. **Este workflow ainda não foi executado contra um projeto real** (não há projeto): os comandos foram conferidos contra o `--help` do CLI 3.5.0 e a geração do SQL do agendamento foi simulada, mas o resultado real só aparece na primeira execução.
-Antes: o Auth do projeto novo vem com “Confirm email” ligado e e-mail embutido do Supabase com limite baixo de envios por hora — para uso real, configure SMTP próprio (Dashboard → Authentication → SMTP).
+### 2. As cinco configurações (Settings → Secrets and variables → Actions do repositório)
+| Tipo | Nome | Onde cadastrar | Valor / como obter |
+|---|---|---|---|
+| **Segredo** | `SUPABASE_ACCESS_TOKEN` | aba *Secrets* | token do passo 3 acima (começa com `sbp_`) |
+| **Segredo** | `SUPABASE_DB_PASSWORD` | aba *Secrets* | a senha do banco definida ao criar o projeto |
+| Variável pública | `SUPABASE_PROJECT_REF` | aba *Variables* | *Project Settings → General → Reference ID*: 20 letras minúsculas |
+| Variável pública | `EXPO_PUBLIC_SUPABASE_URL` | aba *Variables* | `https://<ref>.supabase.co` (*Project Settings → API* → Project URL), sem barra no final |
+| Variável pública | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | aba *Variables* | a chave **publishable** (`sb_publishable_…`), em *Project Settings → API Keys* → aba *Publishable and secret API keys* |
+
+*Segredos* nunca aparecem nos logs. As *variáveis* são públicas por natureza: vão para dentro do APK (que fica num link público) e aparecem nos logs; é seguro porque a proteção dos dados vem da RLS e não do sigilo dessas três.
+**Nunca** use a chave *secret* (`sb_secret_…`) nem a `service_role`: `scripts/check-public-key.js` recusa essas chaves nos dois workflows. As chaves legadas `anon`/`service_role` deixam de funcionar no fim de 2026 (aviso do Supabase); por isso a chave publishable é a indicada,
+e o CI valida o backend com as **duas** (`supabase-real.yml`). Opcionais (variáveis): `EXPO_PUBLIC_PRIVACY_URL` e `EXPO_PUBLIC_TERMS_URL`, com os endereços públicos da política de privacidade e dos termos.
+
+### 3. Rodar
+1. *Actions → Implantar backend (Supabase hospedado) → Run workflow.* Ele aplica as 12 migrations e o seed, envia a configuração de Auth, publica `ai-gateway` e `news-refresh`, gera o `CRON_SECRET` (só existe dentro da função e no Vault do banco),
+   agenda a coleta de notícias a cada 15 min (`pg_cron` + `pg_net`) e faz um teste de fumaça (401 esperado nas funções e no currículo sem login).
+2. Em seguida **valida o projeto real** (`scripts/validate-supabase.ts`, ~90 verificações): cadastro, login e renovação de sessão, perfil criado por gatilho, RLS entre dois usuários (inclusive metas), gabaritos, seed, fluxo de aprendizagem, busca, histórico, Storage da foto, Edge Functions
+   (coleta real das 14 fontes) e exclusão de conta. Para isso a **confirmação de e-mail fica desligada só durante os testes**; o último passo (sempre executado, mesmo se a validação falhar) a liga de novo e confere pela API de gerenciamento. Não criar as contas de teste é **falha**, nunca "pulado"
+   (`REQUIRE_ACCOUNTS=1`). O relatório fica no artefato `validacao-supabase`.
+3. *Actions → Android preview (APK) → Run workflow* (ou qualquer push em `src/`): com as duas variáveis `EXPO_PUBLIC_*` ele compila o **aplicativo completo** (sem modo demonstração) e publica `olve.apk` em
+   `https://github.com/<dono>/<repositório>/releases/download/olve-latest/olve.apk`.
+
+**Este workflow ainda não foi executado contra um projeto real** (até aqui só havia o stack local em Docker): os comandos foram conferidos contra o `--help` do CLI 3.5.0, a lógica do validador foi testada contra o backend simulado e a bateria inteira passa no stack real local (92 verificações), mas o resultado no projeto hospedado só aparece na primeira execução.
+
+### 4. Limites do plano gratuito que afetam o uso (conferidos na documentação do Supabase em 2026-12-07)
+* **E-mails de autenticação:** sem SMTP próprio, o Supabase só envia para endereços **membros da organização** do projeto (os demais recebem `email_address_not_authorized`) e com limite baixo por hora. Na prática: **crie sua conta no app com o mesmo e-mail dono da conta Supabase do OLVE**.
+  Com a confirmação de e-mail ligada, a conta de um desconhecido não é criada: isso também impede que qualquer pessoa que baixe o APK público se cadastre e consuma a cota. Para liberar outros e-mails, configure um SMTP próprio gratuito (Dashboard → Authentication → SMTP; Resend e Brevo têm planos gratuitos); isso exige credenciais suas e não é feito por este repositório.
+* **Pausa por inatividade:** projetos gratuitos com pouca atividade por 7 dias podem ser pausados (aviso por e-mail ~1 semana antes). Abrir o app e a própria coleta de notícias ajudam, mas não há garantia; se pausar, *Resume project* no painel restaura sem perda de dados (até 90 dias).
+* **Cotas gratuitas relevantes:** banco 500 MB, Storage 1 GB, 5 GB de saída, 500 mil invocações de Edge Functions por mês (a coleta a cada 15 min usa ~3 mil), 50 mil usuários ativos por mês.
+* **Sem backup para download** no plano gratuito.
 
 ## Se algo falhar
 

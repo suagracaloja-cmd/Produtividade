@@ -49,6 +49,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Build completo: a chave que vai DENTRO do APK (publicado) precisa ser a pública. Chave de servidor aqui daria acesso total ao banco.
+      - name: Conferir URL e chave pública do Supabase (sem imprimir a chave)
+        if: env.EXPO_PUBLIC_DEMO_MODE != '1'
+        run: |
+          if ! printf '%s' "$EXPO_PUBLIC_SUPABASE_URL" | grep -Eq '^https://[A-Za-z0-9.-]+$'; then echo "::error::EXPO_PUBLIC_SUPABASE_URL deve ser https://<ref>.supabase.co, sem barra no fim nem espaços"; exit 1; fi
+          PUBLIC_KEY="$EXPO_PUBLIC_SUPABASE_ANON_KEY" node scripts/check-public-key.js
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22

@@ -1,13 +1,17 @@
-# Implanta o backend do OLVE num projeto Supabase HOSPEDADO (o seu): migrations + seed, configuração de Auth, Edge Functions,
-# segredo da coleta de notícias e agendamento. Só roda quando VOCÊ dispara (Actions → "Implantar backend" → Run workflow).
+# Implanta o backend do OLVE num projeto Supabase HOSPEDADO e exclusivo (plano gratuito): migrations + seed, configuração de Auth,
+# Edge Functions, segredo da coleta de notícias e agendamento — e em seguida VALIDA o projeto real (cadastro, login, isolamento
+# entre usuários por RLS, persistência, Storage, Edge Functions e exclusão de conta). Só roda quando VOCÊ dispara
+# (Actions → "Implantar backend" → Run workflow).
 #
-# Pré-requisitos (Settings → Secrets and variables → Actions) — nada disso vai para o código nem para o app:
-#   Secrets:    SUPABASE_ACCESS_TOKEN  (token pessoal: supabase.com → Account → Access Tokens)
-#               SUPABASE_DB_PASSWORD   (a senha do banco definida ao criar o projeto)
-#   Variables:  SUPABASE_PROJECT_REF   (20 letras minúsculas: Project Settings → General → Reference ID)
-#               EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_ANON_KEY (Project Settings → API; a chave é a anon/publishable,
-#               NUNCA a service_role) — estas duas são o que o workflow do APK usa para gerar o aplicativo completo.
-# Cada projeto Supabase tem custos/limites do seu plano: confira antes de criar o projeto (veja docs/SUPABASE_VALIDATION.md).
+# Configurações (Settings → Secrets and variables → Actions) — nada disso vai para o código; o que é público vai dentro do app:
+#   Secrets   (SEGREDOS, nunca aparecem nos logs):
+#     SUPABASE_ACCESS_TOKEN   token pessoal da conta Supabase do OLVE (supabase.com/dashboard/account/tokens)
+#     SUPABASE_DB_PASSWORD    a senha do banco definida ao criar o projeto
+#   Variables (PÚBLICAS: vão para dentro do APK e aparecem nos logs):
+#     SUPABASE_PROJECT_REF            Reference ID do projeto (20 letras minúsculas)
+#     EXPO_PUBLIC_SUPABASE_URL        https://<ref>.supabase.co
+#     EXPO_PUBLIC_SUPABASE_ANON_KEY   chave PUBLISHABLE (sb_publishable_…). NUNCA a secret nem a service_role (scripts/check-public-key.js recusa).
+# Custos: só o plano gratuito do Supabase (veja docs/SUPABASE_VALIDATION.md para os limites do plano gratuito).
 name: Implantar backend (Supabase hospedado)
 
 on:
@@ -22,9 +26,9 @@ concurrency:
 
 jobs:
   deploy:
-    name: Migrations, seed, Auth, Edge Functions e agendamento
+    name: Migrations, seed, Auth, Edge Functions, agendamento e validação
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
@@ -45,8 +49,9 @@ jobs:
           [ -n "$PUBLIC_ANON" ] || missing="$missing variável:EXPO_PUBLIC_SUPABASE_ANON_KEY"
           if [ -n "$missing" ]; then echo "::error::Faltam em Settings → Secrets and variables → Actions:$missing"; exit 1; fi
           if ! printf '%s' "$REF" | grep -Eq '^[a-z]{20}$'; then echo "::error::SUPABASE_PROJECT_REF deve ter exatamente 20 letras minúsculas"; exit 1; fi
-          if [ "$PUBLIC_URL" != "https://$REF.supabase.co" ]; then echo "::error::EXPO_PUBLIC_SUPABASE_URL não aponta para o projeto SUPABASE_PROJECT_REF (o app e o backend seriam de projetos diferentes)"; exit 1; fi
+          if [ "$PUBLIC_URL" != "https://$REF.supabase.co" ]; then echo "::error::EXPO_PUBLIC_SUPABASE_URL deve ser exatamente https://<SUPABASE_PROJECT_REF>.supabase.co (o app e o backend seriam de projetos diferentes)"; exit 1; fi
           echo "::add-mask::$SUPABASE_DB_PASSWORD"
+          PUBLIC_KEY="$PUBLIC_ANON" node scripts/check-public-key.js
           echo "Configuração completa para o projeto $REF"
 
       - uses: supabase/setup-cli@v1
@@ -54,6 +59,7 @@ jobs:
           version: 3.5.0
 
       - name: Vincular e listar migrations
+        id: link
         run: |
           supabase link --project-ref "$REF"
           supabase migration list --remote="$REF"
@@ -64,8 +70,13 @@ jobs:
       - name: Aplicar migrations e seed do currículo
         run: supabase db push --remote="$REF" --include-seed
 
-      - name: Enviar a configuração de Auth (site_url, redirecionamentos, senha mínima)
-        run: supabase config push --remote="$REF"
+      # A validação cria 2 contas descartáveis e precisa que o cadastro devolva sessão na hora. Por isso, SÓ durante os testes, a
+      # confirmação de e-mail fica desligada; o passo "Restaurar a configuração de Auth" (sempre executado) liga de novo.
+      - name: Auth — configuração de validação (confirmação de e-mail desligada só durante os testes)
+        run: |
+          sed -i 's/^enable_confirmations = true/enable_confirmations = false/' supabase/config.toml
+          grep -q '^enable_confirmations = false' supabase/config.toml
+          supabase config push --remote="$REF"
 
       - name: Publicar as Edge Functions
         run: |
@@ -76,6 +87,7 @@ jobs:
         run: |
           CRON_SECRET=$(openssl rand -hex 32)
           echo "::add-mask::$CRON_SECRET"
+          echo "CRON_SECRET=$CRON_SECRET" >> "$GITHUB_ENV"
           supabase secrets set --remote="$REF" CRON_SECRET="$CRON_SECRET"
           # Agenda a coleta a cada 15 min (pg_cron + pg_net); o segredo vai para o Vault, não para o texto do job.
           cat > "$RUNNER_TEMP/schedule.sql" <<SQL
@@ -103,4 +115,61 @@ jobs:
           echo "ai-gateway sem sessão → HTTP $code (esperado 401)"; [ "$code" = "401" ]
           code=$(curl -s -o /dev/null -w '%{http_code}' "$PUBLIC_URL/rest/v1/courses?select=id&limit=1" -H "apikey: $PUBLIC_ANON" || true)
           echo "cursos sem login → HTTP $code (esperado 401: só usuários autenticados leem o currículo)"; [ "$code" = "401" ]
-          echo "Backend implantado. Agora rode o workflow \"Android preview (APK)\": com as variáveis EXPO_PUBLIC_* ele gera o aplicativo completo." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Validação no projeto REAL (somente HTTP, com a chave pública): acesso anônimo, cadastro/login/renovação de sessão, perfil criado
+      # por gatilho, RLS A × B, gabaritos, seed, fluxo de aprendizagem, busca, histórico, Storage da foto, Edge Functions (inclui a coleta
+      # real das 14 fontes e a idempotência) e exclusão de conta. REQUIRE_ACCOUNTS=1: não criar as contas de teste é FALHA, nunca "pulado".
+      - name: Validar o projeto implantado (Auth, RLS, banco, persistência, Storage, Edge Functions)
+        id: validate
+        env:
+          SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+          OLVE_VALIDATION_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+          OLVE_VALIDATE_YES: '1'
+          REQUIRE_ACCOUNTS: '1'
+          EXPECT_AI: any
+        run: |
+          set -o pipefail
+          npm run supabase:validate 2>&1 | tee "$RUNNER_TEMP/validate.log"
+
+      - name: Relatório da validação (artefato)
+        if: always() && steps.link.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: validacao-supabase
+          path: .validation-out/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Restaurar a configuração de Auth do repositório (confirmação de e-mail LIGADA) e conferir
+        if: always() && steps.link.outcome == 'success'
+        run: |
+          git checkout -- supabase/config.toml
+          grep -q '^enable_confirmations = true' supabase/config.toml
+          supabase config push --remote="$REF"
+          cfg=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$REF/config/auth")
+          auto=$(printf '%s' "$cfg" | jq -r '.mailer_autoconfirm')
+          echo "mailer_autoconfirm = $auto (esperado false: o cadastro exige confirmar o e-mail)"
+          if [ "$auto" = "true" ]; then
+            echo "::error::A confirmação de e-mail NÃO voltou a ficar ligada. Ligue em Authentication → Sign In / Providers → Email → Confirm email."
+            exit 1
+          fi
+          [ "$auto" = "false" ] || echo "::warning::Não foi possível ler mailer_autoconfirm na API de gerenciamento; confira em Authentication → Sign In / Providers → Email."
+
+      - name: Resumo
+        if: success()
+        run: |
+          {
+            echo "### Backend implantado e validado"
+            echo ""
+            echo "- Migrations e seed aplicados; Auth, Edge Functions e agendamento da coleta de notícias (a cada 15 min) configurados."
+            echo "- Validação no projeto real: $(grep -E '^Resumo:' "$RUNNER_TEMP/validate.log" | tail -1)"
+            echo "- Confirmação de e-mail do cadastro: **ligada** (restaurada depois da validação)."
+            echo "- Próximo passo: rode **Android preview (APK)** para gerar o aplicativo completo (\`olve.apk\`, release \`olve-latest\`)."
+          } | tee -a "$GITHUB_STEP_SUMMARY"

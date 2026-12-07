@@ -9,7 +9,7 @@
  * código 1 se algo FALHAR. Nada aqui marca uma integração como pronta: só o resultado real da execução conta.
  *
  * ATENÇÃO — use um projeto de VALIDAÇÃO/homologação, não o de produção: o script cria 2 usuários descartáveis
- * (olve-validate-…@example.com; mude com EMAIL_DOMAIN se o Auth rejeitar o domínio), grava dados de teste e, no fim, apaga as contas (delete_my_account) — o que exige
+ * (olve-validate-…@example.com; EMAIL_DOMAIN aceita uma lista separada por vírgula e usa o primeiro domínio que o Auth aceitar), grava dados de teste e, no fim, apaga as contas (delete_my_account) — o que exige
  * "Confirm email" DESLIGADO no Auth durante a validação (senão o cadastro não devolve sessão e o script para com SKIP).
  * Para usar contas já confirmadas: A_EMAIL/A_PASSWORD e B_EMAIL/B_PASSWORD (nesse caso nada é apagado, só os dados de teste).
  * Com CRON_SECRET o script também executa o news-refresh (faz requisições reais às 14 fontes e grava artigos).
@@ -26,7 +26,12 @@ const ANON = process.env.SUPABASE_ANON_KEY ?? process.env.EXPO_PUBLIC_SUPABASE_A
 const CRON = process.env.CRON_SECRET ?? '';
 /** VALIDATE_AGAINST_MOCK=1: apontado para `npm run dev:mock` (só para testar este script). O backend local não verifica assinatura de JWT, não roda Edge Functions nem remove contas do GoTrue; essas verificações viram SKIP. */
 const MOCK = process.env.VALIDATE_AGAINST_MOCK === '1';
-const EMAIL_DOMAIN = process.env.EMAIL_DOMAIN ?? 'example.com';
+/** Domínios de e-mail das contas descartáveis, separados por vírgula: o primeiro que o Auth aceitar é usado (o Auth hospedado
+ *  valida o domínio e pode recusar `example.com`, que o stack local aceita). Nenhum e-mail é enviado (a confirmação fica desligada na janela de validação). */
+const EMAIL_DOMAINS: string[] = String(process.env.EMAIL_DOMAIN ?? 'example.com,example.org,mailinator.com').split(',').map((d: string) => d.trim()).filter(Boolean);
+/** REQUIRE_ACCOUNTS=1 (implantação no projeto hospedado): não conseguir criar as 2 contas de teste é FALHA, não SKIP —
+ *  senão "autenticação validada" poderia significar "nada foi testado". */
+const NO_ACCOUNT: Status = process.env.REQUIRE_ACCOUNTS === '1' ? 'FAIL' : 'SKIP';
 const EXPECT_AI = (process.env.EXPECT_AI ?? 'any') as 'configured' | 'unconfigured' | 'any';
 const results: Result[] = [];
 let area = '';
@@ -105,14 +110,21 @@ async function acquire(label: 'A' | 'B'): Promise<Account | null> {
     record(`entrar com a conta ${label} informada`, 'PASS');
     return { label, email: given.email, password: given.password, token: r.body.access_token, refresh: r.body.refresh_token, id: r.body.user.id, created: false };
   }
-  const email = `olve-validate-${label.toLowerCase()}-${randomUUID().slice(0, 8)}@${EMAIL_DOMAIN}`;
   const password = `Val-${randomUUID()}`;
-  const r = await call('POST', '/auth/v1/signup', { body: { email, password, data: { full_name: `Validação ${label}` } } });
-  if (r.status === 429) { record(`cadastrar usuário ${label}`, 'SKIP', 'limite de cadastros/e-mails do Auth atingido (429): aguarde ou forneça A_EMAIL/A_PASSWORD'); return null; }
-  if (r.status === 422 && /invalid/i.test(msg(r))) { record(`cadastrar usuário ${label}`, 'SKIP', `o Auth rejeitou o e-mail de teste (${msg(r)}): defina EMAIL_DOMAIN com um domínio aceito ou informe A_EMAIL/A_PASSWORD e B_EMAIL/B_PASSWORD`); return null; }
+  let email = '';
+  let r: Resp | null = null;
+  const rejected: string[] = [];
+  for (const domain of EMAIL_DOMAINS) {
+    email = `olve-validate-${label.toLowerCase()}-${randomUUID().slice(0, 8)}@${domain}`;
+    r = await call('POST', '/auth/v1/signup', { body: { email, password, data: { full_name: `Validação ${label}` } } });
+    if (r.status === 422 && /invalid/i.test(msg(r))) { rejected.push(`${domain}: ${msg(r)}`); r = null; continue; } // domínio recusado: tenta o próximo
+    break;
+  }
+  if (!r) { record(`cadastrar usuário ${label}`, NO_ACCOUNT, `o Auth rejeitou os e-mails de teste (${rejected.join(' | ')}): defina EMAIL_DOMAIN com um domínio aceito ou informe A_EMAIL/A_PASSWORD e B_EMAIL/B_PASSWORD`); return null; }
+  if (r.status === 429) { record(`cadastrar usuário ${label}`, NO_ACCOUNT, 'limite de cadastros/e-mails do Auth atingido (429): aguarde ou forneça A_EMAIL/A_PASSWORD'); return null; }
   if (r.status !== 200) { record(`cadastrar usuário ${label}`, 'FAIL', `HTTP ${r.status} ${msg(r)}`); return null; }
   if (!r.body?.access_token) {
-    record(`cadastrar usuário ${label}`, 'SKIP', 'o cadastro não devolveu sessão: "Confirm email" está ligado. Desligue-o neste projeto de validação ou informe contas confirmadas (A_EMAIL/A_PASSWORD, B_EMAIL/B_PASSWORD)');
+    record(`cadastrar usuário ${label}`, NO_ACCOUNT, 'o cadastro não devolveu sessão: "Confirm email" está ligado. Desligue-o neste projeto de validação ou informe contas confirmadas (A_EMAIL/A_PASSWORD, B_EMAIL/B_PASSWORD)');
     return null;
   }
   record(`cadastrar usuário ${label}`, 'PASS');
@@ -146,7 +158,7 @@ async function main() {
   const A = await acquire('A');
   const B = A ? await acquire('B') : null;
   if (!A || !B) {
-    record('demais verificações autenticadas', 'SKIP', 'sem duas contas utilizáveis (veja o motivo acima)');
+    record('demais verificações autenticadas', NO_ACCOUNT, 'sem duas contas utilizáveis (veja o motivo acima)');
   } else {
     await check('login com senha errada é recusado', async () => { const r = await call('POST', '/auth/v1/token?grant_type=password', { body: { email: A.email, password: 'senha-errada-' + randomUUID() } }); return r.status === 400 || r.status === 401 ? ['PASS', `HTTP ${r.status}`] : ['FAIL', `HTTP ${r.status}`]; });
     await check('login com a senha certa devolve sessão', async () => { const r = await call('POST', '/auth/v1/token?grant_type=password', { body: { email: A.email, password: A.password } }); if (r.status === 200 && r.body?.access_token) { A.token = r.body.access_token; A.refresh = r.body.refresh_token; return true; } return ['FAIL', `HTTP ${r.status} ${msg(r)}`]; });
