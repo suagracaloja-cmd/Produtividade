@@ -17,7 +17,7 @@ sql_paths = ["./seed/*.sql"]
 [auth]
 enabled = true
 site_url = "olve://"
-additional_redirect_urls = ["olve://reset-password", "http://localhost:8081"]
+additional_redirect_urls = ["olve://login", "olve://reset-password", "http://localhost:8081"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 enable_signup = true

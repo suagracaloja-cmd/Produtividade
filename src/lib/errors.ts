@@ -1,6 +1,6 @@
 export type ErrorCode =
   | 'network' | 'not_authenticated' | 'invalid_credentials' | 'email_not_confirmed' | 'user_exists' | 'weak_password'
-  | 'rate_limited' | 'not_found' | 'forbidden' | 'validation' | 'ai_not_configured' | 'ai_quota' | 'insufficient_content' | 'provider_error' | 'unknown';
+  | 'rate_limited' | 'email_not_authorized' | 'email_rate_limit' | 'email_invalid' | 'not_found' | 'forbidden' | 'validation' | 'ai_not_configured' | 'ai_quota' | 'insufficient_content' | 'provider_error' | 'unknown';
 
 const MESSAGES: Record<ErrorCode, string> = {
   network: 'Sem conexão com o servidor. Verifique sua internet e tente novamente.',
@@ -10,6 +10,9 @@ const MESSAGES: Record<ErrorCode, string> = {
   user_exists: 'Já existe uma conta com este e-mail.',
   weak_password: 'Senha fraca. Use ao menos 8 caracteres, com letras e números.',
   rate_limited: 'Muitas tentativas em pouco tempo. Aguarde um instante e tente de novo.',
+  email_not_authorized: 'Este e-mail ainda não está liberado neste servidor de teste. Use o e-mail do administrador do OLVE ou peça a liberação.',
+  email_rate_limit: 'O servidor atingiu o limite de envio de e-mails por hora. Tente de novo daqui a cerca de uma hora.',
+  email_invalid: 'Este e-mail não foi aceito. Confira o endereço e tente de novo.',
   not_found: 'Não encontramos o que você procura. Pode ter sido removido.',
   forbidden: 'Você não tem permissão para esta ação.',
   validation: 'Dados inválidos. Revise os campos e tente novamente.',
@@ -52,6 +55,10 @@ export function toAppError(e: unknown): AppError {
   const rpc = /olve:([a-z_]+)/.exec(msg);
   if (rpc) return new AppError(RPC_CODES[rpc[1]!] ?? 'unknown', undefined, e);
 
+  // Auth hospedado no plano gratuito: o e-mail embutido só entrega para membros da organização e tem limite por hora.
+  if (err.code === 'email_address_not_authorized' || lower.includes('email address not authorized')) return new AppError('email_not_authorized', undefined, e);
+  if (err.code === 'over_email_send_rate_limit' || lower.includes('email rate limit exceeded')) return new AppError('email_rate_limit', undefined, e);
+  if (err.code === 'email_address_invalid' || (lower.includes('email address') && lower.includes('is invalid'))) return new AppError('email_invalid', undefined, e);
   if (lower.includes('invalid login credentials')) return new AppError('invalid_credentials', undefined, e);
   if (lower.includes('email not confirmed')) return new AppError('email_not_confirmed', undefined, e);
   if (lower.includes('already registered') || lower.includes('user_already_exists')) return new AppError('user_exists', undefined, e);

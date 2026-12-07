@@ -16,6 +16,11 @@ describe('erros', () => {
     expect(toAppError({ message: 'jwt expired' }).code).toBe('not_authenticated');
     expect(toAppError({ message: 'User already registered' }).code).toBe('user_exists');
     expect(toAppError({ status: 429, message: 'x' }).code).toBe('rate_limited');
+    // Auth hospedado (plano gratuito): e-mail embutido só entrega para membros da organização e tem limite por hora
+    expect(toAppError({ status: 422, code: 'email_address_not_authorized', message: 'Email address not authorized' }).code).toBe('email_not_authorized');
+    expect(toAppError({ status: 429, code: 'over_email_send_rate_limit', message: 'email rate limit exceeded' }).code).toBe('email_rate_limit');
+    expect(toAppError({ status: 422, code: 'email_address_invalid', message: 'Email address "x@example.com" is invalid' }).code).toBe('email_invalid');
+    expect(toAppError({ status: 429, code: 'over_email_send_rate_limit', message: 'x' }).message).toMatch(/limite de envio de e-mails/);
   });
   it('nunca vaza detalhes técnicos na mensagem exibida', () => {
     const e = toAppError({ message: 'relation "public.secret" does not exist at character 15' });
