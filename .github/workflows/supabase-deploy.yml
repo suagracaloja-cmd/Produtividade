@@ -6,7 +6,9 @@
 # Configurações (Settings → Secrets and variables → Actions) — nada disso vai para o código; o que é público vai dentro do app:
 #   Secrets   (SEGREDOS, nunca aparecem nos logs):
 #     SUPABASE_ACCESS_TOKEN   token pessoal da conta Supabase do OLVE (supabase.com/dashboard/account/tokens)
-#     SUPABASE_DB_PASSWORD    a senha do banco definida ao criar o projeto
+#   Secret OPCIONAL:
+#     SUPABASE_DB_PASSWORD    senha do banco. Sem ela o CLI cria um papel de login temporário pela API (usa o token acima); só cadastre se
+#                             o passo "Vincular" ou "Aplicar migrations" reclamar de autenticação no banco.
 #   Variables (PÚBLICAS: vão para dentro do APK e aparecem nos logs):
 #     SUPABASE_PROJECT_REF            Reference ID do projeto (20 letras minúsculas)
 #     EXPO_PUBLIC_SUPABASE_URL        https://<ref>.supabase.co
@@ -43,14 +45,13 @@ jobs:
         run: |
           missing=""
           [ -n "$SUPABASE_ACCESS_TOKEN" ] || missing="$missing secret:SUPABASE_ACCESS_TOKEN"
-          [ -n "$SUPABASE_DB_PASSWORD" ] || missing="$missing secret:SUPABASE_DB_PASSWORD"
           [ -n "$REF" ] || missing="$missing variável:SUPABASE_PROJECT_REF"
           [ -n "$PUBLIC_URL" ] || missing="$missing variável:EXPO_PUBLIC_SUPABASE_URL"
           [ -n "$PUBLIC_ANON" ] || missing="$missing variável:EXPO_PUBLIC_SUPABASE_ANON_KEY"
           if [ -n "$missing" ]; then echo "::error::Faltam em Settings → Secrets and variables → Actions:$missing"; exit 1; fi
           if ! printf '%s' "$REF" | grep -Eq '^[a-z]{20}$'; then echo "::error::SUPABASE_PROJECT_REF deve ter exatamente 20 letras minúsculas"; exit 1; fi
           if [ "$PUBLIC_URL" != "https://$REF.supabase.co" ]; then echo "::error::EXPO_PUBLIC_SUPABASE_URL deve ser exatamente https://<SUPABASE_PROJECT_REF>.supabase.co (o app e o backend seriam de projetos diferentes)"; exit 1; fi
-          echo "::add-mask::$SUPABASE_DB_PASSWORD"
+          if [ -n "$SUPABASE_DB_PASSWORD" ]; then echo "::add-mask::$SUPABASE_DB_PASSWORD"; else echo "Sem SUPABASE_DB_PASSWORD: o CLI usará um papel de login temporário criado pela API de gerenciamento."; fi
           PUBLIC_KEY="$PUBLIC_ANON" node scripts/check-public-key.js
           echo "Configuração completa para o projeto $REF"
 

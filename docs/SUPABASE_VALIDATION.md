@@ -1,7 +1,7 @@
 # OLVE — Validação com um projeto Supabase real
 
 Estado em 2026-12-07: **validado contra o stack REAL do Supabase rodando em Docker no GitHub Actions** (workflow `supabase-real.yml`: Postgres, GoTrue, PostgREST, Storage, Kong, Edge Runtime e e-mail de teste, com as migrations e o seed do repositório; CLI 3.5.0). Última execução: **92 PASS · 0 FAIL · 0 WARN · 0 SKIP** — Auth, RLS (A × B, inclusive metas), gabaritos, seed, fluxo de aprendizagem, Edge Functions (ai-gateway sem provedor; news-refresh coletando as 14 fontes reais), busca, histórico, Storage da foto de perfil, recuperação de senha por e-mail e exclusão de conta. O workflow faz uma **segunda passada com a chave no formato novo** (`sb_publishable_…`, a que o app usa): **87 PASS · 0 FAIL · 0 WARN · 1 SKIP** — o único item pulado é a coleta de notícias, que exige o segredo do agendador e já está coberta na passada com a chave legada.
-**Ainda NÃO validado:** um projeto Supabase *hospedado* (nuvem). Não existe projeto de validação/produção do OLVE: o Claude **não criou nem alterou nenhum projeto** e não executou nada contra projetos existentes (o ambiente de build também não alcança `*.supabase.co`). O que fecha essa lacuna é o workflow **`supabase-deploy.yml`** (você cadastra 2 *secrets* e 3 *variables* no GitHub; veja “Implantar pelo GitHub Actions”) ou o roteiro manual deste documento. O primeiro teste real já valeu a pena: achou um defeito que os testes simulados não pegavam (`URI too long` na coleta de notícias do G1, corrigido).
+**Ainda NÃO validado:** o backend num projeto Supabase *hospedado* (nuvem). O projeto exclusivo do OLVE já foi criado pelo dono, numa conta Supabase separada e gratuita, e está **vazio** (sem tabelas, migrations nem funções): o Claude não alterou nenhum outro projeto e o ambiente de build não alcança `*.supabase.co`. O que fecha essa lacuna é o workflow **`supabase-deploy.yml`** (você cadastra 1 *secret* e 3 *variables* no GitHub; veja “Implantar pelo GitHub Actions”) ou o roteiro manual deste documento. O primeiro teste real já valeu a pena: achou um defeito que os testes simulados não pegavam (`URI too long` na coleta de notícias do G1, corrigido).
 
 | Já verificado (sem Supabase real) | Como | Limite |
 |---|---|---|
@@ -114,14 +114,15 @@ Contra o backend local (`npm run dev:mock` + `VALIDATE_AGAINST_MOCK=1`) o script
 
 ### 1. Criar a conta e o projeto (uma vez)
 1. Em supabase.com, crie uma conta **nova** (outro e-mail ou outro login do GitHub que não seja administrador de outros projetos) e crie o projeto **olve** no **Free plan**, região **South America (São Paulo)**.
-2. Defina uma **senha do banco** forte e guarde-a: ela é o segredo `SUPABASE_DB_PASSWORD`.
+2. A **senha do banco** é opcional para o workflow: sem ela o CLI cria um papel de login temporário pela API de gerenciamento, usando o token do passo 3. Só cadastre `SUPABASE_DB_PASSWORD` se uma execução reclamar de autenticação no banco
+   (a senha pode ser redefinida em *Project Settings → Database → Reset database password*).
 3. Gere um **token de acesso** em *Account → Access Tokens* (`supabase.com/dashboard/account/tokens`): é o segredo `SUPABASE_ACCESS_TOKEN`. Ele vale só para essa conta nova, que só contém o OLVE.
 
-### 2. As cinco configurações (Settings → Secrets and variables → Actions do repositório)
+### 2. As configurações (Settings → Secrets and variables → Actions do repositório): 1 segredo obrigatório, 3 variáveis públicas e 1 segredo opcional
 | Tipo | Nome | Onde cadastrar | Valor / como obter |
 |---|---|---|---|
 | **Segredo** | `SUPABASE_ACCESS_TOKEN` | aba *Secrets* | token do passo 3 acima (começa com `sbp_`) |
-| **Segredo** | `SUPABASE_DB_PASSWORD` | aba *Secrets* | a senha do banco definida ao criar o projeto |
+| Segredo *opcional* | `SUPABASE_DB_PASSWORD` | aba *Secrets* | a senha do banco, se você a tiver (veja o passo 1.2); pode ficar em branco |
 | Variável pública | `SUPABASE_PROJECT_REF` | aba *Variables* | *Project Settings → General → Reference ID*: 20 letras minúsculas |
 | Variável pública | `EXPO_PUBLIC_SUPABASE_URL` | aba *Variables* | `https://<ref>.supabase.co` (*Project Settings → API* → Project URL), sem barra no final |
 | Variável pública | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | aba *Variables* | a chave **publishable** (`sb_publishable_…`), em *Project Settings → API Keys* → aba *Publishable and secret API keys* |
