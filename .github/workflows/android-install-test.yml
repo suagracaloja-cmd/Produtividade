@@ -23,19 +23,20 @@ jobs:
     name: Android API ${{ matrix.api }} (${{ matrix.label }})
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    continue-on-error: ${{ matrix.experimental == true }}
     strategy:
       fail-fast: false
       matrix:
+        # Só entram versões cuja imagem de emulador x86_64 TRADUZ ARM (o APK publicado é só arm64): Android 8, 10 e 13 não têm tradução
+        # (INSTALL_FAILED_NO_MATCHING_ABIS por limitação do emulador, não do APK) e por isso ficam fora.
         include:
-          - { api: 26, target: google_apis, label: 'Android 8' }
-          - { api: 29, target: google_apis, label: 'Android 10' }
           - { api: 30, target: google_apis, label: 'Android 11' }
           - { api: 31, target: google_apis, label: 'Android 12' }
-          - { api: 33, target: google_apis, label: 'Android 13' }
           - { api: 34, target: google_apis, label: 'Android 14' }
           - { api: 35, target: google_apis, label: 'Android 15' }
           - { api: 36, target: google_apis, label: 'Android 16' }
-          - { api: 37, target: google_apis, label: 'Android 17' }
+          # Android 17: o nome do pacote do SDK muda (37.0); se a imagem não existir no runner, este job (experimental) não derruba o resto.
+          - { api: '37.0', target: google_apis, label: 'Android 17', experimental: true }
           - { api: 35, target: google_apis_ps16k, label: 'Android 15, páginas de 16 KB' }
           - { api: 36, target: google_apis_ps16k, label: 'Android 16, páginas de 16 KB' }
     steps:
