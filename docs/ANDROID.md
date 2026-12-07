@@ -8,10 +8,10 @@ realmente verificado do que depende de você.
 
 | O quê | Resultado |
 |---|---|
-| `olve.apk` publicado (arm64) instala com `adb install` (mesma verificação de pacote/assinatura do instalador) | ✅ Android 11, 12, 14, 15 e 16; ✅ também Android 15 e 16 com **páginas de memória de 16 KB** |
+| `olve.apk` publicado (arm64) instala com `adb install` (mesma verificação de pacote/assinatura do instalador) | ✅ Android 11, 12, 14, 15, 16 e **17**; ✅ também Android 15 e 16 com **páginas de memória de 16 KB** |
 | O app abre e mostra a tela de login (“Bem-vindo de volta”, E-mail, Senha, Entrar) sem falha no logcat | ✅ Android 15, **num build x86_64 de teste feito da mesma base** (o APK publicado é só arm64 e o emulador x86_64 não carrega as bibliotecas dele) |
 | APK nativo alinhado a 16 KB (zip e segmentos ELF) | ✅ 28 bibliotecas `.so`, todas sem compressão e alinhadas; `p_align` = 16384 |
-| Android 8, 10 e 13; Android 17 | ⚪ **não testados**: as imagens de emulador x86_64 dessas versões não traduzem ARM (instalação recusada por ABI, limitação do emulador) ou, no 17, o runner não achou a imagem |
+| Android 8, 10 e 13 | ⚪ **não testados**: as imagens de emulador x86_64 dessas versões não traduzem ARM (instalação recusada por `INSTALL_FAILED_NO_MATCHING_ABIS`, limitação do emulador, não do APK) |
 | Instalação **no celular de quem testou** | ❌ **recusada** com “Como o pacote parece ser inválido, o app não foi instalado” (cópia com o tamanho certo, 41,24 MB; tentada duas vezes). **Causa ainda desconhecida**: nenhum emulador reproduziu o erro. Para separar “problema do OLVE” de “problema do aparelho” existe o APK mínimo `olve-teste-instalador.apk` (release `instalador-teste`, sem nada do OLVE, assinado igual) |
 
 O emulador **não substitui** um celular real (hardware, instalador do fabricante, políticas do aparelho).
