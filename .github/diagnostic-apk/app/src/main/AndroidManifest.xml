@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="Teste OLVE" android:allowBackup="false">
+    <!-- Necessária para instalar APKs por sessão (PackageInstaller); o usuário ainda precisa permitir "instalar apps desconhecidos" para este app. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <application android:label="Diagnóstico OLVE" android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <receiver android:name=".ResultReceiver" android:exported="false" />
     </application>
 </manifest>

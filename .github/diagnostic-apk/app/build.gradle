@@ -1,14 +1,14 @@
 plugins { id 'com.android.application' }
 
 android {
-    namespace 'app.olve.teste'
+    namespace 'app.olve.diagnostico'
     compileSdk 36
     defaultConfig {
-        applicationId 'app.olve.teste'
+        applicationId 'app.olve.diagnostico'
         minSdk 24
         targetSdk 36
         versionCode 1
-        versionName '0.0.1'
+        versionName '0.0.2'
     }
     buildTypes {
         release {
