@@ -1,4 +1,4 @@
-package app.olve.diagnostico;
+package app.olve.instalador;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;

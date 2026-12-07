@@ -1,20 +1,29 @@
 plugins { id 'com.android.application' }
 
 android {
-    namespace 'app.olve.diagnostico'
+    namespace 'app.olve.instalador'
     compileSdk 36
     defaultConfig {
-        applicationId 'app.olve.diagnostico'
+        applicationId 'app.olve.instalador'
         minSdk 24
         targetSdk 36
-        versionCode 1
-        versionName '0.0.2'
+        versionCode 3
+        versionName '0.0.3'
+    }
+    signingConfigs {
+        // Chave descartável e pública (a senha está aqui de propósito): serve só para que as próximas versões deste instalador atualizem
+        // por cima da instalada. NÃO é a chave do OLVE e não protege nada.
+        diag {
+            storeFile file('../diagnostico.keystore')
+            storePassword 'android'
+            keyAlias 'diag'
+            keyPassword 'android'
+        }
     }
     buildTypes {
         release {
             minifyEnabled false
-            // Mesma ideia do APK do OLVE: build "release" assinado com a chave de depuração.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.diag
         }
     }
     compileOptions {

@@ -1,7 +1,7 @@
 # INSTALADOR DE DIAGNÓSTICO (sem nada do OLVE): um app mínimo que instala o APK que você escolher usando a mesma API do instalador do
 # Android e MOSTRA o código e a mensagem exatos do erro, em vez do aviso genérico "o pacote parece ser inválido". Serve para descobrir
 # por que um celular específico recusa o APK. Publica em um release separado (instalador-teste); não toca no release do APK real (olve-latest).
-name: Instalador de diagnóstico (APK)
+name: Instalador OLVE (APK)
 
 on:
   workflow_dispatch:
@@ -34,17 +34,17 @@ jobs:
         run: |
           set -euo pipefail
           APK=.github/diagnostic-apk/app/build/outputs/apk/release/app-release.apk
-          cp "$APK" olve-diagnostico.apk
+          cp "$APK" olve-instalador.apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/apksigner" verify --verbose --print-certs olve-diagnostico.apk | grep -E "Verifies|v[0-9] scheme|Signer #1 certificate (DN|SHA-256)"
-          "$BT/aapt2" dump badging olve-diagnostico.apk | grep -E "^package|sdkVersion|targetSdk|native-code" || true
-          ls -l olve-diagnostico.apk; sha256sum olve-diagnostico.apk
+          "$BT/apksigner" verify --verbose --print-certs olve-instalador.apk | grep -E "Verifies|v[0-9] scheme|Signer #1 certificate (DN|SHA-256)"
+          "$BT/aapt2" dump badging olve-instalador.apk | grep -E "^package|sdkVersion|targetSdk|native-code" || true
+          ls -l olve-instalador.apk; sha256sum olve-instalador.apk
       - name: Habilitar KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Testar o instalador de diagnóstico num emulador (Android 15)
+      - name: Testar o Instalador OLVE num emulador (Android 15)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -53,7 +53,7 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash .github/diagnostic-apk/e2e.sh olve-diagnostico.apk
+          script: bash .github/diagnostic-apk/e2e.sh olve-instalador.apk
       - name: Publicar no release instalador-teste
         env:
           GH_TOKEN: ${{ github.token }}
@@ -64,5 +64,5 @@ jobs:
           # Mesmo procedimento do release do APK real: a tag é criada por push (a API de releases recusa criar a tag sozinha com 403).
           git tag -f "$TAG" "$GITHUB_SHA"
           git push --force origin "refs/tags/$TAG"
-          gh release create "$TAG" olve-diagnostico.apk --verify-tag --prerelease --title "OLVE — Instalador de diagnóstico" --notes "App mínimo (sem o OLVE) que instala o APK escolhido e mostra o erro exato do Android. Não é o aplicativo; o app está no release olve-latest."
-          echo "baixar: https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/olve-diagnostico.apk"
+          gh release create "$TAG" olve-instalador.apk --verify-tag --prerelease --title "OLVE — Instalador de diagnóstico (baixa, confere e instala o olve.apk)" --notes "App mínimo (sem o OLVE): baixa o olve.apk do GitHub, confere o SHA-256 e o instala, ou instala um APK escolhido, mostrando o erro exato do Android. Não é o aplicativo; o app está no release olve-latest."
+          echo "baixar: https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/olve-instalador.apk"
