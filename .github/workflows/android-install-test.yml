@@ -1,0 +1,69 @@
+# Instala o APK PUBLICADO (release olve-latest) em emuladores Android de várias versões e abre o app. Mostra o motivo exato se o instalador
+# do Android recusar o arquivo. É um teste em emulador (x86_64 com tradução ARM): ajuda a separar "problema no APK" de "problema no
+# aparelho", mas NÃO substitui testar num celular real. Só roda quando disparado (manual) ou quando este arquivo muda.
+name: Teste de instalação do APK (emulador)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag do release com o APK
+        default: olve-latest
+  push:
+    branches: ['claude/**']
+    paths:
+      - '.github/workflows/android-install-test.yml'
+      - 'scripts/emulator-install-test.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Android API ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34, 35, 36]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixar o APK publicado e conferir o hash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || 'olve-latest' }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -o olve.apk "https://github.com/${{ github.repository }}/releases/download/$TAG/olve.apk"
+          got=$(sha256sum olve.apk | cut -d' ' -f1)
+          want=$(gh api "repos/${{ github.repository }}/releases/tags/$TAG" --jq '.assets[] | select(.name=="olve.apk") | .digest' | sed 's/^sha256://')
+          echo "baixado: $got ($(stat -c %s olve.apk) bytes)"; echo "release: $want"
+          [ "$got" = "$want" ]
+
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulador + instalação + abertura do app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/emulator-install-test.sh olve.apk emu-out
+
+      - name: Evidências (captura de tela, interface, falhas)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulador-api-${{ matrix.api }}
+          path: emu-out/
+          if-no-files-found: ignore
+          retention-days: 14
