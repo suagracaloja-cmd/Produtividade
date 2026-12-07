@@ -1,7 +1,20 @@
 # OLVE — Validação da experiência Android
 
-Última atualização: 2026-12-06. **Não houve teste em aparelho nem em emulador Android real** (o ambiente de build não tem Android SDK,
-aparelho, nem acesso ao EAS). Esta página separa o que foi realmente verificado do que depende de você.
+Última atualização: 2026-12-07. **Nenhum teste em celular físico foi concluído com sucesso.** Desde 2026-12-07 o APK é compilado no CI e testado em
+**emuladores Android** (workflows `android-install-test.yml` e `android-diagnostic.yml`; resultados na seção abaixo). Esta página separa o que foi
+realmente verificado do que depende de você.
+
+## Verificado em emulador (CI, 2026-12-07)
+
+| O quê | Resultado |
+|---|---|
+| `olve.apk` publicado (arm64) instala com `adb install` (mesma verificação de pacote/assinatura do instalador) | ✅ Android 11, 12, 14, 15 e 16; ✅ também Android 15 e 16 com **páginas de memória de 16 KB** |
+| O app abre e mostra a tela de login (“Bem-vindo de volta”, E-mail, Senha, Entrar) sem falha no logcat | ✅ Android 15, **num build x86_64 de teste feito da mesma base** (o APK publicado é só arm64 e o emulador x86_64 não carrega as bibliotecas dele) |
+| APK nativo alinhado a 16 KB (zip e segmentos ELF) | ✅ 28 bibliotecas `.so`, todas sem compressão e alinhadas; `p_align` = 16384 |
+| Android 8, 10 e 13; Android 17 | ⚪ **não testados**: as imagens de emulador x86_64 dessas versões não traduzem ARM (instalação recusada por ABI, limitação do emulador) ou, no 17, o runner não achou a imagem |
+| Instalação **no celular de quem testou** | ❌ **recusada** com “Como o pacote parece ser inválido, o app não foi instalado” (cópia com o tamanho certo, 41,24 MB; tentada duas vezes). **Causa ainda desconhecida**: nenhum emulador reproduziu o erro. Para separar “problema do OLVE” de “problema do aparelho” existe o APK mínimo `olve-teste-instalador.apk` (release `instalador-teste`, sem nada do OLVE, assinado igual) |
+
+O emulador **não substitui** um celular real (hardware, instalador do fabricante, políticas do aparelho).
 
 ## O que foi verificado (e como reproduzir)
 
