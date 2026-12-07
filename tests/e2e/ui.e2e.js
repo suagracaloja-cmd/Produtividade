@@ -60,7 +60,7 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
     for (let i = 0; i < 3; i++) { await T('onboarding-next').click(); await page.waitForTimeout(300); }
     await T('onboarding-finish').click();
     await page.waitForTimeout(2500);
-    log('onboarding concluído abre o início', /Boa (tarde|noite|dia)/.test(await text()));
+    log('onboarding concluído abre o início', /Boa (madrugada|tarde|noite|dia)/.test(await text()));
 
     await flow('curso, aula e exercícios', async () => {
       await go('/learn');

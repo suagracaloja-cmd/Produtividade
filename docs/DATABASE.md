@@ -18,6 +18,7 @@ Convenções: `id uuid`, `created_at`/`updated_at` (trigger `set_updated_at`), R
 | `…000900_ai_quota` | `reserve_ai_request`, `release_ai_request`, `record_ai_tokens` (somente `service_role`) |
 | `…001000_hardening` | `delete_my_account` também limpa `rate_limits`; `study_sessions` só aceita início recente (janela), `reschedule_task` valida a data (`olve:invalid_date`); `get_dashboard_summary(p_today, p_tz)` (o app envia o fuso do aparelho); `profiles.avatar_url` e `lesson_resources.resource_url` só `http(s)`; 26 índices em chaves estrangeiras (cobertura verificada por teste) |
 | `…001100_search_history_storage` | `fold_text`; `search_content(p_query, p_limit)` (busca sem acento, termos em AND, curingas escapados, só currículo publicado, nunca lê gabarito); `learning_history(p_before, p_limit)` (linha do tempo do próprio usuário: aulas, exercícios, avaliações, sessões); `user_preferences.reminder_minutes`; `profiles.avatar_path/avatar_updated_at` (CHECK: só `<uid>/avatar`); bucket **privado** `avatars` (2 MB; jpeg/png/webp) + 4 políticas em `storage.objects` (cada usuário só enxerga/grava a própria pasta) |
+| `…001200_achievements` | `_award` monta o título com o **nome** do curso (não o slug) e diz de qual curso é a avaliação aprovada (títulos antigos são corrigidos); marcos `lessons_10/25/50/100` concedidos por trigger quando uma aula passa a concluída (só por `complete_lesson`, que exige 60% dos exercícios). Conquistas continuam sem nenhum grant de escrita ao cliente |
 
 ## Modelo pedagógico
 
