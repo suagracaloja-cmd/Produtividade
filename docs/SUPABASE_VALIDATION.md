@@ -132,7 +132,7 @@ Contra o backend local (`npm run dev:mock` + `VALIDATE_AGAINST_MOCK=1`) o script
 e o CI valida o backend com as **duas** (`supabase-real.yml`). Opcionais (variáveis): `EXPO_PUBLIC_PRIVACY_URL` e `EXPO_PUBLIC_TERMS_URL`, com os endereços públicos da política de privacidade e dos termos.
 
 ### 3. Rodar
-1. *Actions → Implantar backend (Supabase hospedado) → Run workflow.* Ele aplica as 12 migrations e o seed, envia a configuração de Auth, publica `ai-gateway` e `news-refresh`, gera o `CRON_SECRET` (só existe dentro da função e no Vault do banco),
+1. *Actions → Implantar backend (Supabase hospedado) → Run workflow* (o GitHub só lista um workflow só-manual depois que ele existe no branch padrão; por isso ele também roda por **push** nos branches `claude/**` que alterem o próprio arquivo ou `.github/deploy-backend.txt`). Ele aplica as 12 migrations e o seed, envia a configuração de Auth, publica `ai-gateway` e `news-refresh`, gera o `CRON_SECRET` (só existe dentro da função e no Vault do banco),
    agenda a coleta de notícias a cada 15 min (`pg_cron` + `pg_net`) e faz um teste de fumaça (401 esperado nas funções e no currículo sem login).
 2. Em seguida **valida o projeto real** (`scripts/validate-supabase.ts`, ~90 verificações): cadastro, login e renovação de sessão, perfil criado por gatilho, RLS entre dois usuários (inclusive metas), gabaritos, seed, fluxo de aprendizagem, busca, histórico, Storage da foto, Edge Functions
    (coleta real das 14 fontes) e exclusão de conta. Para isso a **confirmação de e-mail fica desligada só durante os testes**; o último passo (sempre executado, mesmo se a validação falhar) a liga de novo e confere pela API de gerenciamento. Não criar as contas de teste é **falha**, nunca "pulado"

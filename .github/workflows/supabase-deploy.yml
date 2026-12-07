@@ -16,8 +16,16 @@
 # Custos: só o plano gratuito do Supabase (veja docs/SUPABASE_VALIDATION.md para os limites do plano gratuito).
 name: Implantar backend (Supabase hospedado)
 
+# Disparo: (1) Actions → "Implantar backend" → Run workflow (o GitHub só lista um workflow só-manual depois que ele existe no branch padrão
+# ou já rodou uma vez) ou (2) push, nos branches claude/**, que altere este arquivo ou .github/deploy-backend.txt (anote nele o motivo da
+# reimplantação). Rodar de novo é seguro: as migrations já aplicadas são puladas e o seed é idempotente.
 on:
   workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - '.github/workflows/supabase-deploy.yml'
+      - '.github/deploy-backend.txt'
 
 permissions:
   contents: read
