@@ -127,7 +127,7 @@ Contra o backend local (`npm run dev:mock` + `VALIDATE_AGAINST_MOCK=1`) o script
 | Variável pública | `EXPO_PUBLIC_SUPABASE_URL` | aba *Variables* | `https://<ref>.supabase.co` (*Project Settings → API* → Project URL), sem barra no final |
 | Variável pública | `EXPO_PUBLIC_SUPABASE_ANON_KEY` | aba *Variables* | a chave **publishable** (`sb_publishable_…`), em *Project Settings → API Keys* → aba *Publishable and secret API keys* |
 
-*Segredos* nunca aparecem nos logs. As *variáveis* são públicas por natureza: vão para dentro do APK (que fica num link público) e aparecem nos logs; é seguro porque a proteção dos dados vem da RLS e não do sigilo dessas três.
+*Segredos* nunca aparecem nos logs. (O workflow de implantação aceita os 3 valores públicos também em *Secrets*; eles só ficam mascarados nos logs. O contrário não vale: o token **nunca** pode ir para *Variables*, e o workflow recusa e avisa se isso acontecer.) As *variáveis* são públicas por natureza: vão para dentro do APK (que fica num link público) e aparecem nos logs; é seguro porque a proteção dos dados vem da RLS e não do sigilo dessas três.
 **Nunca** use a chave *secret* (`sb_secret_…`) nem a `service_role`: `scripts/check-public-key.js` recusa essas chaves nos dois workflows. As chaves legadas `anon`/`service_role` deixam de funcionar no fim de 2026 (aviso do Supabase); por isso a chave publishable é a indicada,
 e o CI valida o backend com as **duas** (`supabase-real.yml`). Opcionais (variáveis): `EXPO_PUBLIC_PRIVACY_URL` e `EXPO_PUBLIC_TERMS_URL`, com os endereços públicos da política de privacidade e dos termos.
 
