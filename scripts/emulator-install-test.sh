@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Instala o APK num emulador Android que JÁ está rodando (adb), abre o app e registra o resultado.
-# Uso: bash scripts/emulator-install-test.sh <apk> <pasta-de-saída>
+# Uso: [LAUNCH=0] bash scripts/emulator-install-test.sh <apk> <pasta-de-saída>
+# LAUNCH=0: só testa a INSTALAÇÃO (use para o APK arm64 publicado: num emulador x86_64 o app arm64 instala mas não abre, porque o
+# carregador de bibliotecas só procura lib/x86_64). LAUNCH=1 (padrão): também abre o app (use com um APK x86_64 de teste).
 # Não substitui um aparelho real (emulador x86_64 com tradução ARM), mas mostra o motivo EXATO se o instalador do Android recusar o APK.
 set -u
 APK="${1:?informe o APK}"; OUT="${2:-emu-out}"; PKG=app.olve.mobile
@@ -11,6 +13,7 @@ adb install -r "$APK" 2>&1 | tee "$OUT/install.txt"
 if ! grep -q '^Success' "$OUT/install.txt"; then echo "RESULTADO: INSTALAÇÃO RECUSADA (veja o motivo acima)"; exit 1; fi
 echo "== pacote instalado"
 adb shell dumpsys package "$PKG" | grep -E "versionCode|versionName|minSdk|targetSdk|apkSigningVersion|signatures=" | head -8
+if [ "${LAUNCH:-1}" = "0" ]; then echo "RESULTADO: INSTALOU (abertura não testada neste modo)"; exit 0; fi
 adb logcat -c
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 30
