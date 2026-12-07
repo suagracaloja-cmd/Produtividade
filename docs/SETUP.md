@@ -89,7 +89,7 @@ Agende a coleta com `pg_cron` + `pg_net` (SQL Editor). Guarde o segredo no Vault
 
 ```sql
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions;  -- fora de public (recomendação do linter do Supabase)
 select vault.create_secret('<o mesmo CRON_SECRET>', 'olve_cron_secret');
 
 select cron.schedule('olve-news-refresh', '*/15 * * * *', $$
