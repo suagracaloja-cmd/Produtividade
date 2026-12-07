@@ -34,7 +34,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
-      contents: write # só para publicar o pré-lançamento "preview-latest" (link direto do APK)
+      contents: read # publicar release é feito só no job "publish" (serializado)
+    outputs:
+      artifact: ${{ steps.apk.outputs.name }}
     env:
       CI: '1'
       EXPO_NO_TELEMETRY: '1'
@@ -161,9 +163,47 @@ jobs:
             grep -qaF "$HOST" bundle.bin || { echo "::error::O host do Supabase não está no bundle do APK"; exit 1; }
           fi
 
+  # Publicação serializada. O grupo de concorrência do build é por commit (builds de commits diferentes não se cancelam), mas a
+  # tag do release é UM recurso compartilhado: dois builds publicando ao mesmo tempo disputavam a mesma tag ("cannot lock ref").
+  # Aqui só um job publica por vez, e só se este commit ainda é a ponta do branch (um build antigo que termina depois do novo não
+  # sobrescreve o APK mais recente).
+  publish:
+    name: Publicar link direto (GitHub Releases)
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: apk-publish
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_DEMO_MODE: ${{ (vars.EXPO_PUBLIC_SUPABASE_URL == '' || vars.EXPO_PUBLIC_SUPABASE_ANON_KEY == '') && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Este commit ainda é a ponta do branch?
+        id: tip
+        run: |
+          TIP=$(git ls-remote origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)
+          if [ "$TIP" = "$GITHUB_SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Um commit mais novo já está em $GITHUB_REF_NAME (${TIP:0:7}); este APK ($(git rev-parse --short HEAD)) não substitui o link direto."
+          fi
+
+      - name: Baixar o APK compilado
+        if: steps.tip.outputs.current == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.apk.outputs.artifact }}
+          path: dist
+
       - name: Publicar link direto (pré-lançamento no GitHub Releases)
-        env:
-          GH_TOKEN: ${{ github.token }}
+        if: steps.tip.outputs.current == 'true'
         run: |
           set -euo pipefail
           SHA7=$(git rev-parse --short HEAD)
