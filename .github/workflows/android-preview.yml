@@ -5,7 +5,7 @@ name: Android preview (APK)
 # no seu aparelho e atualizar por cima de builds anteriores; NÃO serve para a Play Store (lá será a chave de upload do EAS).
 #
 # Backend: com as variáveis do repositório EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_ANON_KEY
-# (Settings → Secrets and variables → Actions → Variables) o APK é o aplicativo COMPLETO, ligado a esse projeto Supabase, e sai em
+# (Settings → Secrets and variables → Actions → Variables; também aceitas em Secrets) o APK é o aplicativo COMPLETO, ligado a esse projeto Supabase, e sai em
 # "olve-latest" (olve.apk). Sem elas, o build abre em MODO DEMONSTRAÇÃO offline e sai em "preview-latest" (olve-preview.apk).
 on:
   push:
@@ -41,13 +41,13 @@ jobs:
       CI: '1'
       EXPO_NO_TELEMETRY: '1'
       # Valores públicos (vão para dentro do app). Vazios = modo demonstração offline.
-      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
-      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ (vars.EXPO_PUBLIC_SUPABASE_URL || secrets.EXPO_PUBLIC_SUPABASE_URL) }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ (vars.EXPO_PUBLIC_SUPABASE_ANON_KEY || secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY) }}
       EXPO_PUBLIC_PRIVACY_URL: ${{ vars.EXPO_PUBLIC_PRIVACY_URL }}
       EXPO_PUBLIC_TERMS_URL: ${{ vars.EXPO_PUBLIC_TERMS_URL }}
       # Demonstração SÓ quando falta o backend. Com URL e chave do Supabase configuradas o valor é vazio: o modo demonstração
       # (e o conteúdo/gabaritos embutidos nele) nem entra no bundle, e o passo "Validar o APK" confere isso.
-      EXPO_PUBLIC_DEMO_MODE: ${{ (vars.EXPO_PUBLIC_SUPABASE_URL == '' || vars.EXPO_PUBLIC_SUPABASE_ANON_KEY == '') && '1' || '' }}
+      EXPO_PUBLIC_DEMO_MODE: ${{ ((vars.EXPO_PUBLIC_SUPABASE_URL || secrets.EXPO_PUBLIC_SUPABASE_URL) == '' || (vars.EXPO_PUBLIC_SUPABASE_ANON_KEY || secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY) == '') && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -179,8 +179,8 @@ jobs:
       cancel-in-progress: false
     env:
       GH_TOKEN: ${{ github.token }}
-      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
-      EXPO_PUBLIC_DEMO_MODE: ${{ (vars.EXPO_PUBLIC_SUPABASE_URL == '' || vars.EXPO_PUBLIC_SUPABASE_ANON_KEY == '') && '1' || '' }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ (vars.EXPO_PUBLIC_SUPABASE_URL || secrets.EXPO_PUBLIC_SUPABASE_URL) }}
+      EXPO_PUBLIC_DEMO_MODE: ${{ ((vars.EXPO_PUBLIC_SUPABASE_URL || secrets.EXPO_PUBLIC_SUPABASE_URL) == '' || (vars.EXPO_PUBLIC_SUPABASE_ANON_KEY || secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY) == '') && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
 
