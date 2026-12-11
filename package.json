@@ -16,6 +16,7 @@
     "content:check": "tsx scripts/build-seed.ts --check",
     "dev:mock": "tsx scripts/mock-supabase.ts",
     "news:verify": "tsx scripts/verify-feeds.ts",
+    "videos:verify": "tsx scripts/verify-videos.ts",
     "supabase:validate": "tsx scripts/validate-supabase.ts",
     "e2e": "node scripts/e2e.js"
   },

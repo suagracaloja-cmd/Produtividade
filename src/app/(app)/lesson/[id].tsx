@@ -3,6 +3,7 @@ import {View} from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Badge, Banner, Button, Card, EmptyState, ErrorState, Icon, Loading, Markdown, Screen, SectionHeader, Text } from '@/components/ui';
 import { ExerciseCard } from '@/features/learning/ExerciseCard';
+import { VideoLessons } from '@/features/learning/VideoLessons';
 import { useCatalog, useExercises, useInvalidateLearning, useLesson, useLessonProgress } from '@/features/learning/hooks';
 import { orderedLessons } from '@/features/learning/progress';
 import { useStudyTimer } from '@/features/learning/useStudyTimer';
@@ -71,6 +72,8 @@ export default function LessonScreen() {
           {l.prerequisites.length > 0 ? <Text variant="caption" color="textMuted">Pré-requisitos: {l.prerequisites.join('; ')}</Text> : null}
         </Card>
       ) : null}
+
+      <VideoLessons lessonSlug={l.slug} />
 
       <Markdown source={l.content} />
       {l.examples ? <><SectionHeader title="Exemplos" /><Markdown source={l.examples} /></> : null}

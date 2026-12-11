@@ -69,6 +69,17 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
       await TP('lesson-').first().click(); await page.waitForTimeout(2500);
       const n = await TP('exercise-').count();
       log('aula mostra exercícios', n >= 2, `${n} exercícios`);
+      // Videoaulas (catálogo em content/videos.data.ts): a primeira aula de Lógica tem vídeos; o player só nasce depois do toque.
+      log('aula mostra a seção de videoaulas', (await T('video-lessons').count()) === 1);
+      const iframesAntes = await T('video-iframe').count();
+      // O link é um botão (não há href): intercepta window.open para ver, sem sair do app, qual URL o toque tenta abrir.
+      await page.evaluate(() => { window.__abertos = []; window.open = (u) => { window.__abertos.push(String(u)); return null; }; });
+      await T('video-open-youtube').first().click(); await page.waitForTimeout(300);
+      const abertos = await page.evaluate(() => window.__abertos);
+      log('videoaula: "Abrir no YouTube" abre a página do vídeo no YouTube', abertos.length === 1 && /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(abertos[0]), abertos.join(' ') || 'nada aberto');
+      await T('video-play').first().click(); await page.waitForTimeout(600);
+      const src = await T('video-iframe').first().getAttribute('src').catch(() => null);
+      log('videoaula: o player só carrega depois do toque', iframesAntes === 0 && !!src && /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?/.test(src), src || 'sem iframe');
       for (let i = 0; i < n; i++) {
         const card = TP('exercise-').nth(i);
         await card.scrollIntoViewIfNeeded();

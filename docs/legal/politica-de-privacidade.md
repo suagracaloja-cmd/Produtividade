@@ -30,6 +30,7 @@ contatos, câmera ou microfone. Para a foto de perfil o app abre o seletor de fo
 * **Supabase** (hospedagem do banco, autenticação e funções) — região do projeto: [REGIÃO]. Operador de dados.
 * **Provedor de IA** [NOME DO PROVEDOR, se configurado]: o texto que você escreve no Professor IA, junto de contexto mínimo da lição, é enviado ao provedor para gerar a resposta. **Não escreva dados sensíveis nesse campo.** Se nenhum provedor estiver configurado, nada é enviado.
 * **Fontes de notícia (RSS)**: o OLVE coleta feeds públicos no servidor; seus dados pessoais não são enviados a elas.
+* **YouTube (Google)** — videoaulas: ao abrir uma aula que tem vídeo, o app carrega a **miniatura** do vídeo dos servidores do Google (`i.ytimg.com`), o que expõe ao Google o endereço IP e dados técnicos do aparelho. Na versão web, o **player** só é carregado depois que você toca em reproduzir; no Android/iOS, ao tocar, o vídeo abre no aplicativo do YouTube ou no navegador. A partir daí vale a política do Google/YouTube. O OLVE não envia seu nome, e-mail nem dados da conta ao YouTube. Os vídeos pertencem aos canais indicados na tela.
 * Autoridades, quando a lei exigir.
 
 Não há transferência internacional além da decorrente da localização dos servidores do Supabase e do provedor de IA acima. [⚖️ detalhar salvaguardas, art. 33]

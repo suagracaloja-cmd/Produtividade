@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Course } from '@content/types';
 import { Badge, Banner, Button, Card, Icon, Markdown, ProgressBar, Screen, SectionHeader, Text } from '@/components/ui';
 import { ExerciseCard } from '@/features/learning/ExerciseCard';
+import { VideoLessons } from '@/features/learning/VideoLessons';
 import { formatMinutes } from '@/lib/format';
 import { openExternal } from '@/lib/external-link';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -185,6 +186,7 @@ function LessonView({ course, lessonKey, onOpen, onBack }: { course: Course; les
         {l.objectives.map((o, i) => <View key={i} style={{ flexDirection: 'row', gap: 8 }}><Icon name="flag-outline" size={16} color="primary" /><Text variant="bodySmall" style={{ flex: 1 }}>{o}</Text></View>)}
       </Card>
 
+      <VideoLessons lessonSlug={l.slug} />
       <Markdown source={l.content} />
       {l.examples ? <><SectionHeader title="Exemplos" /><Markdown source={l.examples} /></> : null}
       <SectionHeader title="Na prática" />
