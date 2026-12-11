@@ -1,0 +1,104 @@
+# Teste contra o stack REAL do Supabase (Postgres + GoTrue + PostgREST + Storage + Kong + Edge Runtime + e-mail de teste), em Docker no
+# runner do GitHub. Aplica as migrations e o seed de verdade e roda scripts/validate-supabase.ts: Auth, RLS (A × B), gabaritos, aprendizagem,
+# busca/histórico, Storage da foto de perfil, recuperação de senha por e-mail e Edge Functions. Não usa nenhum segredo nem projeto hospedado:
+# tudo nasce e morre dentro do runner (o runner é descartável; por isso a confirmação de e-mail é desligada só aqui).
+name: Supabase real (stack local)
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['supabase/**', 'scripts/validate-supabase.ts', 'scripts/validation-guard.ts', 'scripts/check-public-key.js', '.github/workflows/supabase-real.yml', '.github/workflows/supabase-deploy.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-real-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stack:
+    name: Validar migrations, RLS, Storage, Auth e Edge Functions no Supabase local
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Desligar a confirmação de e-mail (somente neste runner descartável)
+        run: |
+          sed -i 's/^enable_confirmations = true/enable_confirmations = false/' supabase/config.toml
+          grep -n "enable_confirmations" supabase/config.toml
+
+      - name: Subir o Supabase local (aplica migrations e seed)
+        run: |
+          supabase --version
+          supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,postgres-meta
+          supabase status
+
+      - name: Chaves locais (descartáveis) para o validador
+        run: |
+          supabase status -o json > "$RUNNER_TEMP/status.json"
+          echo "SUPABASE_URL=$(jq -r .API_URL "$RUNNER_TEMP/status.json")" >> "$GITHUB_ENV"
+          ANON=$(jq -r .ANON_KEY "$RUNNER_TEMP/status.json")
+          echo "::add-mask::$ANON"
+          echo "SUPABASE_ANON_KEY=$ANON" >> "$GITHUB_ENV"
+          # Chave NOVA (sb_publishable_…): as chaves legadas anon/service_role deixam de funcionar no fim de 2026, então o app implantado usa esta.
+          PUB=$(jq -r '.PUBLISHABLE_KEY // empty' "$RUNNER_TEMP/status.json")
+          if [ -z "$PUB" ]; then echo "::error::O status do Supabase local não trouxe PUBLISHABLE_KEY. Campos disponíveis: $(jq -r 'keys | join(", ")' "$RUNNER_TEMP/status.json")"; exit 1; fi
+          echo "::add-mask::$PUB"
+          echo "SUPABASE_PUBLISHABLE_KEY=$PUB" >> "$GITHUB_ENV"
+          echo "CRON_SECRET=ci-$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+
+      - name: Servir as Edge Functions (ai-gateway sem provedor de IA; news-refresh com segredo de teste)
+        run: |
+          printf 'CRON_SECRET=%s\n' "$CRON_SECRET" > "$RUNNER_TEMP/functions.env"
+          nohup supabase functions serve --env-file "$RUNNER_TEMP/functions.env" > "$RUNNER_TEMP/functions.log" 2>&1 &
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$SUPABASE_URL/functions/v1/news-refresh" || true)
+            if [ "$code" = "401" ] || [ "$code" = "503" ] || [ "$code" = "200" ]; then echo "news-refresh respondeu HTTP $code após ~$((i*3)) s"; exit 0; fi
+            sleep 3
+          done
+          echo "::error::As Edge Functions não responderam a tempo"; tail -40 "$RUNNER_TEMP/functions.log"; exit 1
+
+      - name: Validar (RLS, Storage, Auth, recuperação de senha, busca, Edge Functions)
+        env:
+          OLVE_VALIDATION_PROJECT_REF: 127.0.0.1
+          OLVE_VALIDATE_YES: '1'
+          EXPECT_AI: unconfigured
+          MAILPIT_URL: http://127.0.0.1:54324
+        run: npm run supabase:validate
+
+      # Mesma bateria com a chave publishable (a que o app usa no projeto hospedado). A coleta de notícias já foi exercitada acima, então aqui
+      # fica de fora (sem CRON_SECRET) para não depender do estado do banco depois da primeira execução.
+      - name: Validar de novo com a chave publishable (formato novo)
+        env:
+          SUPABASE_ANON_KEY: ${{ env.SUPABASE_PUBLISHABLE_KEY }}
+          CRON_SECRET: ''
+          OLVE_VALIDATION_PROJECT_REF: 127.0.0.1
+          OLVE_VALIDATE_YES: '1'
+          EXPECT_AI: unconfigured
+          MAILPIT_URL: http://127.0.0.1:54324
+        run: npm run supabase:validate
+
+      - name: Relatório e logs (diagnóstico)
+        if: always()
+        run: |
+          mkdir -p diag
+          cp -r .validation-out diag/ 2>/dev/null || true
+          cp "$RUNNER_TEMP/functions.log" diag/ 2>/dev/null || true
+          docker ps --format '{{.Names}} {{.Status}}' > diag/containers.txt 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: supabase-real-relatorio
+          path: diag
+          retention-days: 7

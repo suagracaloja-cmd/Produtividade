@@ -2,25 +2,26 @@ import React from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
+import { Avatar } from '@/components/Avatar';
 import { Badge, Button, Card, EmptyState, ErrorState, Icon, Loading, Screen, SectionHeader, Text } from '@/components/ui';
+import { useAvatarUrl } from '@/features/avatar/hooks';
 import { useGoals, useProfile } from '@/features/auth/hooks';
 import { useCatalog } from '@/features/learning/hooks';
 import { ToolsGrid } from '@/features/tools/ToolsGrid';
-import { formatShortDate, initials } from '@/lib/format';
+import { formatShortDate } from '@/lib/format';
 import { qk } from '@/lib/query-client';
 import { learningService } from '@/services/learning';
 import { useSession, useUserId } from '@/stores/session';
-import { useTheme } from '@/theme/ThemeProvider';
 
 const LEVEL = { started: ['Iniciada', 'neutral'], developing: ['Em desenvolvimento', 'info'], proficient: ['Proficiente', 'success'] } as const;
 
 export default function Profile() {
-  const { colors } = useTheme();
   const email = useSession((s) => s.session?.user.email);
   const uid = useUserId();
   const profile = useProfile();
   const goals = useGoals();
   const catalog = useCatalog();
+  const avatarUrl = useAvatarUrl(profile.data);
   const comps = useQuery({ queryKey: [...qk.competencies, uid], queryFn: () => learningService.listCompetencies(), enabled: !!uid });
   const ach = useQuery({ queryKey: [...qk.achievements, uid], queryFn: () => learningService.listAchievements(), enabled: !!uid });
 
@@ -31,9 +32,7 @@ export default function Profile() {
   return (
     <Screen tabs testID="profile">
       <View style={{ alignItems: 'center', gap: 8, paddingTop: 8 }}>
-        <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: colors.hero, alignItems: 'center', justifyContent: 'center' }} accessible accessibilityLabel="Avatar">
-          <Text variant="title" color="onHero">{initials(profile.data?.full_name)}</Text>
-        </View>
+        <Avatar name={profile.data?.full_name} uri={avatarUrl.data} testID="profile-avatar" />
         <Text variant="title">{profile.data?.full_name ?? 'Você'}</Text>
         {email ? <Text variant="bodySmall" color="textMuted">{email}</Text> : null}
         <Button label="Configurações" icon="settings-outline" variant="secondary" fullWidth={false} onPress={() => router.push('/settings')} testID="open-settings" />
@@ -47,6 +46,7 @@ export default function Profile() {
             <View style={{ flex: 1 }}><Text variant="label">{g.title}</Text>{g.description ? <Text variant="caption" color="textMuted">{g.description}</Text> : null}</View>
           </Card>
         )) : <Card><Text variant="bodySmall" color="textMuted">Nenhum objetivo definido ainda.</Text></Card>}
+        <Button label="Gerenciar metas" icon="flag-outline" variant="secondary" onPress={() => router.push('/goals')} testID="open-goals" />
       </View>
 
       <View style={{ gap: 8 }}>

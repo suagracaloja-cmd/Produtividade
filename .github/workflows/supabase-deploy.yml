@@ -1,0 +1,193 @@
+# Implanta o backend do OLVE num projeto Supabase HOSPEDADO e exclusivo (plano gratuito): migrations + seed, configuração de Auth,
+# Edge Functions, segredo da coleta de notícias e agendamento — e em seguida VALIDA o projeto real (cadastro, login, isolamento
+# entre usuários por RLS, persistência, Storage, Edge Functions e exclusão de conta). Só roda quando VOCÊ dispara
+# (Actions → "Implantar backend" → Run workflow).
+#
+# Configurações (Settings → Secrets and variables → Actions) — nada disso vai para o código; o que é público vai dentro do app:
+#   Secrets   (SEGREDOS, nunca aparecem nos logs):
+#     SUPABASE_ACCESS_TOKEN   token pessoal da conta Supabase do OLVE (supabase.com/dashboard/account/tokens)
+#   Secret OPCIONAL:
+#     SUPABASE_DB_PASSWORD    senha do banco. Sem ela o CLI cria um papel de login temporário pela API (usa o token acima); só cadastre se
+#                             o passo "Vincular" ou "Aplicar migrations" reclamar de autenticação no banco.
+#   Variables (PÚBLICAS: vão para dentro do APK e aparecem nos logs):
+#     SUPABASE_PROJECT_REF            Reference ID do projeto (20 letras minúsculas)
+#     EXPO_PUBLIC_SUPABASE_URL        https://<ref>.supabase.co
+#     EXPO_PUBLIC_SUPABASE_ANON_KEY   chave PUBLISHABLE (sb_publishable_…). NUNCA a secret nem a service_role (scripts/check-public-key.js recusa).
+# Custos: só o plano gratuito do Supabase (veja docs/SUPABASE_VALIDATION.md para os limites do plano gratuito).
+name: Implantar backend (Supabase hospedado)
+
+# Disparo: (1) Actions → "Implantar backend" → Run workflow (o GitHub só lista um workflow só-manual depois que ele existe no branch padrão
+# ou já rodou uma vez) ou (2) push, nos branches claude/**, que altere este arquivo ou .github/deploy-backend.txt (anote nele o motivo da
+# reimplantação). Rodar de novo é seguro: as migrations já aplicadas são puladas e o seed é idempotente.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - '.github/workflows/supabase-deploy.yml'
+      - '.github/deploy-backend.txt'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Migrations, seed, Auth, Edge Functions, agendamento e validação
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_YES: '1'
+      # Os 3 valores públicos podem estar em Variables (indicado) ou em Secrets (também aceito; só ficam mascarados nos logs).
+      REF: ${{ vars.SUPABASE_PROJECT_REF || secrets.SUPABASE_PROJECT_REF }}
+      PUBLIC_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL || secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      PUBLIC_ANON: ${{ vars.EXPO_PUBLIC_SUPABASE_ANON_KEY || secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+      TOKEN_IN_VARIABLES: ${{ vars.SUPABASE_ACCESS_TOKEN != '' && 'sim' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir a configuração (sem imprimir valores)
+        run: |
+          if [ -n "$TOKEN_IN_VARIABLES" ]; then echo "::error::SUPABASE_ACCESS_TOKEN foi cadastrado em Variables, que NÃO é sigiloso. Apague-o de Variables, revogue o token em supabase.com/dashboard/account/tokens, gere outro e cadastre em Secrets."; exit 1; fi
+          missing=""
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || missing="$missing secret:SUPABASE_ACCESS_TOKEN"
+          [ -n "$REF" ] || missing="$missing variável:SUPABASE_PROJECT_REF"
+          [ -n "$PUBLIC_URL" ] || missing="$missing variável:EXPO_PUBLIC_SUPABASE_URL"
+          [ -n "$PUBLIC_ANON" ] || missing="$missing variável:EXPO_PUBLIC_SUPABASE_ANON_KEY"
+          if [ -n "$missing" ]; then echo "::error::Faltam em Settings → Secrets and variables → Actions (aba Repository secrets ou Repository variables):$missing"; exit 1; fi
+          if ! printf '%s' "$REF" | grep -Eq '^[a-z]{20}$'; then echo "::error::SUPABASE_PROJECT_REF deve ter exatamente 20 letras minúsculas"; exit 1; fi
+          if [ "$PUBLIC_URL" != "https://$REF.supabase.co" ]; then echo "::error::EXPO_PUBLIC_SUPABASE_URL deve ser exatamente https://<SUPABASE_PROJECT_REF>.supabase.co (o app e o backend seriam de projetos diferentes)"; exit 1; fi
+          if [ -n "$SUPABASE_DB_PASSWORD" ]; then echo "::add-mask::$SUPABASE_DB_PASSWORD"; else echo "Sem SUPABASE_DB_PASSWORD: o CLI usará um papel de login temporário criado pela API de gerenciamento."; fi
+          PUBLIC_KEY="$PUBLIC_ANON" node scripts/check-public-key.js
+          echo "Configuração completa para o projeto $REF"
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+
+      - name: Vincular e listar migrations
+        id: link
+        run: |
+          supabase link --project-ref "$REF"
+          supabase migration list --remote="$REF"
+
+      - name: Ensaio das migrations (não grava nada)
+        run: supabase db push --remote="$REF" --dry-run
+
+      - name: Aplicar migrations e seed do currículo
+        run: supabase db push --remote="$REF" --include-seed
+
+      # A validação cria 2 contas descartáveis e precisa que o cadastro devolva sessão na hora. Por isso, SÓ durante os testes, a
+      # confirmação de e-mail fica desligada; o passo "Restaurar a configuração de Auth" (sempre executado) liga de novo.
+      - name: Auth — configuração de validação (confirmação de e-mail desligada só durante os testes)
+        run: |
+          sed -i 's/^enable_confirmations = true/enable_confirmations = false/' supabase/config.toml
+          grep -q '^enable_confirmations = false' supabase/config.toml
+          supabase config push --remote="$REF"
+
+      - name: Publicar as Edge Functions
+        run: |
+          supabase functions deploy ai-gateway --remote="$REF" --use-api
+          supabase functions deploy news-refresh --remote="$REF" --use-api --no-verify-jwt
+
+      - name: Segredo da coleta de notícias (gerado aqui, usado só pela função e pelo agendador)
+        run: |
+          CRON_SECRET=$(openssl rand -hex 32)
+          echo "::add-mask::$CRON_SECRET"
+          echo "CRON_SECRET=$CRON_SECRET" >> "$GITHUB_ENV"
+          supabase secrets set --remote="$REF" CRON_SECRET="$CRON_SECRET"
+          # Agenda a coleta a cada 15 min (pg_cron + pg_net); o segredo vai para o Vault, não para o texto do job.
+          cat > "$RUNNER_TEMP/schedule.sql" <<SQL
+          create extension if not exists pg_cron;
+          -- pg_net deve ficar no schema extensions (o linter do Supabase recusa extensões em public); corrige um projeto que já a tenha em public.
+          do \$fix\$ begin
+            if exists (select 1 from pg_extension e join pg_namespace n on n.oid = e.extnamespace where e.extname = 'pg_net' and n.nspname = 'public') then
+              drop extension pg_net;
+            end if;
+          end \$fix\$;
+          create extension if not exists pg_net with schema extensions;
+          delete from vault.secrets where name = 'olve_cron_secret';
+          select vault.create_secret('$CRON_SECRET', 'olve_cron_secret');
+          select cron.unschedule(jobid) from cron.job where jobname = 'olve-news-refresh';
+          select cron.schedule('olve-news-refresh', '*/15 * * * *', \$job\$
+            select net.http_post(
+              url := '$PUBLIC_URL/functions/v1/news-refresh',
+              headers := jsonb_build_object('content-type', 'application/json',
+                'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'olve_cron_secret')),
+              body := '{}'::jsonb);
+          \$job\$);
+          SQL
+          supabase db query --remote="$REF" --file "$RUNNER_TEMP/schedule.sql"
+          rm -f "$RUNNER_TEMP/schedule.sql"
+
+      - name: Teste de fumaça do projeto implantado
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$PUBLIC_URL/functions/v1/news-refresh" || true)
+          echo "news-refresh sem segredo → HTTP $code (esperado 401)"; [ "$code" = "401" ]
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$PUBLIC_URL/functions/v1/ai-gateway" -H "apikey: $PUBLIC_ANON" -H 'content-type: application/json' -d '{}' || true)
+          echo "ai-gateway sem sessão → HTTP $code (esperado 401)"; [ "$code" = "401" ]
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$PUBLIC_URL/rest/v1/courses?select=id&limit=1" -H "apikey: $PUBLIC_ANON" || true)
+          echo "cursos sem login → HTTP $code (esperado 401: só usuários autenticados leem o currículo)"; [ "$code" = "401" ]
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # Validação no projeto REAL (somente HTTP, com a chave pública): acesso anônimo, cadastro/login/renovação de sessão, perfil criado
+      # por gatilho, RLS A × B, gabaritos, seed, fluxo de aprendizagem, busca, histórico, Storage da foto, Edge Functions (inclui a coleta
+      # real das 14 fontes e a idempotência) e exclusão de conta. REQUIRE_ACCOUNTS=1: não criar as contas de teste é FALHA, nunca "pulado".
+      - name: Validar o projeto implantado (Auth, RLS, banco, persistência, Storage, Edge Functions)
+        id: validate
+        env:
+          SUPABASE_URL: ${{ env.PUBLIC_URL }}
+          SUPABASE_ANON_KEY: ${{ env.PUBLIC_ANON }}
+          OLVE_VALIDATION_PROJECT_REF: ${{ env.REF }}
+          OLVE_VALIDATE_YES: '1'
+          REQUIRE_ACCOUNTS: '1'
+          EXPECT_AI: any
+        run: |
+          set -o pipefail
+          npm run supabase:validate 2>&1 | tee "$RUNNER_TEMP/validate.log"
+
+      - name: Relatório da validação (artefato)
+        if: always() && steps.link.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: validacao-supabase
+          path: .validation-out/
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Restaurar a configuração de Auth do repositório (confirmação de e-mail LIGADA) e conferir
+        if: always() && steps.link.outcome == 'success'
+        run: |
+          git checkout -- supabase/config.toml
+          grep -q '^enable_confirmations = true' supabase/config.toml
+          supabase config push --remote="$REF"
+          cfg=$(curl -fsS -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" "https://api.supabase.com/v1/projects/$REF/config/auth")
+          auto=$(printf '%s' "$cfg" | jq -r '.mailer_autoconfirm')
+          echo "mailer_autoconfirm = $auto (esperado false: o cadastro exige confirmar o e-mail)"
+          if [ "$auto" = "true" ]; then
+            echo "::error::A confirmação de e-mail NÃO voltou a ficar ligada. Ligue em Authentication → Sign In / Providers → Email → Confirm email."
+            exit 1
+          fi
+          [ "$auto" = "false" ] || echo "::warning::Não foi possível ler mailer_autoconfirm na API de gerenciamento; confira em Authentication → Sign In / Providers → Email."
+
+      - name: Resumo
+        if: success()
+        run: |
+          {
+            echo "### Backend implantado e validado"
+            echo ""
+            echo "- Migrations e seed aplicados; Auth, Edge Functions e agendamento da coleta de notícias (a cada 15 min) configurados."
+            echo "- Validação no projeto real: $(grep -E '^Resumo:' "$RUNNER_TEMP/validate.log" | tail -1)"
+            echo "- Confirmação de e-mail do cadastro: **ligada** (restaurada depois da validação)."
+            echo "- Próximo passo: rode **Android preview (APK)** para gerar o aplicativo completo (\`olve.apk\`, release \`olve-latest\`)."
+          } | tee -a "$GITHUB_STEP_SUMMARY"

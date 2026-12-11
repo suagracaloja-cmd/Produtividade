@@ -3,11 +3,13 @@ import { Stack } from 'expo-router';
 import { ErrorState, Loading } from '@/components/ui';
 import { useStackOptions } from '@/components/nav/stackOptions';
 import { usePreferences, useProfile } from '@/features/auth/hooks';
+import { useReminderSync } from '@/features/reminders/hooks';
 
 /** Área autenticada. Enquanto o onboarding não for concluído, só ele é acessível. */
 export default function AppLayout() {
   const profile = useProfile();
   usePreferences(); // aplica tema e tamanho de texto salvos
+  useReminderSync(); // mantém os lembretes de estudo agendados conforme as preferências
   const options = useStackOptions();
 
   if (profile.isLoading) return <Loading label="Preparando sua conta…" />;
@@ -25,6 +27,9 @@ export default function AppLayout() {
         <Stack.Screen name="lesson/[id]" options={{ title: 'Aula' }} />
         <Stack.Screen name="article/[id]" options={{ title: 'Notícia' }} />
         <Stack.Screen name="settings" options={{ title: 'Configurações' }} />
+        <Stack.Screen name="search" options={{ title: 'Buscar' }} />
+        <Stack.Screen name="history" options={{ title: 'Histórico' }} />
+        <Stack.Screen name="goals" options={{ title: 'Metas' }} />
         <Stack.Screen name="review" options={{ title: 'Revisão' }} />
         <Stack.Screen name="assessment/[courseId]" options={{ title: 'Avaliação' }} />
         <Stack.Screen name="assessment/result/[id]" options={{ title: 'Resultado' }} />

@@ -60,7 +60,7 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
     for (let i = 0; i < 3; i++) { await T('onboarding-next').click(); await page.waitForTimeout(300); }
     await T('onboarding-finish').click();
     await page.waitForTimeout(2500);
-    log('onboarding concluído abre o início', /Boa (tarde|noite|dia)/.test(await text()));
+    log('onboarding concluído abre o início', /Boa (madrugada|tarde|noite|dia)/.test(await text()));
 
     await flow('curso, aula e exercícios', async () => {
       await go('/learn');
@@ -69,6 +69,17 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
       await TP('lesson-').first().click(); await page.waitForTimeout(2500);
       const n = await TP('exercise-').count();
       log('aula mostra exercícios', n >= 2, `${n} exercícios`);
+      // Videoaulas (catálogo em content/videos.data.ts): a primeira aula de Lógica tem vídeos; o player só nasce depois do toque.
+      log('aula mostra a seção de videoaulas', (await T('video-lessons').count()) === 1);
+      const iframesAntes = await T('video-iframe').count();
+      // O link é um botão (não há href): intercepta window.open para ver, sem sair do app, qual URL o toque tenta abrir.
+      await page.evaluate(() => { window.__abertos = []; window.open = (u) => { window.__abertos.push(String(u)); return null; }; });
+      await T('video-open-youtube').first().click(); await page.waitForTimeout(300);
+      const abertos = await page.evaluate(() => window.__abertos);
+      log('videoaula: "Abrir no YouTube" abre a página do vídeo no YouTube', abertos.length === 1 && /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(abertos[0]), abertos.join(' ') || 'nada aberto');
+      await T('video-play').first().click(); await page.waitForTimeout(600);
+      const src = await T('video-iframe').first().getAttribute('src').catch(() => null);
+      log('videoaula: o player só carrega depois do toque', iframesAntes === 0 && !!src && /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?/.test(src), src || 'sem iframe');
       for (let i = 0; i < n; i++) {
         const card = TP('exercise-').nth(i);
         await card.scrollIntoViewIfNeeded();
@@ -81,6 +92,31 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
       log('exercícios devolvem feedback', (await T('feedback').count()) >= 1);
       await T('complete-lesson').scrollIntoViewIfNeeded(); await T('complete-lesson').click(); await page.waitForTimeout(1800);
       log('concluir aula responde sem erro', !/Algo deu errado/.test(await text()));
+    });
+
+    await flow('busca de conteúdos', async () => {
+      await go('/learn');
+      await T('open-search').click(); await page.waitForTimeout(900);
+      log('busca abre pelo atalho da aba Aprender', (await T('search-input').count()) === 1);
+      await T('search-input').fill('a'); await page.waitForTimeout(800);
+      log('menos de 2 letras não consulta', /O que você quer aprender/.test(await text()));
+      await T('search-input').fill('LOGICA'); await page.waitForTimeout(1800);
+      const hits = await TP('hit-').count();
+      log('busca ignora acento e caixa e acha cursos/aulas reais', hits >= 1 && (await T('search-results').count()) === 1, `${hits} resultados`);
+      await shot('busca');
+      await T('search-input').fill('zzqxjw'); await page.waitForTimeout(1800);
+      log('busca sem resultado explica', /Nada encontrado/.test(await text()));
+      await T('search-input').fill('lógica'); await page.waitForTimeout(1800);
+      await TP('hit-').first().click(); await page.waitForTimeout(1800);
+      log('resultado abre o curso ou a aula', /\/(course|lesson)\//.test(page.url()) && !/Algo deu errado/.test(await text()), page.url().replace(base, ''));
+    });
+
+    await flow('histórico de aprendizagem', async () => {
+      await go('/history', 2200);
+      const t = await text();
+      log('histórico mostra a atividade de hoje', /Seu histórico/.test(t) && /Hoje/.test(t), `${await TP('history-').count()} cartões`);
+      log('histórico lista os exercícios respondidos', (await T('history-exercise').count()) >= 1);
+      await shot('historico');
     });
 
     await flow('diagnóstico', async () => {
@@ -182,6 +218,57 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
     await flow('configurações: links de privacidade e termos', async () => {
       await go('/settings', 1800);
       log('política e termos aparecem quando as URLs estão configuradas', (await T('open-privacy').count()) === 1 && (await T('open-terms').count()) === 1);
+      log('lembretes: na web avisa que funcionam só no app (sem botão morto)', (await T('reminders-unsupported').count()) === 1 && (await T('reminders-on').count()) === 0);
+    });
+
+    await flow('foto de perfil (Storage privado + RLS)', async () => {
+      await go('/settings', 1800);
+      log('sem foto: oferece "Escolher foto" e não mostra imagem', (await T('avatar-image').count()) === 0 && (await T('avatar-pick').count()) === 1 && (await T('avatar-remove').count()) === 0);
+      // PNG 8×8 válido (o seletor da web abre um <input type=file>; no Android é o Photo Picker do sistema)
+      const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGPgs9bDihiGlgQAmG0dwWwAlagAAAAASUVORK5CYII=', 'base64');
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), T('avatar-pick').click()]);
+      await chooser.setFiles({ name: 'foto.png', mimeType: 'image/png', buffer: png });
+      await page.waitForTimeout(3000);
+      log('foto enviada: aviso de salvo, imagem e botão "Remover foto"', /Alterações salvas/.test(await text()) && (await T('avatar-image').count()) >= 1 && (await T('avatar-remove').count()) === 1, (await text()).slice(0, 120));
+      await go('/settings', 2200);
+      log('a foto persiste depois de recarregar (URL assinada nova)', (await T('avatar-image').count()) >= 1 && (await T('avatar-remove').count()) === 1);
+      await go('/profile', 2000);
+      log('a foto aparece no perfil', (await T('avatar-image').count()) >= 1);
+      await go('/settings', 1800);
+      await T('avatar-remove').click(); await page.waitForTimeout(2200);
+      log('foto removida: voltam as iniciais', (await T('avatar-image').count()) === 0 && (await T('avatar-remove').count()) === 0 && /Alterações salvas/.test(await text()));
+      await go('/settings', 2000);
+      log('a remoção persiste depois de recarregar', (await T('avatar-image').count()) === 0 && (await T('avatar-pick').count()) === 1);
+    });
+
+    await flow('metas: criar, concluir, persistir e excluir', async () => {
+      await go('/profile', 2000);
+      await T('open-goals').click(); await page.waitForTimeout(1500);
+      log('Metas abre a partir do perfil', /Suas metas/.test(await text()) && page.url().endsWith('/goals'), page.url().replace(base, ''));
+      await T('goal-title').fill('ab'); await T('goal-add').click(); await page.waitForTimeout(400);
+      log('meta curta demais é recusada com explicação', /ao menos 3 letras/.test(await text()));
+      await T('goal-title').fill('Concluir o curso de inglês intermediário');
+      await T('goal-cat-language').click(); await T('goal-deadline-90').click();
+      await T('goal-add').click(); await page.waitForTimeout(1800);
+      log('meta criada aparece em "Ativas" com prazo', /Ativas \(/.test(await text()) && /Concluir o curso de inglês intermediário/.test(await text()) && /Faltam 90 dias/.test(await text()) && /Meta adicionada/.test(await text()));
+      await go('/goals', 2000);
+      log('a meta persiste depois de recarregar', /Concluir o curso de inglês intermediário/.test(await text()));
+      await T('goal-pause').first().click(); await page.waitForTimeout(1500);
+      log('pausar move para "Pausadas"', /Pausadas \(1\)/.test(await text()) && (await T('goal-resume').count()) >= 1);
+      await T('goal-resume').first().click(); await page.waitForTimeout(1500);
+      await T('goal-complete').first().click(); await page.waitForTimeout(1800);
+      log('concluir move para "Concluídas" e atualiza o resumo', /Concluídas \(1\)/.test(await text()) && (await T('goal-reopen').count()) >= 1 && /100% das suas metas/.test(await text()), (await text()).slice(0, 160));
+      await go('/goals', 2000);
+      log('a conclusão persiste depois de recarregar', (await T('goal-reopen').count()) >= 1 && /Concluídas \(1\)/.test(await text()));
+      await T('goal-delete').first().click(); await page.waitForTimeout(500);
+      log('excluir pede confirmação', /Excluir esta meta de vez/.test(await text()));
+      await T('goal-delete-cancel').click(); await page.waitForTimeout(400);
+      log('cancelar mantém a meta', /Concluir o curso de inglês intermediário/.test(await text()));
+      await T('goal-delete').first().click(); await T('goal-delete-confirm').click(); await page.waitForTimeout(1800);
+      log('meta excluída some da lista', !/Concluir o curso de inglês intermediário/.test(await text()) && /Meta excluída/.test(await text()));
+      await go('/goals', 2000);
+      log('a exclusão persiste depois de recarregar', !/Concluir o curso de inglês intermediário/.test(await text()));
+      await shot('metas');
     });
 
     for (const [route, must] of [['/news', /Evolve News/], ['/politics', /apartidária/], ['/review', /Revis/], ['/settings', /Configurações/], ['/profile', /Ferramentas de estudo/]]) {
@@ -190,7 +277,7 @@ async function run({ distDir, webPort = 8099, apiUrl = 'http://127.0.0.1:54321',
     await flow('sem rolagem horizontal em telas pequenas (360×640)', async () => {
       await page.setViewportSize({ width: 360, height: 640 });
       const bad = [];
-      for (const route of ['/', '/learn', '/planner', '/concursos', '/politics', '/personal', '/portfolio', '/settings']) {
+      for (const route of ['/', '/learn', '/search', '/history', '/goals', '/planner', '/concursos', '/politics', '/personal', '/portfolio', '/settings']) {
         await go(route, 1500);
         const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (over > 1) bad.push(`${route}(+${over}px)`);

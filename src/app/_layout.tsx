@@ -13,11 +13,20 @@ import { Loading } from '@/components/ui';
 import { env } from '@/lib/env';
 import { createQueryClient } from '@/lib/query-client';
 import { useAuthBootstrap } from '@/features/auth/hooks';
+import { cancelReminders } from '@/features/reminders/notifications';
 import { useSession } from '@/stores/session';
 import { usePrefs } from '@/stores/prefs';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+/**
+ * Modo demonstração (APK de preview, sem Supabase). O Metro troca `process.env.EXPO_PUBLIC_DEMO_MODE` por um literal no build e
+ * remove o ramo morto: sem a variável, NADA do demo (nem o conteúdo/gabaritos embutidos) entra no bundle. Mantenha a comparação aqui,
+ * inline, para a eliminação funcionar (não passe por `env`).
+ */
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const DemoApp: React.ComponentType | null = process.env.EXPO_PUBLIC_DEMO_MODE === '1' ? require('@/features/demo/DemoApp').DemoApp : null;
 
 function Gate() {
   const { colors, scheme } = useTheme();
@@ -27,6 +36,10 @@ function Gate() {
   useEffect(() => {
     if (!initializing) void SplashScreen.hideAsync().catch(() => undefined);
   }, [initializing]);
+  // Sem sessão (saiu, excluiu a conta ou a sessão expirou): nenhum lembrete pode continuar chegando.
+  useEffect(() => {
+    if (!initializing && !signedIn) void cancelReminders().catch(() => undefined);
+  }, [initializing, signedIn]);
   if (initializing) return <Loading label="Abrindo o OLVE…" />;
   return (
     <>
@@ -57,6 +70,8 @@ export default function RootLayout() {
           <QueryClientProvider client={client}>
             <Gate />
           </QueryClientProvider>
+        ) : DemoApp ? (
+          <DemoApp />
         ) : (
           <ConfigMissing />
         )}

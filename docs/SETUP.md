@@ -31,12 +31,14 @@ O `dev:mock` é uma ferramenta de desenvolvimento: mesmas tabelas, RLS e RPCs da
 ## 3. Banco de dados (Supabase) 🔑
 
 1. Crie um projeto em supabase.com (anote a *Project URL*, a *publishable/anon key* e o *project ref*).
-2. Aplique as migrations (ordem cronológica, 9 arquivos em `supabase/migrations/`):
+2. Aplique as migrations (ordem cronológica, 10 arquivos em `supabase/migrations/`). Passe `--remote` e o ref **explicitamente**: no CLI 3.x, `db push` sem `--remote` mira o banco **local**.
    ```bash
-   supabase login
-   supabase link --project-ref SEU_REF
-   supabase db push
+   npx supabase@3.5.0 login
+   npx supabase@3.5.0 link --project-ref SEU_REF
+   npx supabase@3.5.0 db push --remote=SEU_REF --dry-run   # ensaio: lista as migrations, não grava
+   npx supabase@3.5.0 db push --remote=SEU_REF
    ```
+   Para um projeto de **validação**, siga o roteiro completo e seguro de [`SUPABASE_VALIDATION.md`](SUPABASE_VALIDATION.md).
 3. Carregue o conteúdo (cursos, aulas, exercícios, banco de questões, diagnóstico, referências de política, fontes de notícias).
    Os arquivos são idempotentes (UUIDs determinísticos) — pode rodar de novo a cada atualização de conteúdo:
    ```bash
@@ -60,7 +62,7 @@ O `dev:mock` é uma ferramenta de desenvolvimento: mesmas tabelas, RLS e RPCs da
 ### Nas Edge Functions (segredos — só no Supabase) 🔑
 
 `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` são injetadas pela plataforma. Configure o resto com
-`supabase secrets set NOME=valor` (ou *Edge Functions → Secrets*):
+`npx supabase@3.5.0 secrets set NOME=valor --remote=SEU_REF` (ou *Edge Functions → Secrets*):
 
 | Variável | Função | Obrigatória |
 |---|---|---|
@@ -77,16 +79,17 @@ Sem `AI_*` o `ai-gateway` responde `501 ai_not_configured` e o app mostra uma ex
 ## 5. Edge Functions e agendamento das notícias 🔑
 
 ```bash
-supabase functions deploy news-refresh   # verify_jwt=false (config.toml): autenticada por x-cron-secret
-supabase functions deploy ai-gateway     # verify_jwt=true: exige o JWT do usuário
-supabase secrets set CRON_SECRET="$(openssl rand -hex 32)"
+CLI="npx supabase@3.5.0"
+$CLI functions deploy news-refresh --remote=SEU_REF --use-api --no-verify-jwt   # autenticada por x-cron-secret (config.toml: verify_jwt=false)
+$CLI functions deploy ai-gateway   --remote=SEU_REF --use-api                   # verify_jwt=true: exige o JWT do usuário
+$CLI secrets set CRON_SECRET="$(openssl rand -hex 32)" --remote=SEU_REF         # guarde o valor: o agendador usa o mesmo
 ```
 
 Agende a coleta com `pg_cron` + `pg_net` (SQL Editor). Guarde o segredo no Vault em vez de escrevê-lo no comando:
 
 ```sql
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+create extension if not exists pg_net with schema extensions;  -- fora de public (recomendação do linter do Supabase)
 select vault.create_secret('<o mesmo CRON_SECRET>', 'olve_cron_secret');
 
 select cron.schedule('olve-news-refresh', '*/15 * * * *', $$
@@ -130,7 +133,7 @@ npm i -g eas-cli && eas login && eas build:configure
 eas build --platform all --profile production      # defina as duas EXPO_PUBLIC_* no perfil/segredos do EAS
 eas submit --platform ios   # e/ou android
 ```
-Antes de enviar: confirme `ios.bundleIdentifier` / `android.package` (`app.olve.mobile`) em `app.json`, ajuste ícone/splash,
+Antes de enviar: confirme `ios.bundleIdentifier` / `android.package` (`app.olve.mobile`) em `app.json`, troque os ícones/splash provisórios pela marca definitiva (`assets/images/`; ver [`PUBLICACAO_CHECKLIST.md`](PUBLICACAO_CHECKLIST.md) §2.1),
 publique política de privacidade e termos (o app trata dados pessoais — veja [`SECURITY.md`](SECURITY.md)) e preencha a
 declaração de dados das lojas.
 

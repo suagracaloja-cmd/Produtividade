@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import * as SplashScreen from 'expo-splash-screen';
 import { Card, Screen, Text } from '@/components/ui';
 
 /** Mostrado quando o app roda sem as variáveis do Supabase. Nada é simulado. */
 export function ConfigMissing() {
+  // o layout raiz segura o splash (preventAutoHideAsync); sem isto o app ficaria preso nele quando não há Supabase
+  useEffect(() => { void SplashScreen.hideAsync().catch(() => undefined); }, []);
   return (
     <Screen>
       <Text variant="display">OLVE</Text>

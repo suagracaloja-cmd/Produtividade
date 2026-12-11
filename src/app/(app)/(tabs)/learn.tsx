@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
-import { Badge, Card, Chip, EmptyState, ErrorState, Loading, ProgressBar, Screen, Text } from '@/components/ui';
+import { Badge, Card, Chip, EmptyState, ErrorState, Icon, Loading, ProgressBar, Screen, Text } from '@/components/ui';
 import { useLearningState } from '@/features/learning/hooks';
 import { ToolsGrid } from '@/features/tools/ToolsGrid';
 import { formatMinutes } from '@/lib/format';
@@ -25,6 +25,10 @@ export default function Learn() {
         <Text variant="title">Aprender</Text>
         <Text color="textMuted">Trilhas completas, do zero ao avançado. Cada aula tem exercícios e o progresso só avança com prática.</Text>
       </View>
+      <Card onPress={() => router.push('/search')} accessibilityLabel="Buscar cursos e aulas" style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }} testID="open-search">
+        <Icon name="search-outline" color="primary" />
+        <Text color="textMuted" style={{ flex: 1 }}>Buscar cursos e aulas…</Text>
+      </Card>
       <ToolsGrid compact />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8 }} accessibilityRole="tablist">
         <Chip label="Todas" selected={!academyId} onPress={() => setAcademyId(null)} testID="academy-all" />

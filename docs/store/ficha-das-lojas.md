@@ -1,6 +1,6 @@
 # Ficha das lojas — OLVE (rascunho)
 
-> Textos prontos para colar; ajuste ao tom da marca. Capturas de tela, ícone 512×512 e imagem de destaque 1024×500 **ainda não foram produzidos** (gere a partir de um build real).
+> Textos prontos para colar; ajuste ao tom da marca. **Recursos gráficos:** ícone 512×512 e imagem de destaque 1024×500 existem como **rascunho provisório** em `assets/` desta pasta (substituíveis pela marca definitiva); **as capturas de tela ainda não foram produzidas** (precisam ser do app real, em aparelho). Especificações, dados pendentes e passo a passo: [`../PUBLICACAO_CHECKLIST.md`](../PUBLICACAO_CHECKLIST.md).
 
 **Nome:** OLVE (máx. 30 caracteres)
 **Descrição curta (80):** Estude, evolua e planeje: cursos, concursos e carreira em um só app.

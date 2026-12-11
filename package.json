@@ -16,6 +16,7 @@
     "content:check": "tsx scripts/build-seed.ts --check",
     "dev:mock": "tsx scripts/mock-supabase.ts",
     "news:verify": "tsx scripts/verify-feeds.ts",
+    "videos:verify": "tsx scripts/verify-videos.ts",
     "supabase:validate": "tsx scripts/validate-supabase.ts",
     "e2e": "node scripts/e2e.js"
   },
@@ -31,7 +32,10 @@
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
     "expo-image": "~58.0.19",
+    "expo-image-manipulator": "~58.0.16",
+    "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
+    "expo-notifications": "~58.1.11",
     "expo-router": "~58.0.34",
     "expo-secure-store": "~58.0.3",
     "expo-splash-screen": "~58.0.15",
@@ -67,5 +71,9 @@
     "react-test-renderer": "^19.3.0",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "minimatch": "^11.0.10",
+    "glob": "^14.0.7"
   }
 }

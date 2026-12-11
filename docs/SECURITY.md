@@ -22,6 +22,9 @@ proteção de dados vive no banco (RLS + RPCs) e nas Edge Functions; o cliente n
 | Identidade na IA | `ai-gateway` usa **apenas** o JWT verificado; nunca `user_id` vindo do corpo | `gateway.test.ts` |
 | SSRF na coleta de notícias | Só `https`, bloqueio de hosts privados/locais **a cada redirecionamento** (até 3), limite de 2 MB, timeout 12 s | `fetch.test.ts`, `feed.test.ts`, `refresh.test.ts` |
 | Links externos | Só `http(s)` abre: **todo** link do app passa por `openExternal` (`src/lib/external-link.ts`; nunca `Linking.openURL` direto) e o banco recusa `avatar_url`/`resource_url` que não sejam `http(s)` | `external-link.test.ts`, `safe-link.test.ts`, `tests/db/hardening.test.ts` |
+| Foto de perfil (Storage) | Bucket `avatars` **privado**, 2 MB, só jpeg/png/webp, um arquivo por usuário em `<uid>/avatar`; políticas de `storage.objects` limitam leitura/escrita/remoção à própria pasta; `profiles.avatar_path` tem CHECK (não aponta para arquivo alheio); o app mostra a foto por **URL assinada** de 1 h; a exclusão da conta remove o arquivo antes (apagar a conta não remove blobs do Storage) | `tests/db/search-history-storage.test.ts`; e2e `foto de perfil` |
+| Busca e histórico | `search_content` e `learning_history` são `SECURITY INVOKER` (a RLS das tabelas decide o que cada um vê), executáveis só por `authenticated`, sem acesso a gabaritos; o texto digitado é tratado como texto (curingas `%`/`_` escapados), 2–80 caracteres | `tests/db/search-history-storage.test.ts` |
+| Metas | `user_goals` tem RLS por dono (`user_id = auth.uid()` em leitura, inserção, atualização e exclusão); título de 1 a 160 caracteres e `status` restrito por CHECK; o app valida de 3 a 160 letras antes de enviar; excluir pede confirmação | `tests/db/*` (RLS), e2e `metas` |
 | Endurecimento 0010 | exclusão de conta limpa `rate_limits`; janela de início de sessão de estudo; datas de reagendamento limitadas; índices em todas as FKs (desempenho do RLS e de `ON DELETE CASCADE`) | `tests/db/hardening.test.ts`, `tests/db/schema-drift.test.ts` (toda coluna usada pelas Edge Functions existe) |
 | XSS | Conteúdo de feeds tem HTML removido; Markdown renderizado em componentes nativos (nunca HTML) | `feed.test.ts`, `src/lib/__tests__/lib.test.ts` |
 
@@ -45,8 +48,16 @@ Todas `SECURITY DEFINER`, com `search_path` vazio e `revoke … from public, ano
 
 ## Dependências
 
-`npm audit --omit=dev`: 0 críticas, 0 altas, 20 moderadas — todas transitivas de ferramentas de build do Expo
-(`glob`/`minimatch` via `@expo/fingerprint`), não executadas no app em produção. Reavalie a cada atualização do SDK.
+`npm audit` (com e sem `--omit=dev`): **0 vulnerabilidades** em 2026-12-06.
+
+Histórico: a auditoria anterior listava 20 avisos moderados, todos transitivos de ferramentas que **não entram no bundle do app** —
+`glob`/`minimatch` sob o Jest (via peer opcional do `expo-router`) e sob `@expo/fingerprint` (CLI do Expo/EAS). Em vez de aceitá-los, foram
+corrigidos com `overrides` em `package.json` (`minimatch ^11.0.10`, `glob ^14.0.7`, versões com os patches de GHSA-g3hv-75wg-m249,
+GHSA-c859-jr93-m5j4, GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c e GHSA-c6wh-w8c3-cv3g). Prova de que nada quebrou: suíte completa de testes, typecheck, lint,
+`expo export` Android (Hermes), e2e 33/33 e `@expo/fingerprint` executado diretamente; depois, o CI (`.github/workflows/ci.yml`) repetiu tudo em um runner limpo do GitHub Actions (verde).
+
+Manutenção: ao atualizar o SDK do Expo, rode `npm audit` e **tente remover os `overrides`** (se o Expo/Jest já trouxerem versões corrigidas, eles viram ruído).
+O CI (`.github/workflows/ci.yml`) roda `npm audit --omit=dev --audit-level=high` a cada alteração.
 
 ## Privacidade e conformidade
 

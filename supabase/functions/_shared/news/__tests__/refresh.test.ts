@@ -1,6 +1,6 @@
 import type { ArticleRow } from '../normalize';
 import { refreshAll, type NewsSourceRow, type NewsStore } from '../refresh';
-import { supabaseNewsStore } from '../supabase-store';
+import { chunkUrls, supabaseNewsStore } from '../supabase-store';
 
 const NOW = new Date('2026-03-10T12:00:00Z');
 const src = (o: Partial<NewsSourceRow> = {}): NewsSourceRow => ({
@@ -194,14 +194,28 @@ describe('refreshAll — categoria da matéria que sai na capa e na editoria', (
 });
 
 describe('supabaseNewsStore (contra um cliente simulado)', () => {
+  it('chunkUrls: URLs longas (como as do G1) nunca estouram o limite da linha de requisição (regressão "URI too long")', () => {
+    const urls = Array.from({ length: 60 }, (_, i) => `https://g1.globo.com/mundo/noticia/2026/12/06/titulo-bem-comprido-da-noticia-numero-${i}-sobre-um-assunto-qualquer.ghtml`);
+    const parts = chunkUrls(urls);
+    expect(parts.flat()).toEqual(urls);
+    expect(parts.length).toBeGreaterThan(1);
+    for (const p of parts) expect(p.map((u) => encodeURIComponent(`"${u}"`).length + 3).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(4000);
+  });
+  it('chunkUrls: uma URL maior que o orçamento vai sozinha e listas vazias não geram lotes', () => {
+    expect(chunkUrls([])).toEqual([]);
+    const big = 'https://a.test/' + 'x'.repeat(5000);
+    expect(chunkUrls(['https://a.test/1', big, 'https://a.test/2'])).toEqual([['https://a.test/1'], [big], ['https://a.test/2']]);
+  });
   it('promoteCategory só atualiza linhas ainda em categoria geral, em lotes', async () => {
     const calls: { set?: unknown; inCols: [string, string[]][] }[] = [];
     const client = { from: () => { const c: { set?: unknown; inCols: [string, string[]][] } = { inCols: [] }; calls.push(c); const chain: any = { update: (u: unknown) => { c.set = u; return chain; }, in: (col: string, v: string[]) => { c.inCols.push([col, v]); return chain; }, select: async () => ({ data: [{ id: 'x' }], error: null }) }; return chain; } };
     const urls = Array.from({ length: 250 }, (_, i) => `https://feed.test/m/${i}`);
     const n = await supabaseNewsStore(client).promoteCategory(urls, 'politica');
-    expect(n).toBe(3); // 3 lotes de ≤ 100, um "id" simulado por lote
-    expect(calls).toHaveLength(3);
+    expect(n).toBe(calls.length); // um "id" simulado por lote
+    expect(calls.length).toBeGreaterThanOrEqual(3);
+    expect(calls.flatMap((c) => c.inCols[0]![1])).toEqual(urls); // nenhuma URL perdida nem repetida
     for (const c of calls) {
+      expect(c.inCols[0]![1].length).toBeLessThanOrEqual(100);
       expect(c.set).toEqual({ category: 'politica' });
       expect(c.inCols[1]).toEqual(['category', ['geral', 'brasil']]);
     }

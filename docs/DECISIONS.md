@@ -64,5 +64,19 @@ responde `501 ai_not_configured` e o restante do app segue funcionando. Resumos 
 **ADR-11 — Dependências.** `expo install` depende de `api.expo.dev` (bloqueado aqui); as versões nativas foram fixadas
 manualmente a partir de `node_modules/expo/bundledNativeModules.json` (SDK 58). Versões travadas em `package-lock.json`.
 
-**ADR-12 — Tema.** Paleta oliva/verde-floresta (referência visual enviada) + creme; tema escuro próprio. Títulos em serifada
-(Fraunces), texto em Inter. Tokens centralizados em `src/theme`.
+**ADR-12 — Tema.** Tokens centralizados em `src/theme`; títulos em serifada (Fraunces), texto em Inter. *Revisado em 2026-12-11:* a paleta
+oliva/verde-floresta foi trocada por **azul-marinho** (pedido do dono do produto: “aquele azul do mar”). O padrão é o escuro “Mar profundo”
+(fundo `#04101D`); o claro “Maré” (fundo `#EAF2F9`) continua disponível, e “Automático” segue o sistema. O padrão vale no app
+(`src/stores/prefs.ts`) e no banco (migration `…0100_default_theme_dark`), porque o login sincroniza a preferência do servidor. Contraste
+WCAG AA (≥ 4,5:1 para texto) verificado por `src/theme/__tests__/contrast.test.ts` nas duas paletas.
+
+**ADR-13 — Videoaulas do YouTube.** Cada aula pode trazer de 1 a 4 vídeos públicos do YouTube, escolhidos à mão e ligados à aula pelo
+`slug` (`content/videos.data.ts`, gerado; API em `content/videos.ts`). Decisões: (1) **só IDs verificados** — cada vídeo foi conferido pelo
+oEmbed do YouTube (existe e permite incorporação) e `npm run videos:verify` repete a conferência a qualquer momento (útil porque vídeos
+saem do ar); (2) **curadoria por relevância ao tema e reputação do canal** (Curso em Vídeo, Politize!, TV Senado, Brasil Escola, UNIVESP,
+Khan Academy Brasil, Banco Central, STF etc.) — o OLVE **não mede** visualizações nem avaliações, então não afirma que são “os melhores”
+em termos absolutos; (3) **sem duração** exibida — não há API oficial sem chave neste ambiente e extrair da página do vídeo foi descartado;
+(4) **sem dependência nativa nova**: na web o player (`youtube-nocookie.com`) só é criado depois do toque; no Android/iOS o toque abre o
+vídeo no app do YouTube ou no navegador (WebViews de iframe do YouTube costumam falhar com “Erro 153” por causa do referrer, e não
+seria possível testá-las aqui); (5) lição sem vídeo adequado fica **sem vídeo** em vez de receber um fora do tema: 6 das 107 aulas
+(Ciência Política N5–N8) estão nessa situação, e um teste trava a lista para ela não crescer sem querer.

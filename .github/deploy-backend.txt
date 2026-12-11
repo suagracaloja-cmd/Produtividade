@@ -1,0 +1,3 @@
+Pedido de implantação do backend OLVE no Supabase hospedado.
+Um push que altere este arquivo (ou o workflow supabase-deploy.yml) roda "Implantar backend (Supabase hospedado)".
+Última anotação: primeira implantação, após o cadastro do token e das variáveis no GitHub.
