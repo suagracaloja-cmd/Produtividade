@@ -17,6 +17,7 @@ inteligente, jornal com notícias reais, preparação para concursos e um Profes
 | Laboratório de prática (comunicação/entrevistas/escrita), desenvolvimento pessoal (sem culpa), portfólio | ✅ |
 | Metas (criar com área e prazo, pausar, concluir, reabrir, excluir; resumo de progresso e prazos vencidos), foto de perfil (Storage privado), lembretes de estudo locais | ✅ testado na interface (e2e) e no banco; lembretes só no app Android |
 | Escola de Ciência Política (apartidária): **8 níveis (N1–N8) · 51 aulas · 266 exercícios/questões de avaliação** com referências, estudos de caso e projeto final + 18 conceitos, 16 leituras, 4 casos com perspectivas plurais | ✅ conteúdo autoral validado por testes automáticos; ⚠️ revisão por especialistas recomendada antes de divulgar |
+| **Videoaulas** do YouTube em 101 das 107 aulas (197 vídeos de canais como Curso em Vídeo, Politize!, TV Senado, UNIVESP; 1–4 por aula) | ✅ catálogo conferido no YouTube (197/197 no ar e incorporáveis em 2026-12-11, `npm run videos:verify`); ⚠️ reprodução e miniaturas ainda **não** testadas em aparelho; no Android/iOS o toque abre o YouTube (não toca dentro do app) |
 | Evolve News: coleta RSS (Edge Function), deduplicação, controle de frequência, última atualização, falha preserva notícias antigas | ✅ código e testes; ✅ parser real lê os 14 feeds reais (`npm run news:verify`, 2026-12-06); ⚠️ coleta gravando no Supabase ainda não validada |
 | Evolve AI: gateway com cota/rate limit e abstração de provedor; app funciona sem IA | ✅ código e testes; 🔑 requer chave de provedor |
 
@@ -38,6 +39,7 @@ Sem Supabase? `npm run dev:mock` sobe um backend local de desenvolvimento (veja 
 | `npm test` | Testes do app (jest-expo) e de banco/funções/conteúdo (PGlite) |
 | `npm run content:check` · `content:build` | Valida o currículo · regenera `supabase/seed/*.sql` |
 | `npm run e2e` · `-- --device="Pixel 7"` | UI web de ponta a ponta contra o backend local (requer Playwright); a opção emula viewport/UA/toque Android |
+| `npm run videos:verify` | Confere no YouTube (oEmbed) se cada videoaula do catálogo continua no ar e incorporável (precisa de internet) |
 | `npm run news:verify` | Roda o parser real contra as 14 fontes reais (precisa de internet) |
 | `npm run supabase:validate -- --yes` | Valida um projeto Supabase **real**: Auth, RLS, gabaritos, seed, RPCs e Edge Functions ([`SUPABASE_VALIDATION`](docs/SUPABASE_VALIDATION.md)) |
 
@@ -70,4 +72,4 @@ docs/              ARCHITECTURE · DECISIONS · DATABASE · SECURITY · NEWS · 
   listadas em cada aula antes da divulgação — leis e regras mudam (ex.: regras fiscais, sobras eleitorais). O banco de questões de concurso
   tem 91 questões **autorais** (6 disciplinas, incluindo Direito Administrativo), ainda pouco para uma preparação séria; questões oficiais só devem entrar com fonte verificada.
 * **Credenciais e decisões suas:** projeto Supabase, `CRON_SECRET`, chave do provedor de IA, SMTP, contas EAS/lojas, revisão jurídica da política de privacidade e dos termos (rascunhos em `docs/legal/`), idade mínima, controlador LGPD. Lista exata, campo a campo: [`docs/PUBLICACAO_CHECKLIST.md`](docs/PUBLICACAO_CHECKLIST.md).
-* **Identidade visual:** os ícones, o splash e os gráficos de loja são **provisórios** (o “O” em Fraunces sobre o verde do tema); antes eram os padrões do template do Expo. Troque pela marca definitiva mantendo nomes e tamanhos. Faltam também as capturas de tela da loja (precisam de aparelho).
+* **Identidade visual:** os ícones, o splash e os gráficos de loja são **provisórios** (o “O” em Fraunces sobre o azul-marinho do tema); antes eram os padrões do template do Expo. Troque pela marca definitiva mantendo nomes e tamanhos. Faltam também as capturas de tela da loja (precisam de aparelho).
