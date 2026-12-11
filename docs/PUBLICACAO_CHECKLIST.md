@@ -71,12 +71,12 @@ Especificações conferidas na página oficial do Play Console (“Add preview a
 ### 2.1 Sobre os ícones provisórios
 
 Até o commit que introduziu `scripts/brand/generate-provisional-assets.py`, **`assets/images/*` eram os arquivos padrão do template do Expo** (ícone
-genérico; splash em branco). Um APK de preview sairia assim. Agora são um “O” em Fraunces SemiBold, creme `#F6F4EE` sobre verde `#0E3B2E`, com ponto de acento
-`#CDE88A` (tokens de `src/theme/tokens.ts`). **Não é a marca definitiva — é um substituto digno para teste.** Como trocar:
+genérico; splash em branco). Um APK de preview sairia assim. Agora são um “O” em Fraunces SemiBold, gelo `#F2F8FF` sobre azul-marinho `#0A2F57`, com ponto de acento
+água-marinha `#3FE0D0` (tokens de `src/theme/tokens.ts`). **Não é a marca definitiva — é um substituto digno para teste.** Como trocar:
 
 * Substitua os arquivos mantendo nomes e tamanhos, **ou** ajuste as constantes do script e rode `python3 scripts/brand/generate-provisional-assets.py` (precisa de Pillow e `npm install`).
 * `icon.png` 1024² **sem transparência** (iOS); camadas adaptativas do Android 1024² com o desenho **dentro do círculo central de 66/108 ≈ 61 %** (o script mede e **falha** se sair: pixel mais distante a ≈ 260 px do centro, limite 313 px);
-  `android-icon-monochrome.png` só silhueta (o Android 13+ pinta a cor do tema); `splash-icon.png` desenho sobre transparente (o fundo `#0E3B2E` vem do `app.json`); `favicon.png` 48².
+  `android-icon-monochrome.png` só silhueta (o Android 13+ pinta a cor do tema); `splash-icon.png` desenho sobre transparente (o fundo `#04101D` vem do `app.json`); `favicon.png` 48².
 * `app.json › expo-splash-screen › imageWidth` passou de 76 para 200 junto com o novo splash (o PNG anterior era 228×213 em branco).
 * Se a marca definitiva tiver outra cor de fundo, altere também `android.adaptiveIcon.backgroundColor` e o `backgroundColor` do splash no `app.json`.
 
@@ -90,7 +90,7 @@ genérico; splash em branco). Um APK de preview sairia assim. Agora são um “O
 
 Textos alternativos propostos (ajuste ao que a captura mostrar):
 
-* Ícone: “Letra O em creme sobre fundo verde-escuro, com um ponto verde-limão no centro.”
+* Ícone: “Letra O em gelo sobre fundo azul-marinho, com um ponto água-marinha no centro.”
 * Destaque: “Estude. Evolua. Planeje. Cursos, concursos e carreira, em português.”
 
 ## 3. Textos da ficha e formulários das lojas

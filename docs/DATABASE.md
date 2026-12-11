@@ -20,6 +20,7 @@ Convenções: `id uuid`, `created_at`/`updated_at` (trigger `set_updated_at`), R
 | `…001100_search_history_storage` | `fold_text`; `search_content(p_query, p_limit)` (busca sem acento, termos em AND, curingas escapados, só currículo publicado, nunca lê gabarito); `learning_history(p_before, p_limit)` (linha do tempo do próprio usuário: aulas, exercícios, avaliações, sessões); `user_preferences.reminder_minutes`; `profiles.avatar_path/avatar_updated_at` (CHECK: só `<uid>/avatar`); bucket **privado** `avatars` (2 MB; jpeg/png/webp) + 4 políticas em `storage.objects` (cada usuário só enxerga/grava a própria pasta) |
 | `…001200_achievements` | `_award` monta o título com o **nome** do curso (não o slug) e diz de qual curso é a avaliação aprovada (títulos antigos são corrigidos); marcos `lessons_10/25/50/100` concedidos por trigger quando uma aula passa a concluída (só por `complete_lesson`, que exige 60% dos exercícios). Conquistas continuam sem nenhum grant de escrita ao cliente |
 | `…0100_trigger_function_grants` (20261207) | `handle_new_user()` (função de gatilho) deixa de ser executável por `anon`/`authenticated` pela API REST; o cadastro continua criando perfil e preferências |
+| `…0100_default_theme_dark` (20261211) | `user_preferences.theme` passa a ter padrão `'dark'` (azul-marinho) e quem nunca escolheu (`'system'`) vai para `'dark'`; `'light'` e a escolha explícita continuam valendo. O login sincroniza o tema do servidor para o aparelho, por isso o padrão precisa estar também no banco |
 
 ## Modelo pedagógico
 

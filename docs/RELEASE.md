@@ -40,5 +40,5 @@ aparelho real.** O que depende de contas, credenciais ou decisões suas está ma
 | `CRON_SECRET` e agendamento do `news-refresh` | segredo + agendador | você |
 | Revisão por especialista do conteúdo (Política, Direito, Concursos) | o conteúdo é autoral e não foi revisado por professores | você |
 | Aparelho Android real, contas de loja, capturas de tela | físico/contas | você |
-| Marca definitiva (logotipo/ícone) | os ícones atuais são **provisórios** (“O” em Fraunces sobre o verde do tema); trocar mantendo nomes/tamanhos — ver `PUBLICACAO_CHECKLIST.md` §2.1 | você |
+| Marca definitiva (logotipo/ícone) | os ícones atuais são **provisórios** (“O” em Fraunces sobre o azul-marinho do tema); trocar mantendo nomes/tamanhos — ver `PUBLICACAO_CHECKLIST.md` §2.1 | você |
 | Política de privacidade/termos revisados por advogado, controlador (LGPD) e idade mínima | jurídico | você |

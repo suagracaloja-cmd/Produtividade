@@ -14,7 +14,7 @@ interface PrefsState {
 
 /** Preferências visuais locais (valem antes do login e são sincronizadas com user_preferences depois). */
 export const usePrefs = create<PrefsState>((set, get) => ({
-  theme: 'system',
+  theme: 'dark',
   textSize: 'normal',
   hydrated: false,
   hydrate: async () => {
@@ -22,7 +22,7 @@ export const usePrefs = create<PrefsState>((set, get) => ({
       const raw = await AsyncStorage.getItem(KEY);
       if (raw) {
         const p = JSON.parse(raw) as Partial<PrefsState>;
-        set({ theme: p.theme ?? 'system', textSize: p.textSize ?? 'normal' });
+        set({ theme: p.theme ?? 'dark', textSize: p.textSize ?? 'normal' });
       }
     } catch {
       /* ignora preferência corrompida */

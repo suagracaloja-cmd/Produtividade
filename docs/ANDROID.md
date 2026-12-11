@@ -38,7 +38,7 @@ nem consumo de memória no Android.
 Gere e instale o app seguindo [`BUILD_ANDROID.md`](BUILD_ANDROID.md) (`eas build --platform android --profile preview` gera o `.apk`; `scripts/android-device-check.sh` mede o que o `adb` consegue medir) — ou `npx expo run:android` com o Android SDK.
 Teste em **ao menos um aparelho físico de entrada (2–3 GB de RAM)** e um emulador Pixel recente:
 
-- [ ] Abre sem tela branca; ícone adaptativo e splash corretos (fundo `#0E3B2E`)
+- [ ] Abre sem tela branca; ícone adaptativo e splash corretos (fundo `#04101D`)
 - [ ] Cadastro, confirmação de e-mail (link `olve://` volta ao app), login, “esqueci a senha”, sair, excluir conta
 - [ ] Teclado não cobre campos (cadastro, resposta de exercício, planejador, Professor IA); `Enter` envia onde esperado
 - [ ] Botão/gesto **voltar** do sistema em cada pilha (curso → aula, concursos → treino) e na raiz das abas (sai do app, sem loop)

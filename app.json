@@ -15,7 +15,7 @@
     "android": {
       "package": "app.olve.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#0E3B2E",
+        "backgroundColor": "#0A2F57",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -61,7 +61,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0E3B2E",
+          "backgroundColor": "#04101D",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200
         }
@@ -79,7 +79,7 @@
         "expo-notifications",
         {
           "icon": "./assets/images/android-icon-monochrome.png",
-          "color": "#0E3B2E"
+          "color": "#4DA8FF"
         }
       ]
     ],

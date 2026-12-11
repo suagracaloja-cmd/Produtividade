@@ -1,53 +1,57 @@
-/** Tokens do design system OLVE: oliva/verde-floresta + creme. Contrastes verificados (≥ 4.5:1 para texto). */
+/**
+ * Tokens do design system OLVE: azul-marinho (azul do mar) com acento água-marinha.
+ * Contrastes de texto verificados (≥ 4,5:1) por src/theme/__tests__/contrast.test.ts.
+ */
 export const lightColors = {
-  bg: '#F6F4EE',
+  bg: '#EAF2F9',
   surface: '#FFFFFF',
-  surfaceAlt: '#EFEDE4',
-  hero: '#0E3B2E',          // cartão de destaque
-  onHero: '#F6F4EE',
-  onHeroMuted: '#B9CDBF',
-  text: '#14231C',
-  textMuted: '#55655C',
-  border: '#E1DED3',
-  primary: '#0E3B2E',
-  onPrimary: '#F6F4EE',
-  accent: '#CDE88A',        // lima
-  onAccent: '#0E3B2E',
-  success: '#2D7A4B',
-  successBg: '#E3F1E7',
+  surfaceAlt: '#DCE8F3',
+  hero: '#0A2F57',          // cartão de destaque: azul-marinho
+  onHero: '#F2F8FF',
+  onHeroMuted: '#B3CDE6',
+  text: '#0B2036',
+  textMuted: '#455F7A',
+  border: '#C3D5E6',
+  primary: '#0A3D73',
+  onPrimary: '#F2F8FF',
+  accent: '#4CC9F0',        // água clara
+  onAccent: '#062B45',
+  success: '#13744A',
+  successBg: '#DDF3E8',
   warning: '#8A5A12',
   warningBg: '#FBF0D9',
   danger: '#A63A2B',
   dangerBg: '#F8E2DE',
-  info: '#245F7F',
-  infoBg: '#E0EEF5',
-  overlay: 'rgba(14,35,28,0.45)',
+  info: '#0B5A8E',
+  infoBg: '#D6E8F7',
+  overlay: 'rgba(5,20,38,0.5)',
 };
 export type ThemeColors = typeof lightColors;
 
+/** Tema padrão: mar profundo. */
 export const darkColors: ThemeColors = {
-  bg: '#0B1612',
-  surface: '#12221B',
-  surfaceAlt: '#183029',
-  hero: '#1A3A2E',
-  onHero: '#EAF1EC',
-  onHeroMuted: '#9FB8AA',
-  text: '#EAF1EC',
-  textMuted: '#9DB0A5',
-  border: '#223B31',
-  primary: '#CDE88A',
-  onPrimary: '#0E2A20',
-  accent: '#CDE88A',
-  onAccent: '#0E2A20',
-  success: '#7CCB98',
-  successBg: '#16302A',
-  warning: '#E3B966',
-  warningBg: '#33290F',
-  danger: '#F09A8B',
-  dangerBg: '#3A1D19',
-  info: '#8CC4E0',
-  infoBg: '#16303D',
-  overlay: 'rgba(0,0,0,0.6)',
+  bg: '#04101D',
+  surface: '#0A1F35',
+  surfaceAlt: '#102A45',
+  hero: '#0D4F85',
+  onHero: '#F2F8FF',
+  onHeroMuted: '#B4D3EE',
+  text: '#E6F0FA',
+  textMuted: '#93ACC4',
+  border: '#1B3F63',
+  primary: '#4DA8FF',
+  onPrimary: '#04182B',
+  accent: '#3FE0D0',
+  onAccent: '#03232A',
+  success: '#58D6A0',
+  successBg: '#0C3028',
+  warning: '#F2C46D',
+  warningBg: '#352A10',
+  danger: '#FF9A94',
+  dangerBg: '#3B1B20',
+  info: '#82C8FF',
+  infoBg: '#0F3352',
+  overlay: 'rgba(2,10,20,0.7)',
 };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
