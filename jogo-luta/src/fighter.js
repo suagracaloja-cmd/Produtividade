@@ -1,104 +1,63 @@
-// Personagens montados com formas simples e animados por poses.
+// Personagens (malhas geradas em tools/) animados por poses.
 import * as THREE from 'three';
+import MODELS from './models.js';
 
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.65, metalness: 0, ...o });
-const mesh = (geo, mat, x = 0, y = 0, z = 0, parent) => {
-  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; parent?.add(m); return m;
-};
-const capsule = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 14);
-const ball = (r) => new THREE.SphereGeometry(r, 20, 14);
-const lathe = (pts, sz = 1) => { const g = new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 22); g.scale(1, 1, sz); return g; };
-const group = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
+
+function bytes(b64) {
+  const s = atob(b64), out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out.buffer;
+}
+const srgb = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 
 export function buildFighter(kind) {
-  const caesar = kind === 'caesar';
-  const skin = M(caesar ? 0xd9a47d : 0xa8704a, { roughness: 0.55 });
-  const cloth = M(caesar ? 0xa30f24 : 0x1f3f66, { roughness: 0.8 });
-  const gold = M(0xf0c25a, { metalness: 0.85, roughness: 0.3 });
-  const steel = M(0x9aa3ad, { metalness: 0.8, roughness: 0.38 });
-  const leather = M(0x4a2c1a, { roughness: 0.75 });
-  const hair = M(0x1c1210, { roughness: 0.5 });
+  const d = MODELS[kind];
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(new Int16Array(bytes(d.pos)), (v) => v / 10000), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(Float32Array.from(new Uint8Array(bytes(d.col)), (v) => srgb(v / 255)), 3));
+  geo.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint8Array(bytes(d.bone)), 4));
+  geo.setAttribute('skinWeight', new THREE.BufferAttribute(new Uint8Array(bytes(d.weight)), 4, true));
+  geo.setIndex(new THREE.BufferAttribute(new Uint16Array(bytes(d.tri)), 1));
+  d.groups.forEach(([start, count], i) => geo.addGroup(start, count, i));
+  geo.computeVertexNormals();
+
+  const base = { vertexColors: true, side: THREE.DoubleSide };
+  const materials = [ // pele, tecido, metal, cabelo
+    M(0xffffff, { ...base, roughness: 0.52 }),
+    M(0xffffff, { ...base, roughness: 0.82 }),
+    M(0xffffff, { ...base, metalness: 0.75, roughness: 0.32, emissive: 0x1a1206 }),
+    M(0xffffff, { ...base, roughness: 0.6 }),
+  ];
 
   const root = new THREE.Group();
-  const body = group(root, 0, 0, 0);
-  const hips = group(body, 0, 0.96, 0);
-  mesh(lathe([[0, -0.14], [0.17, -0.1], [0.185, 0.02], [0.16, 0.12], [0, 0.13]], 0.72), cloth, 0, 0, 0, hips);
-  mesh(lathe([[0.23, -0.3], [0.175, 0.06]], 0.74), caesar ? cloth : leather, 0, 0, 0, hips).material.side = THREE.DoubleSide;
-  for (let i = -3; i <= 3; i++) mesh(new THREE.BoxGeometry(0.055, 0.2, 0.02), caesar ? gold : steel, i * 0.062, -0.2, 0.16 - Math.abs(i) * 0.008, hips);
-  mesh(lathe([[0.178, 0.03], [0.188, 0.11]], 0.74), gold, 0, 0, 0, hips);
+  const body = new THREE.Group(); root.add(body);
+  const bones = d.names.map((name) => Object.assign(new THREE.Bone(), { name }));
+  d.parent.forEach((p, i) => {
+    const at = new THREE.Vector3(...d.joints[i]);
+    if (p >= 0) { at.sub(new THREE.Vector3(...d.joints[p])); bones[p].add(bones[i]); }
+    bones[i].position.copy(at);
+  });
+  const skinned = new THREE.SkinnedMesh(geo, materials);
+  skinned.castShadow = true; skinned.frustumCulled = false;
+  skinned.add(bones[0]);
+  skinned.updateMatrixWorld(true);
+  skinned.bind(new THREE.Skeleton(bones));
+  body.add(skinned);
 
-  const torso = group(hips, 0, 0.1, 0);
-  mesh(lathe([[0, -0.02], [0.165, 0], [0.155, 0.14], [0.215, 0.34], [0.245, 0.46], [0.2, 0.55], [0.08, 0.6], [0, 0.61]], 0.66), caesar ? cloth : skin, 0, 0, 0, torso);
-  if (caesar) {
-    for (const [y, z] of [[0.41, 0.15], [0.4, -0.15]]) {
-      const sash = mesh(new THREE.BoxGeometry(0.09, 0.66, 0.035), gold, -0.02, 0.3, z, torso);
-      sash.rotation.z = 0.62; sash.position.y = y - 0.12;
-    }
-    mesh(ball(0.05), gold, 0.15, 0.48, 0.14, torso);
-  } else {
-    for (const s of [-1, 1]) mesh(ball(0.12), skin, s * 0.095, 0.41, 0.085, torso).scale.set(1, 0.72, 0.55);
-    for (let i = 0; i < 6; i++) mesh(ball(0.05), skin, (i % 2 ? 0.047 : -0.047), 0.08 + Math.floor(i / 2) * 0.085, 0.09, torso).scale.set(1, 0.75, 0.5);
-    const strap = mesh(new THREE.BoxGeometry(0.07, 0.68, 0.33), leather, 0, 0.3, 0, torso); strap.rotation.z = -0.6; strap.scale.set(1, 0.92, 1);
-  }
-
-  const neck = group(torso, 0, 0.6, 0);
-  mesh(new THREE.CylinderGeometry(0.068, 0.08, 0.13, 14), skin, 0, 0.04, 0, neck);
-  const head = group(neck, 0, 0.21, 0.01);
-  mesh(ball(0.128), skin, 0, 0, 0, head).scale.set(0.92, 1.12, 0.98);
-  mesh(ball(0.085), skin, 0, -0.065, 0.035, head).scale.set(1, 0.8, 0.95);
-  const nose = mesh(new THREE.ConeGeometry(0.025, 0.08, 8), skin, 0, -0.012, 0.13, head); nose.rotation.x = -0.35;
-  for (const s of [-1, 1]) {
-    mesh(ball(0.017), M(0xffffff), s * 0.043, 0.018, 0.108, head).scale.set(1.3, 0.8, 0.7);
-    mesh(ball(0.009), hair, s * 0.043, 0.018, 0.122, head);
-    const brow = mesh(new THREE.BoxGeometry(0.058, 0.012, 0.02), hair, s * 0.046, 0.05, 0.116, head); brow.rotation.z = s * 0.22;
-    mesh(ball(0.028), skin, s * 0.118, 0, 0, head).scale.set(0.45, 1, 0.75);
-  }
-  mesh(new THREE.BoxGeometry(0.052, 0.01, 0.012), M(0x8a4a40), 0, -0.064, 0.114, head);
-  if (caesar) {
-    mesh(new THREE.SphereGeometry(0.138, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.42), hair, 0, 0.012, -0.012, head).scale.set(0.95, 1.12, 1.03);
-    mesh(new THREE.SphereGeometry(0.133, 20, 14, Math.PI, Math.PI, 0.6, 1.4), hair, 0, 0.01, -0.012, head).scale.set(0.95, 1.1, 1.02);
-    for (let i = 0; i < 18; i++) {
-      const a = -2.4 + (i / 17) * 4.8;
-      if (Math.abs(a) < 0.15) continue;
-      const leaf = mesh(ball(0.028), gold, Math.sin(a) * 0.125, 0.078 - Math.abs(a) * 0.008, Math.cos(a) * 0.13, head);
-      leaf.scale.set(1.5, 0.5, 0.45); leaf.rotation.set(0, a, (a < 0 ? 1 : -1) * 0.55);
-    }
-  } else {
-    mesh(new THREE.SphereGeometry(0.152, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.45), steel, 0, 0.015, 0, head).scale.set(0.97, 1.1, 1.03);
-    mesh(new THREE.TorusGeometry(0.148, 0.015, 8, 28), gold, 0, 0.038, 0, head).rotation.x = Math.PI / 2;
-    for (const s of [-1, 1]) mesh(new THREE.BoxGeometry(0.025, 0.12, 0.1), steel, s * 0.125, -0.045, 0.045, head);
-    for (let i = 0; i < 9; i++) {
-      const a = -1.2 + i * 0.3;
-      mesh(new THREE.BoxGeometry(0.035, 0.11, 0.06), M(0xc8231f), 0, 0.02 + Math.cos(a) * 0.2, Math.sin(a) * 0.18, head).rotation.x = a;
-    }
-  }
-
-  const limbs = {};
-  for (const [name, s] of [['L', 1], ['R', -1]]) {
-    const sh = group(torso, s * 0.27, 0.48, 0);
-    mesh(ball(caesar ? 0.092 : 0.105), caesar ? cloth : (name === 'L' ? steel : skin), 0, 0, 0, sh);
-    mesh(capsule(0.066, 0.2), skin, 0, -0.15, 0, sh);
-    const el = group(sh, 0, -0.3, 0);
-    mesh(capsule(0.057, 0.19), !caesar && name === 'L' ? steel : skin, 0, -0.12, 0, el);
-    mesh(new THREE.CylinderGeometry(0.064, 0.054, 0.13, 14), caesar ? gold : leather, 0, -0.18, 0, el);
-    mesh(ball(0.066), skin, 0, -0.31, 0, el).scale.set(0.9, 1.05, 1);
-    const hip = group(hips, s * 0.11, -0.06, 0);
-    mesh(capsule(0.089, 0.28), skin, 0, -0.2, 0, hip);
-    const kn = group(hip, 0, -0.42, 0);
-    mesh(capsule(0.07, 0.27), skin, 0, -0.18, 0, kn);
-    mesh(new THREE.CylinderGeometry(0.08, 0.063, 0.27, 14), caesar ? leather : steel, 0, -0.25, 0, kn);
-    mesh(new THREE.BoxGeometry(0.13, 0.085, 0.27), leather, 0, -0.43, 0.055, kn);
-    limbs[name] = { sh, el, hip, kn };
-  }
+  const joints = Object.fromEntries(bones.map((b) => [b.name, b]));
+  const at = (n) => d.joints[d.names.indexOf(n)];
 
   // capa
-  const capeGeo = new THREE.PlaneGeometry(0.46, 0.95, 8, 14);
-  capeGeo.translate(0, -0.475, 0);
-  const cape = mesh(capeGeo, M(caesar ? 0x7a0a1c : 0x3a2b1f, { side: THREE.DoubleSide, roughness: 0.9 }), 0, 0.54, -0.175, torso);
+  const capeGeo = new THREE.PlaneGeometry(0.42, 1.0, 8, 14);
+  capeGeo.translate(0, -0.5, 0);
+  const cape = new THREE.Mesh(capeGeo, M(kind === 'caesar' ? 0x6e0a18 : 0x2c2018, { side: THREE.DoubleSide, roughness: 0.9 }));
+  cape.castShadow = true;
+  cape.position.set(0, at('shL')[1] - at('torso')[1] + 0.02, -0.115);
+  joints.torso.add(cape);
   const rest = capeGeo.attributes.position.array.slice();
 
-  const joints = { hips, torso, neck, ...Object.fromEntries(Object.entries(limbs).flatMap(([n, l]) => Object.entries(l).map(([k, g]) => [k + n, g]))) };
-  return { root, body, joints, cape, rest, hips, materials: [skin, cloth] };
+  return { root, body, joints, cape, rest, hips: joints.hips, hipHeight: at('hips')[1], shin: at('knL')[1] };
 }
 
 // Cada pose lista ângulos (x, y, z) das juntas; o que faltar fica em zero.
@@ -166,14 +125,14 @@ export function animate(model, f, dt, time) {
   body.rotation.x += (pitch - body.rotation.x) * (1 - Math.exp(-dt * 9));
 
   // no chão, encosta o pé mais baixo no solo
-  model.hips.position.y = 0.96;
+  model.hips.position.y = model.hipHeight;
   root.updateWorldMatrix(true, true);
   let drop = 0;
   if (f.pos.y < 0.3 && f.state !== 'ko' && f.state !== 'launched') {
-    const low = Math.min(...['knL', 'knR'].map((n) => foot.set(0, -0.47, 0.05).applyMatrix4(model.joints[n].matrixWorld).y));
+    const low = Math.min(...['knL', 'knR'].map((n) => foot.set(0, -model.shin, 0.03).applyMatrix4(model.joints[n].matrixWorld).y));
     drop = low - f.pos.y;
   }
-  model.hips.position.y = 0.96 - drop;
+  model.hips.position.y = model.hipHeight - drop;
   if (f.state === 'ko') body.position.y = f.pos.y < 0.2 ? 0.16 : 0.5; else body.position.y = 0;
 
   // capa balança e voa para trás com a velocidade
@@ -181,7 +140,7 @@ export function animate(model, f, dt, time) {
   model.flow = (model.flow || 0) + (speed - (model.flow || 0)) * (1 - Math.exp(-dt * 6));
   const pos = model.cape.geometry.attributes.position;
   for (let i = 0; i < pos.count; i++) {
-    const x = model.rest[i * 3], y = model.rest[i * 3 + 1], d = -y / 0.95;
+    const x = model.rest[i * 3], y = model.rest[i * 3 + 1], d = -y / 1.0;
     const wave = Math.sin(time * (5 + model.flow * 12) - d * 6 + x * 5) * d * (0.03 + model.flow * 0.1);
     pos.setXYZ(i, x * (1 + d * 0.25), y * (1 - model.flow * 0.35 * d), -model.flow * d * 0.85 - d * d * 0.12 + wave);
   }

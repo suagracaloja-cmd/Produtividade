@@ -69,9 +69,9 @@ export function buildArena(scene) {
     add(new THREE.DodecahedronGeometry(s, 0), rock, Math.sin(a) * r, s * 0.4, Math.cos(a) * r, false);
   }
 
-  scene.add(new THREE.HemisphereLight(0xb9a6e0, 0x8a5a3c, 1.25));
+  scene.add(new THREE.HemisphereLight(0xb9a6e0, 0x8a5a3c, 0.95));
   const sun = new THREE.DirectionalLight(0xffcf9a, 2.6);
-  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 70 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
   scene.add(sun, sun.target);
