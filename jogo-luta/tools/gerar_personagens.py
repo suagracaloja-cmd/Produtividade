@@ -192,13 +192,13 @@ class Piece:
         if not used: raise ValueError('peça vazia')
         return Piece(np.array(pos)[used], [[back[i] for i in t] for t in tri], np.array(col)[used], np.array(skin)[used])
 
+def faixa(piece, fn, lo, hi):
+    """Faixa lo <= fn <= hi. São dois cortes: um só perderia faixas mais finas que os triângulos."""
+    return piece.clip(lambda p: fn(p) - lo).clip(lambda p: hi - fn(p))
+
 def lift(piece):
-    """Direção para fora de cada vértice de uma peça do tronco."""
-    N = normals(piece.pos, piece.tri)
-    out = piece.pos - np.array([0, 0, piece.pos[:, 2].mean()])
-    out[:, 1] = 0
-    if (N * out).sum() < 0: N = -N
-    return N
+    """Direção para fora de cada vértice (os triângulos já vêm virados para fora)."""
+    return normals(piece.pos, piece.tri)
 
 def rigid(pos, tri, color, bone, n=None):
     skin = np.zeros((len(pos), len(BONES))); skin[:, BONES.index(bone)] = 1
@@ -299,7 +299,7 @@ def make(shape, kind):
     else:
         helm = Piece.shell(b, face, lin('a7b0ba'), 0.018).clip(lambda p: p[:, 1] - np.maximum(hairline(p) - 0.012, ey + 0.038))
         pieces['metal'].append(helm)
-        pieces['metal'].append(Piece.shell(b, face, lin('e0ab45'), 0.0205).clip(lambda p: 0.008 - np.abs(p[:, 1] - np.maximum(hairline(p) - 0.012, ey + 0.038) - 0.008)))
+        pieces['metal'].append(faixa(Piece.shell(b, face, lin('e0ab45'), 0.0205), lambda p: p[:, 1] - np.maximum(hairline(p) - 0.012, ey + 0.038), 0.0, 0.016))
         cheek = Piece.shell(b, face, lin('a7b0ba'), 0.012).clip(lambda p: np.minimum.reduce([ey + 0.04 - p[:, 1], p[:, 1] - ey + 0.085, np.abs(p[:, 0]) - 0.052, p[:, 2] - centre[2] + 0.015, centre[2] + 0.075 - p[:, 2]]))
         pieces['metal'].append(cheek)
         for k in range(15):
@@ -324,9 +324,9 @@ def make(shape, kind):
         red, red2, gold = lin('b3121f'), lin('98101d'), lin('e3ad3e')
         collar = J('neck')[1] - 0.012
         def cloth_region(p):
-            neck = np.maximum(collar + 0.02 - p[:, 1] + np.clip(-(p[:, 2] - J('neck')[2]), 0, 1) * 0.3, np.hypot(p[:, 0], p[:, 2] - J('neck')[2]) - 0.085)
+            neck = collar - 0.16 * (p[:, 2] - J('neck')[2]) - p[:, 1]  # corte reto, um pouco mais baixo na frente
             sleeve = np.maximum(p[:, 1] - (elbow_y + 0.07), abs(J('shL')[0]) + 0.02 - np.abs(p[:, 0]))
-            return np.minimum.reduce([neck, sleeve, p[:, 1] - (hipy - 0.16), collar + 0.035 - p[:, 1]])
+            return np.minimum.reduce([neck, sleeve, p[:, 1] - (hipy - 0.16)])
         tunic = Piece.shell(b, trunk, red, 0.016, smooth=3).clip(cloth_region)
         near_neck = np.clip((tunic.pos[:, 1] - collar + 0.05) / 0.07, 0, 1)[:, None]
         tunic.pos -= lift(tunic) * 0.011 * near_neck  # gola justa
@@ -340,18 +340,18 @@ def make(shape, kind):
         def diagonal(p): return (p[:, :2] - a) @ side
         def over(p): return np.minimum.reduce([cloth_region(p), p[:, 1] - hipy + 0.02])
         drape = Piece.shell(b, trunk, red2, 0.032, smooth=5).clip(over).clip(diagonal)
-        ripple = np.sin(diagonal(drape.pos) * 150) * np.clip(diagonal(drape.pos) / 0.05, 0, 1)
+        ripple = np.sin(diagonal(drape.pos) * 120) * np.clip(diagonal(drape.pos) / 0.05, 0, 1)
         drape.col = drape.col * (1 + 0.16 * ripple[:, None])
         drape.pos = drape.pos + np.array([0, 0, 1]) * (0.0045 * ripple[:, None] * np.sign(drape.pos[:, 2:3] - J('torso')[2]))
         pieces['cloth'].append(drape)
         # as barras são recortadas da própria toga, um pouco à frente dela
         for lo, hi in ((0.0, 0.018), (0.046, 0.054)):
             raised = Piece(drape.pos + lift(drape) * 0.004, drape.tri, np.tile(gold, (len(drape.pos), 1)), drape.skin)
-            band = raised.clip(lambda p: np.minimum(diagonal(p) - lo, hi - diagonal(p)))
-            pieces['metal'].append(band)
+            strip = faixa(raised, diagonal, lo, hi)
+            pieces['metal'].append(strip)
         hem = skirt(gold, knee + 0.05, 0.017).clip(lambda p: knee + 0.085 - p[:, 1])
         pieces['metal'].append(hem)
-        pieces['metal'].append(Piece.shell(b, trunk, gold, 0.023, smooth=3).clip(cloth_region).clip(lambda p: 0.022 - np.abs(p[:, 1] - hipy - 0.03)))
+        pieces['metal'].append(faixa(Piece.shell(b, trunk, gold, 0.023, smooth=3).clip(cloth_region), lambda p: p[:, 1], hipy + 0.008, hipy + 0.052))
         chest = V[sorted({i for f in trunk for i in f})]
         near = chest[(np.abs(chest[:, 0] - 0.11) < 0.03) & (np.abs(chest[:, 1] - (sh[1] - 0.07)) < 0.03)]
         spot = np.array([0.11, sh[1] - 0.07, near[:, 2].max() + 0.04])
@@ -365,9 +365,9 @@ def make(shape, kind):
         pieces['cloth'].append(Piece.shell(b, trunk, lin('22456e'), 0.012).clip(lambda p: np.minimum(hipy + 0.02 - p[:, 1], p[:, 1] - hipy + 0.16)))
         pieces['metal'].append(skirt(lin('e0ab45'), hipy - 0.055, 0.024).clip(lambda p: hipy + 0.025 - p[:, 1]))
         sh = J('shL')
-        strap = lambda p: 0.026 - np.abs((p[:, 1] - hipy - 0.05) - (p[:, 0] + 0.15) * (sh[1] - hipy - 0.02) / 0.3)
+        strap = lambda p: (p[:, 1] - hipy - 0.05) - (p[:, 0] + 0.15) * (sh[1] - hipy - 0.02) / 0.3
         torso_only = [f for f in trunk if abs(V[f, 0].mean()) < abs(sh[0]) + 0.01]
-        pieces['cloth'].append(Piece.shell(b, torso_only, lin('4f2d18'), 0.019, smooth=3).clip(strap).clip(lambda p: p[:, 1] - hipy))
+        pieces['cloth'].append(faixa(Piece.shell(b, torso_only, lin('4f2d18'), 0.019, smooth=3), strap, -0.026, 0.026).clip(lambda p: p[:, 1] - hipy))
         manica = Piece.shell(b, trunk + [f for f in body if V[f, 1].mean() < knee + 0.5 and V[f, 0].mean() > abs(sh[0])], lin('9aa4ae'), 0.013)
         manica = manica.clip(lambda p: np.minimum(p[:, 0] - sh[0] + 0.02, p[:, 1] - elbow_y + 0.2))
         manica.col = manica.col * np.where(np.sin(manica.pos[:, 1] * 190) > 0.2, 1.0, 0.62)[:, None]
@@ -381,11 +381,11 @@ def make(shape, kind):
     legs = [f for f in body if V[f, 1].mean() < knee + 0.06]
     pieces['cloth'].append(Piece.shell(b, legs, lin('4a2a18'), 0.009, smooth=4).clip(lambda p: 0.085 - p[:, 1]))
     for y in (0.12, 0.17, 0.22):
-        pieces['cloth'].append(Piece.shell(b, legs, lin('4a2a18'), 0.006).clip(lambda p, y=y: 0.009 - np.abs(p[:, 1] - y)))
+        pieces['cloth'].append(faixa(Piece.shell(b, legs, lin('4a2a18'), 0.006), lambda p: p[:, 1], y - 0.009, y + 0.009))
     if kind == 'gladiator':
         pieces['metal'].append(Piece.shell(b, legs, lin('a7b0ba'), 0.014, smooth=2).clip(lambda p: np.minimum.reduce([p[:, 1] - 0.13, knee + 0.04 - p[:, 1], p[:, 2] - J('knL')[2] + 0.02])))
         for y in (0.135, knee - 0.05, knee + 0.025):
-            pieces['metal'].append(Piece.shell(b, legs, lin('e0ab45'), 0.017, smooth=2).clip(lambda p, y=y: np.minimum(0.011 - np.abs(p[:, 1] - y), p[:, 2] - J('knL')[2] + 0.025)))
+            pieces['metal'].append(faixa(Piece.shell(b, legs, lin('e0ab45'), 0.017, smooth=2).clip(lambda p: p[:, 2] - J('knL')[2] + 0.025), lambda p: p[:, 1], y - 0.011, y + 0.011))
     return b, pieces
 
 def pack(a, kind):
