@@ -2,23 +2,27 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { createFighter, createWorld, control, step, createAI, MAX_HP, BEAM } from './combat.js';
 import { buildFighter, animate } from './fighter.js';
-import { buildArena } from './arena.js';
-import { createFx, COLORS } from './fx.js';
+import { buildArenas } from './arena.js';
+import { createPost } from './post.js';
+import { createFx, glowTexture, COLORS } from './fx.js';
 import { createInput } from './input.js';
 import { unlock, play } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// a resolução se ajusta sozinha ao que o aparelho aguenta
+const maxRatio = Math.min(devicePixelRatio, 2);
+let ratio = Math.min(maxRatio, 1.5);
+renderer.setPixelRatio(ratio);
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.92;
+renderer.toneMappingExposure = 1.0;
 $('view').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 500);
-const light = buildArena(scene);
 const fx = createFx(scene);
 // reflexos suaves no metal, no tecido e na pele
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
@@ -28,11 +32,22 @@ const fill = new THREE.DirectionalLight(0xffe2c4, 0.9);
 fill.position.set(1, 2, 3); camera.add(fill); camera.add(fill.target); scene.add(camera);
 const models = [buildFighter('caesar'), buildFighter('gladiator')];
 models.forEach((m) => scene.add(m.root));
+const post = createPost(renderer, scene, camera);
+const figure = models[0].root.getObjectByProperty('isSkinnedMesh', true).geometry;
+const useArena = buildArenas(scene, figure, glowTexture());
+let place = 'senado';
+try { if (localStorage.getItem('cenario') === 'deserto') place = 'deserto'; } catch {}
+let arena = useArena(place);
+function setPlace(next) {
+  place = next; arena = useArena(place);
+  try { localStorage.setItem('cenario', place); } catch {}
+  for (const b of document.querySelectorAll('[data-place]')) b.classList.toggle('sel', b.dataset.place === place);
+}
 
 const resize = () => {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
-  camera.fov = camera.aspect < 1 ? 72 : 52;
+  camera.fov = camera.aspect < 1 ? 66 : 42;
   camera.updateProjectionMatrix();
 };
 addEventListener('resize', resize); resize();
@@ -59,13 +74,18 @@ function steer(input) {
   if (view === 'lado') { out.x = -input.y; out.y = input.x; }
   return out;
 }
+const before = [];
 let world, ai, level = 1, running = false, paused = false, over = 0, shake = 0, freeze = 0, time = 0, textT = 0;
 
 function reset() {
-  world = createWorld(createFighter(0, -6), createFighter(0, 6));
-  ai = createAI(); over = 0; freeze = 0; shake = 0;
+  world = createWorld(createFighter(0, -arena.start), createFighter(0, arena.start), arena.radius);
+  ai = createAI(); over = 0; freeze = 0; shake = 0; before.length = 0;
 }
 reset();
+for (const b of document.querySelectorAll('[data-place]')) b.addEventListener('click', () => {
+  setPlace(b.dataset.place); running = false; paused = false; $('resume').hidden = true; reset();
+});
+setPlace(place);
 
 const say = (text, seconds = 1.2) => { $('msg').textContent = text; textT = seconds; };
 
@@ -118,9 +138,9 @@ function moveCamera(dt) {
     const mid = v3(a.pos).add(v3(b.pos)).multiplyScalar(0.5);
     const sep = v3(a.pos).distanceTo(v3(b.pos));
     const half = Math.tan((camera.fov * Math.PI) / 360) * camera.aspect;
-    const dist = Math.max(portrait ? 5.4 : 4.1, (sep + 1.8) / (2 * half));
+    const dist = Math.max(portrait ? 4.8 : 4.0, (sep * 1.25 + 2.2) / (2 * half));
     wantEye.copy(mid).addScaledVector(right, dist);
-    wantEye.y = mid.y + 1.35 + dist * 0.05;
+    wantEye.y = mid.y + 1.15 + dist * 0.06;
     wantLook.copy(mid); wantLook.y += portrait ? 0.7 : 0.95;
   } else {
     // atrás do jogador, afastado para o rival não ficar escondido
@@ -129,9 +149,12 @@ function moveCamera(dt) {
     wantLook.copy(v3(a.pos, 1.15)).lerp(v3(b.pos, 1.15), 0.68);
   }
   if (!running && !paused) { // giro lento na tela inicial
-    wantEye.set(Math.sin(time * 0.18) * 6.5, 2.2, -6 + Math.cos(time * 0.18) * 6.5);
-    wantLook.set(0, 1.1, -6);
+    const z = -arena.start;
+    wantEye.set(Math.sin(time * 0.18) * 4.2, 1.75, z + Math.cos(time * 0.18) * 4.2);
+    wantLook.set(0, 1.15, z);
   }
+  const out = Math.hypot(wantEye.x, wantEye.z) / arena.camera;
+  if (out > 1) { wantEye.x /= out; wantEye.z /= out; }
   const k = 1 - Math.exp(-dt * 7);
   eye.lerp(wantEye, k); look.lerp(wantLook, k);
   camera.position.copy(eye);
@@ -140,19 +163,21 @@ function moveCamera(dt) {
   shake *= Math.exp(-dt * 8);
 }
 
+const shown = {};
+const put = (id, key, value, apply) => { if (shown[id + key] !== value) { shown[id + key] = value; apply(value); } };
 function hud() {
   world.fighters.forEach((f, i) => {
-    $('hp' + i).style.width = (f.hp / MAX_HP) * 100 + '%';
-    $('ki' + i).style.width = f.ki + '%';
-    $('bar' + i).classList.toggle('ready', f.ki >= BEAM.cost);
+    put('hp' + i, 'w', Math.round((f.hp / MAX_HP) * 200) / 2, (v) => ($('hp' + i).style.width = v + '%'));
+    put('ki' + i, 'w', Math.round(f.ki), (v) => ($('ki' + i).style.width = v + '%'));
+    put('bar' + i, 'r', f.ki >= BEAM.cost, (v) => $('bar' + i).classList.toggle('ready', v));
   });
   const combo = world.fighters[0].hits;
-  $('combo').textContent = combo > 1 ? combo + ' GOLPES' : '';
-  document.querySelector('[data-btn=special]').classList.toggle('ready', world.fighters[0].ki >= BEAM.cost);
+  put('combo', 't', combo > 1 ? combo + ' GOLPES' : '', (v) => ($('combo').textContent = v));
+  put('special', 'r', world.fighters[0].ki >= BEAM.cost, (v) => document.querySelector('[data-btn=special]').classList.toggle('ready', v));
 }
 
 const STEP = 1 / 60;
-let last = performance.now(), acc = 0;
+let last = performance.now(), acc = 0, slow = 0, frames = 0;
 function tick() {
   if (running) {
     const input = readInput();
@@ -171,20 +196,43 @@ function tick() {
   }
 }
 
+function adapt(elapsed) {
+  slow += elapsed; frames++;
+  if (slow < 1.5) return;
+  const average = slow / frames; slow = 0; frames = 0;
+  const next = average > 0.024 ? Math.max(0.9, ratio - 0.2) : average < 0.0175 ? Math.min(maxRatio, ratio + 0.1) : ratio;
+  if (next !== ratio) { ratio = next; renderer.setPixelRatio(ratio); resize(); }
+}
+
 renderer.setAnimationLoop((now) => {
   const elapsed = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+  adapt(elapsed);
   acc += elapsed;
-  while (acc >= STEP) { tick(); acc -= STEP; }
+  while (acc >= STEP) {
+    world.fighters.forEach((f, i) => (before[i] = { ...f.pos }));
+    tick(); acc -= STEP;
+  }
+  // desenha entre o passo anterior e o atual, para não engasgar em telas de 90 ou 120 Hz
+  const alpha = acc / STEP;
+  const real = world.fighters.map((f) => f.pos);
+  world.fighters.forEach((f, i) => {
+    const p = before[i];
+    if (p && Math.hypot(f.pos.x - p.x, f.pos.y - p.y, f.pos.z - p.z) < 2) {
+      f.pos = { x: p.x + (f.pos.x - p.x) * alpha, y: p.y + (f.pos.y - p.y) * alpha, z: p.z + (f.pos.z - p.z) * alpha };
+    }
+  });
   if (!paused) {
     time += elapsed;
-    world.fighters.forEach((f, i) => animate(models[i], f, freeze > 0 ? 0 : elapsed, time));
-    fx.update(world, freeze > 0 ? 0 : elapsed, time);
+    const move = freeze > 0 ? 0 : elapsed * (over && over < 1.2 ? 0.35 : 1);
+    world.fighters.forEach((f, i) => animate(models[i], f, move, time));
+    fx.update(world, move, time);
     moveCamera(elapsed);
-    light(world.fighters[0].pos);
+    arena.update(world.fighters[0].pos, camera);
   }
-  textT -= elapsed; if (textT <= 0) $('msg').textContent = '';
+  textT -= elapsed; if (textT <= 0 && $('msg').firstChild) $('msg').textContent = '';
   hud();
-  renderer.render(scene, camera);
+  post.render(arena.blur);
+  world.fighters.forEach((f, i) => (f.pos = real[i]));
 });
 
-window.__game = { get world() { return world; } };
+window.__game = { get world() { return world; }, info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }) };

@@ -169,6 +169,20 @@ class Piece:
         col = np.tile(color, (len(ids), 1))
         return Piece(pos, tri, col, body.S[ids])
 
+    def split(self):
+        """Divide cada triângulo em quatro, para recortes pequenos saírem lisos."""
+        pos, col, skin, cache, tri = list(self.pos), list(self.col), list(self.skin), {}, []
+        def mid(a, b):
+            key = (min(a, b), max(a, b))
+            if key not in cache:
+                cache[key] = len(pos)
+                pos.append((pos[a] + pos[b]) / 2); col.append((col[a] + col[b]) / 2); skin.append((skin[a] + skin[b]) / 2)
+            return cache[key]
+        for a, b, c in self.tri:
+            ab, bc, ca = mid(a, b), mid(b, c), mid(c, a)
+            tri += [[a, ab, ca], [ab, b, bc], [ca, bc, c], [ab, bc, ca]]
+        return Piece(pos, tri, col, skin)
+
     def clip(self, fn):
         """Mantém a parte onde fn(posições) >= 0, cortando os triângulos para a borda ficar lisa."""
         val = fn(self.pos)
@@ -223,7 +237,7 @@ def make(shape, kind):
     b = Body(shape)
     V, J = b.V, b.joint_pos
     body = FACES['body']
-    pieces = {'skin': [], 'cloth': [], 'metal': [], 'hair': []}
+    pieces = {'skin': [], 'cloth': [], 'metal': [], 'hair': [], 'eyes': []}
     eyes = [b.V[sorted({i for f in FACES[f'helper-{s}-eye'] for i in f})].mean(0) for s in 'lr']
     ey = (eyes[0][1] + eyes[1][1]) / 2
     front = max(eyes[0][2], eyes[1][2])
@@ -251,19 +265,20 @@ def make(shape, kind):
         ball = ellipsoid(e, np.array([R, R, R]), lin('e6dbd4'), 'head', np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]]), nu=20, nv=28)
         ang = np.arccos(np.clip((ball.pos - e)[:, 2] / R, -1, 1))
         ball.col[ang < 0.47] = lin('4a2c1a'); ball.col[ang < 0.2] = lin('0a0605')
-        pieces['skin'].append(ball)
+        pieces['eyes'].append(ball)
 
     face = [f for f in body if V[f, 1].mean() > neck_y]
     # sobrancelhas: faixa em arco acima de cada olho
     for e in eyes:
         sx = 1 if e[0] > 0 else -1
-        def arc(p, e=e, sx=sx):
-            t = (p[:, 0] * sx - 0.010) / 0.055
-            line = ey + 0.022 + 0.008 * np.sin(np.clip(t, 0, 1) * 2.4) - 0.001
-            half = 0.0048 - 0.0026 * np.clip(t, 0, 1)
-            return np.minimum.reduce([half - np.abs(p[:, 1] - line), p[:, 0] * sx - 0.011, 0.063 - p[:, 0] * sx, p[:, 2] - front + 0.035])
+        t = lambda p, sx=sx: np.clip((p[:, 0] * sx - 0.010) / 0.055, 0, 1)
+        line = lambda p, t=t: p[:, 1] - (ey + 0.021 + 0.008 * np.sin(t(p) * 2.4))
+        half = lambda p, t=t: 0.0050 - 0.0028 * t(p)
         near = [f for f in face if abs(V[f, 1].mean() - ey - 0.025) < 0.035 and V[f, 0].mean() * sx > -0.01 and V[f, 2].mean() > front - 0.05]
-        pieces['hair'].append(Piece.shell(b, near, lin('24160f'), 0.0022).clip(arc))
+        brow = Piece.shell(b, near, lin('24160f'), 0.0022).split().split()
+        brow = brow.clip(lambda p: line(p) + half(p)).clip(lambda p: half(p) - line(p))
+        brow = brow.clip(lambda p, sx=sx: p[:, 0] * sx - 0.011).clip(lambda p, sx=sx: 0.063 - p[:, 0] * sx).clip(lambda p: p[:, 2] - front + 0.035)
+        pieces['hair'].append(brow)
 
     centre = np.array([0, ey, head_c[2] + 0.005])
     def hairline(p):
@@ -314,7 +329,7 @@ def make(shape, kind):
     arm = lambda p: np.abs(p[:, 0]) - abs(J('shL')[0])
     elbow_y = J('elL')[1]
     arm_w = b.S[:, [BONES.index(n) for n in ('elL', 'elR')]].sum(1)
-    trunk = [f for f in body if knee < V[f, 1].mean() < neck_y + 0.09 and arm_w[f].mean() < 0.6]
+    trunk = [f for f in body if knee < V[f, 1].mean() < neck_y + 0.09 and arm_w[f].mean() < 0.97]
 
     def skirt(color, hem, offset):
         s = Piece.shell(b, FACES['helper-skirt'], color, offset)

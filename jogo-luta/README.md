@@ -11,5 +11,6 @@ npm run build  # gera dist/jogo.html, que abre direto no navegador
 - `tools/gerar_personagens.py`: gera `src/models.js` a partir do MakeHuman/MPFB (dados CC0)
 - `src/combat.js`: regras e adversário do computador
 - `src/fighter.js`: modelos e poses
-- `src/arena.js`, `src/fx.js`, `src/audio.js`: cenário, efeitos e sons
+- `src/arena.js`, `src/post.js`: senado (fundo desfocado) e deserto
+- `src/fx.js`, `src/audio.js`: efeitos e sons
 - `src/main.js`, `src/input.js`: câmera, placar e controles

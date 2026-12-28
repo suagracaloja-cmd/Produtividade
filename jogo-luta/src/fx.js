@@ -4,7 +4,7 @@ import { BEAM } from './combat.js';
 
 export const COLORS = [0xffb02e, 0x35c8ff];
 
-function glowTexture() {
+export function glowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d'), grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
   grad.addColorStop(0, 'rgba(255,255,255,1)'); grad.addColorStop(0.25, 'rgba(255,255,255,0.75)'); grad.addColorStop(1, 'rgba(255,255,255,0)');
@@ -20,10 +20,11 @@ export function createFx(scene) {
     s.scale.setScalar(size); scene.add(s); return s;
   };
 
-  const parts = [];
+  const parts = [], pool = [];
   const emit = (pos, color, size, life, vel, grow = 0, gravity = 0) => {
     if (parts.length > 260) return;
-    const s = sprite(color, size, 1); s.position.copy(pos);
+    const s = pool.pop() || sprite(color, size, 1);
+    s.visible = true; s.material.color.set(color); s.material.opacity = 1; s.scale.setScalar(size); s.position.copy(pos);
     parts.push({ s, life, max: life, vel, size, grow, gravity });
   };
   const rand = (n) => (Math.random() - 0.5) * n;
@@ -107,7 +108,7 @@ export function createFx(scene) {
         a.s.position.addScaledVector(a.vel, dt);
         a.s.material.opacity = Math.max(0, a.life / a.max);
         a.s.scale.setScalar(Math.max(0.01, a.size + a.grow * (a.max - a.life)));
-        if (a.life <= 0) { scene.remove(a.s); a.s.material.dispose(); parts.splice(i, 1); }
+        if (a.life <= 0) { a.s.visible = false; pool.push(a.s); parts.splice(i, 1); }
       }
       for (let i = rings.length - 1; i >= 0; i--) {
         const r = rings[i]; r.t += dt * 3.2;

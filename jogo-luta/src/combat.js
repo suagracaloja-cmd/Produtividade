@@ -25,14 +25,17 @@ const addScaled = (p, d, s) => { p.x += d.x * s; p.y += d.y * s; p.z += d.z * s;
 export const createFighter = (x, z) => ({
   pos: v(x, 0, z), vel: v(), face: v(0, 0, x || z ? -Math.sign(z || 1) : 1),
   hp: MAX_HP, ki: 40, state: 'idle', t: 0, combo: 0, hit: false, queued: false,
-  stun: 0, cooldown: 0, guardAge: 9, dashDir: v(), aim: v(), moving: 0, hits: 0,
+  stun: 0, run: v(), cooldown: 0, guardAge: 9, dashDir: v(), aim: v(), moving: 0, hits: 0,
 });
 
-export const createWorld = (a, b) => ({ fighters: [a, b], blasts: [], events: [] });
+export const createWorld = (a, b, radius = ARENA) => ({ fighters: [a, b], blasts: [], events: [], radius });
 
 const FREE = new Set(['idle', 'move', 'guard', 'charge']);
 
-function set(f, state) { f.state = state; f.t = 0; f.hit = false; f.queued = false; }
+function set(f, state) {
+  f.state = state; f.t = 0; f.hit = false; f.queued = false;
+  if (state !== 'idle') { f.run.x = 0; f.run.y = 0; f.run.z = 0; }
+}
 
 // input: { x, y, up, melee, blast, dash, charge, guard, special }
 // x/y = direcional relativo ao adversário (y > 0 avança).
@@ -79,11 +82,13 @@ export function control(world, i, input, dt) {
   const mx = flat.x * input.y + side.x * input.x;
   const mz = flat.z * input.y + side.z * input.x;
   const up = input.up || 0;
-  if (mx || mz || up) {
-    f.state = 'move';
-    f.pos.x += mx * 7 * dt; f.pos.z += mz * 7 * dt; f.pos.y += up * 7 * dt;
-    f.moving = input.y || 0;
-  } else { f.state = 'idle'; f.moving = 0; }
+  // acelera e freia aos poucos, em vez de ligar e desligar
+  const k = 1 - Math.exp(-dt * 11);
+  f.run.x += (mx * 6 - f.run.x) * k; f.run.y += (up * 6 - f.run.y) * k; f.run.z += (mz * 6 - f.run.z) * k;
+  addScaled(f.pos, f.run, dt);
+  const moving = mx || mz || up || len(f.run) > 0.6;
+  f.state = moving ? 'move' : 'idle';
+  f.moving = moving ? input.y || 0 : 0;
 }
 
 function damage(world, attacker, target, dmg, stun, push, dir, kind) {
@@ -202,7 +207,7 @@ function keepInside(world) {
   for (const f of world.fighters) {
     f.pos.y = Math.max(0, Math.min(CEILING, f.pos.y));
     const r = Math.hypot(f.pos.x, f.pos.z);
-    if (r > ARENA) { f.pos.x *= ARENA / r; f.pos.z *= ARENA / r; }
+    if (r > world.radius) { f.pos.x *= world.radius / r; f.pos.z *= world.radius / r; }
   }
 }
 
