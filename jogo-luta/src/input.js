@@ -39,7 +39,7 @@ export function createInput(doc) {
     const axis = (p, n) => (has(p) ? 1 : 0) - (has(n) ? 1 : 0);
     const out = {
       x: stick.x || axis('d', 'a'), y: stick.y || axis('w', 's'), up: axis('up', 'down'),
-      melee: pressed.has('melee'), blast: has('blast'), dash: pressed.has('dash'),
+      melee: pressed.has('melee'), meleeHeld: held.has('melee'), blast: has('blast'), dash: pressed.has('dash'),
       guard: has('guard'), guardPressed: pressed.has('guard'), charge: has('charge'), special: pressed.has('special'),
     };
     pressed.clear();

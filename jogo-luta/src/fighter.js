@@ -1,9 +1,23 @@
 // Personagens (malhas geradas em tools/) animados por poses.
 import * as THREE from 'three';
 import MODELS from './models.js';
+import CLIPS, { FPS } from './clips.js';
 import { COMBO, BEAM } from './combat.js';
+import { createCape } from './cape.js';
 
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.65, metalness: 0, ...o });
+
+// Luz de contorno: destaca a silhueta do fundo escuro, como na iluminação de cinema.
+function rim(material, color, power) {
+  material.onBeforeCompile = (sh) => {
+    sh.uniforms.rimColor = { value: new THREE.Color(color).multiplyScalar(power) };
+    sh.fragmentShader = 'uniform vec3 rimColor;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',
+      `float edge = 1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);
+      outgoingLight += rimColor * pow(edge, 3.0) * (0.45 + 0.55 * normal.y) * (0.35 + diffuseColor.rgb);
+      #include <opaque_fragment>`);
+  };
+  return material;
+}
 
 function bytes(b64) {
   const s = atob(b64), out = new Uint8Array(s.length);
@@ -25,8 +39,8 @@ export function buildFighter(kind) {
 
   const base = { vertexColors: true, side: THREE.DoubleSide };
   const materials = [ // pele, tecido, metal, cabelo
-    M(0xffffff, { ...base, roughness: 0.52 }),
-    M(0xffffff, { ...base, roughness: 0.82 }),
+    rim(M(0xffffff, { ...base, roughness: 0.5 }), 0xffc79a, 0.9),
+    rim(M(0xffffff, { ...base, roughness: 0.8 }), 0xffd8b8, 0.8),
     M(0xffffff, { ...base, metalness: 0.75, roughness: 0.32, emissive: 0x1a1206 }),
     M(0xffffff, { ...base, roughness: 0.42 }),
     M(0xffffff, { ...base, roughness: 0.08 }), // olhos
@@ -50,173 +64,179 @@ export function buildFighter(kind) {
   const joints = Object.fromEntries(bones.map((b) => [b.name, b]));
   const at = (n) => d.joints[d.names.indexOf(n)];
 
-  // capa
-  const capeGeo = new THREE.PlaneGeometry(0.42, 1.0, 14, 16);
-  capeGeo.translate(0, -0.5, 0);
-  const cape = new THREE.Mesh(capeGeo, M(kind === 'caesar' ? 0x6e0a18 : 0x2c2018, { side: THREE.DoubleSide, roughness: 0.9 }));
-  cape.castShadow = true;
-  cape.position.set(0, at('shL')[1] - at('torso')[1] + 0.02, -0.115);
-  joints.torso.add(cape);
-  const rest = capeGeo.attributes.position.array.slice();
+  // só o César usa capa
+  const cape = kind === 'caesar'
+    ? createCape(M(0x7a0c1c, { side: THREE.DoubleSide, roughness: 0.85 }), at('shL')[1] - at('chest')[1] + 0.045, -0.115 - at('chest')[2] + at('torso')[2])
+    : null;
 
-  return { root, body, joints, cape, rest, hips: joints.hips, hipHeight: at('hips')[1], shin: at('knL')[1] };
+  return { root, body, joints, cape, hipHeight: at('hips')[1], leg: at('hipL')[1] - at('ftL')[1], ankle: at('ftL')[1] };
 }
 
-// Cada pose lista ângulos (x, y, z) das juntas; o que faltar fica em zero.
-const GUARD_STANCE = {
-  torso: [0.12, -0.25], neck: [-0.05, 0.22],
-  shL: [-0.75, 0, 0.22], elL: [-1.75], shR: [-0.45, 0, -0.25], elR: [-2.05],
-  hipL: [-0.4, 0, 0.1], knL: [0.45], hipR: [0.2, 0, -0.12], knR: [0.4],
-};
-const P = (o) => ({ ...GUARD_STANCE, ...o });
-const POSES = {
-  idle: GUARD_STANCE,
-  forward: P({ torso: [0.42, -0.2], hipL: [-0.55], knL: [0.7], hipR: [0.45], knR: [0.5] }),
-  back: P({ torso: [-0.1, -0.2], hipL: [-0.2], knL: [0.3], hipR: [0.35], knR: [0.7] }),
-  fly: P({ torso: [0.55, 0], neck: [-0.45], shL: [0.5, 0, 0.35], elL: [-0.4], shR: [0.5, 0, -0.35], elR: [-0.4], hipL: [0.1, 0, 0.1], knL: [0.5], hipR: [0.35, 0, -0.1], knR: [0.8] }),
-  float: P({ hipL: [-0.55, 0, 0.1], knL: [1.0], hipR: [0.05, 0, -0.1], knR: [0.35] }),
-  guard: P({ torso: [0.3, -0.1], neck: [0.15], shL: [-1.35, 0, -0.35], elL: [-1.9], shR: [-1.35, 0, 0.35], elR: [-1.9], knL: [0.75], knR: [0.7] }),
-  charge: P({ torso: [-0.14, 0], neck: [-0.25], shL: [0.15, 0, 0.6], elL: [-1.55], shR: [0.15, 0, -0.6], elR: [-1.55], hipL: [-0.3, 0, 0.35], knL: [0.65], hipR: [-0.3, 0, -0.35], knR: [0.65] }),
-  dash: P({ torso: [0.95, 0], neck: [-0.75], shL: [0.95, 0, 0.2], elL: [-0.25], shR: [0.95, 0, -0.2], elR: [-0.25], hipL: [0.35], knL: [0.25], hipR: [0.75], knR: [0.6] }),
-  jab: P({ torso: [0.2, -0.75], neck: [0, 0.65], shL: [-1.55, 0, 0.05], elL: [-0.05] }),
-  cross: P({ torso: [0.28, 0.75], neck: [0, -0.65], shR: [-1.55, 0, -0.02], elR: [-0.05], shL: [-0.3, 0, 0.3], elL: [-2.1] }),
-  kick: P({ torso: [-0.3, 0.5], neck: [0.1, -0.4], hipR: [-1.7, 0, -0.1], knR: [0.1], hipL: [0.05], knL: [0.2], shR: [0.5, 0, -0.5], elR: [-0.8] }),
-  smash: P({ torso: [0.55, 0.3], neck: [-0.2], shL: [-1.25, 0, -0.2], elL: [-0.15], shR: [-1.25, 0, 0.2], elR: [-0.15], hipL: [-0.85], knL: [0.9], hipR: [0.6], knR: [0.4] }),
-  wind: P({ torso: [0.05, -0.85], neck: [0, 0.7], shL: [-0.25, 0, -0.45], elL: [-1.6], shR: [0.55, 0, -0.35], elR: [-1.3], hipL: [-0.55, 0, 0.3], knL: [0.75], hipR: [0.2, 0, -0.35], knR: [0.65] }),
-  beam: P({ torso: [0.15, 0], neck: [-0.05], shL: [-1.55, 0, -0.27], elL: [-0.06], shR: [-1.55, 0, 0.27], elR: [-0.06], hipL: [-0.55, 0, 0.25], knL: [0.7], hipR: [0.45, 0, -0.25], knR: [0.45] }),
-  throw: P({ torso: [0.15, 0.5], neck: [0, -0.45], shR: [-1.5], elR: [-0.1] }),
-  hurt: P({ torso: [-0.45, 0.2], neck: [-0.35], shL: [0.2, 0, 0.65], elL: [-0.8], shR: [0.3, 0, -0.65], elR: [-0.8] }),
-  launched: P({ torso: [-0.55, 0], neck: [-0.4], shL: [-0.7, 0, 1.1], elL: [-0.5], shR: [-0.7, 0, -1.1], elR: [-0.5], hipL: [-1.1], knL: [0.8], hipR: [-0.7], knR: [1.1] }),
-  ko: P({ torso: [-0.1, 0], neck: [-0.2], shL: [0, 0, 1.2], elL: [-0.3], shR: [0, 0, -1.2], elR: [-0.3], hipL: [0, 0, 0.25], knL: [0.2], hipR: [-0.3, 0, -0.25], knR: [0.6] }),
-};
+// ---- animação: captura de movimento + camadas ----
+const N = 17;
+const NAMES = MODELS.caesar.names;
+const J = Object.fromEntries(NAMES.map((n, i) => [n, i]));
+const clip = Object.fromEntries(Object.entries(CLIPS).map(([k, c]) => [k, { ...c, q: Float32Array.from(new Int16Array(bytes(c.q)), (v) => v / 32767) }]));
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = (x) => { const t = clamp(x); return t * t * (3 - 2 * t); };
+const newPose = () => ({ q: Array.from({ length: N }, () => new THREE.Quaternion()), h: new THREE.Vector3() });
+const A = new THREE.Quaternion(), B = new THREE.Quaternion(), E = new THREE.Euler();
 
-const JOINTS = ['hips', 'torso', 'neck', 'head', 'shL', 'elL', 'shR', 'elR', 'hipL', 'knL', 'hipR', 'knR'];
-const ease = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
-const snap = (x) => 1 - (1 - Math.max(0, Math.min(1, x))) ** 3;
-
-// Cada golpe: pose de preparação, pose de impacto e os tempos (os mesmos das regras).
-const STRIKES = [
-  { wind: P({ torso: [0.1, 0.05], neck: [-0.05, 0], shL: [-0.45, 0, 0.3], elL: [-2.2] }), hit: 'jab' },
-  { wind: P({ torso: [0.1, -0.7], neck: [0, 0.6], shR: [0.15, 0, -0.45], elR: [-2.2] }), hit: 'cross' },
-  { wind: P({ torso: [0.05, -0.35], hipR: [-1.0, 0, -0.1], knR: [1.9], shL: [-0.9, 0, 0.35] }), hit: 'kick' },
-  { wind: P({ torso: [-0.3, -0.4], neck: [-0.15, 0.3], shL: [-2.7, 0, 0.1], elL: [-0.8], shR: [-2.7, 0, -0.1], elR: [-0.8], knL: [0.9], knR: [0.8] }), hit: 'smash' },
-];
-
-function mix(a, b, t) {
-  const out = {};
-  for (const j of JOINTS) {
-    const x = a[j] || [], y = b[j] || [];
-    out[j] = [0, 1, 2].map((i) => (x[i] || 0) + ((y[i] || 0) - (x[i] || 0)) * t);
+// Lê um movimento no instante t (segundos), interpolando os quadros.
+function sample(c, t, out) {
+  const last = c.n - (c.loop ? 0 : 1);
+  let f = t * FPS;
+  f = c.loop ? ((f % last) + last) % last : clamp(f, 0, last);
+  const i = Math.min(Math.floor(f), c.n - 1), j = c.loop ? (i + 1) % c.n : Math.min(i + 1, c.n - 1), u = f - i;
+  for (let b = 0; b < N; b++) {
+    A.fromArray(c.q, (i * N + b) * 4); B.fromArray(c.q, (j * N + b) * 4);
+    out.q[b].slerpQuaternions(A, B, u).normalize();
   }
+  const h = c.h, a = i * 3, d = j * 3;
+  out.h.set(h[a] + (h[d] - h[a]) * u, h[a + 1] + (h[d + 1] - h[a + 1]) * u, h[a + 2] + (h[d + 2] - h[a + 2]) * u);
   return out;
 }
+function blend(to, from, w) { // to = to*(1-w) + from*w
+  if (w <= 0) return to;
+  for (let b = 0; b < N; b++) to.q[b].slerp(from.q[b], w);
+  to.h.lerp(from.h, w); return to;
+}
+// Poses de efeito (sem gravação equivalente): ângulos das juntas citadas, misturados por cima.
+function overlay(pose, angles, w) {
+  for (const [name, [x = 0, y = 0, z = 0]] of Object.entries(angles)) pose.q[J[name]].slerp(A.setFromEuler(E.set(x, y, z)), w);
+}
+const LAYER = {
+  guard: { torso: [0.12], chest: [0.2], neck: [0.12], head: [0.1], shL: [-1.25, 0, -0.3], elL: [-2.05], shR: [-1.25, 0, 0.3], elR: [-2.05] },
+  charge: { hips: [0], torso: [-0.05], chest: [-0.12], neck: [-0.12], head: [-0.1], shL: [0.2, 0, 0.6], elL: [-1.5], shR: [0.2, 0, -0.6], elR: [-1.5], hipL: [-0.45, 0, 0.35], knL: [0.75], ftL: [-0.3], hipR: [-0.45, 0, -0.35], knR: [0.75], ftR: [-0.3] },
+  dash: { hips: [0.5], torso: [0.15], chest: [0.15], neck: [-0.35], head: [-0.3], shL: [0.8, 0, 0.25], elL: [-0.4], shR: [0.8, 0, -0.25], elR: [-0.4], hipL: [-0.9], knL: [1.1], hipR: [0.45], knR: [0.7], ftL: [0.3], ftR: [0.6] },
+  float: { hips: [0.1], hipL: [-0.6, 0, 0.1], knL: [1.0], hipR: [0, 0, -0.1], knR: [0.4], ftL: [0.5], ftR: [0.6] },
+  launched: { torso: [0.2], chest: [0.25], neck: [0.2], shL: [-1.1, 0, 0.7], elL: [-0.5], shR: [-1.1, 0, -0.7], elR: [-0.5], hipL: [-1.0], knL: [0.7], hipR: [-0.65], knR: [0.9], ftL: [0.4], ftR: [0.4] },
+  throw: { chest: [0.05, 0.45], shR: [-1.5, 0, 0], elR: [-0.1] },
+  win: { torso: [-0.05], chest: [-0.12], neck: [-0.1], shR: [-2.9, 0, -0.15], elR: [-0.25], shL: [0.15, 0, 0.35], elL: [-1.2] },
+};
+// Para onde o corpo vai ao apanhar de cada golpe: [junta, x, y, z] em velocidade angular.
+const RECOIL = {
+  0: [['neck', -7, 0, 0], ['head', -8, 0, 0], ['chest', -4, 0, 0]],
+  1: [['neck', -8, 5, 0], ['head', -8, 6, 0], ['chest', -5, 5, 0], ['torso', -2, 2, 0]],
+  2: [['neck', 0, -10, 4], ['head', -2, -11, 5], ['chest', -2, -8, 3], ['torso', 0, -4, 2]],
+  3: [['neck', -3, 8, -8], ['head', -3, 8, -9], ['chest', -5, 6, -7], ['torso', -3, 3, -4]],
+  '-1': [['chest', -6, 0, 0], ['torso', -3, 0, 0], ['neck', 3, 0, 0], ['shL', 2, 0, 4], ['shR', 2, 0, -4]],
+};
+const RATE = 1.25; // os golpes rodam um pouco mais rápido que a gravação
 
-function strikePose(f) {
-  const s = STRIKES[f.combo], m = COMBO[f.combo], wind = m.start * 0.55;
-  if (f.t < wind) return mix(POSES.idle, s.wind, ease(f.t / wind));
-  if (f.t < m.start + 0.02) return mix(s.wind, POSES[s.hit], snap((f.t - wind) / (m.start + 0.02 - wind)));
-  const back = m.start + m.active;
-  return mix(POSES[s.hit], POSES.idle, ease((f.t - back) / m.recover));
+function choose(model, f, dt, time, move) {
+  const P = model.pose, T = model.tmp;
+  let key = f.state, fade = 0.14;
+  if (f.state === 'attack') {
+    key += f.combo; fade = 0.07;
+    const m = COMBO[f.combo], c = clip[m.anim];
+    sample(c, c.hit + (f.t - m.start - 0.02) * RATE, P);
+  } else if (f.state === 'beam') {
+    const c = clip.lunge;
+    const t = f.t < BEAM.windup ? 0.02 + 0.2 * ease(f.t / BEAM.windup) : 0.22 + (c.hit - 0.2) * ease((f.t - BEAM.windup) / 0.09);
+    sample(c, t, P); fade = 0.12;
+  } else if (f.state === 'ko') {
+    sample(clip.fall, f.t * 1.15, P); fade = 0.12;
+  } else {
+    // guarda parada + passos reais conforme a velocidade em relação ao corpo
+    const leg = model.leg, { fwd, side, speed } = move;
+    model.phase = (model.phase || 0) + dt * clamp(speed / (0.85 * leg), 0.8, 1.9) / 0.45;
+    sample(clip.idle, time + model.seed, P);
+    const walk = clamp(speed / 1.2);
+    if (walk > 0.01) {
+      const at = (c) => (model.phase % 1) * (c.n / FPS);
+      const total = Math.abs(fwd) + Math.abs(side) + 1e-6;
+      const steps = sample(fwd >= 0 ? clip.fwd : clip.back, at(fwd >= 0 ? clip.fwd : clip.back), T);
+      const s = side >= 0 ? clip.left : clip.right;
+      blend(steps, sample(s, at(s), model.tmp2), Math.abs(side) / total);
+      blend(P, steps, walk);
+      const run = clamp((speed * Math.max(0, fwd) - 2.9) / 1.6);
+      if (run > 0) {
+        const c = clip.run;
+        model.stride = (model.stride || 0) + dt * clamp(speed / (c.speed * leg), 0.7, 1.4);
+        blend(P, sample(c, model.stride, T), run);
+      }
+    }
+    key = 'free'; fade = 0.2;
+    const air = f.pos.y > 0.3;
+    if (LAYER[f.state]) { overlay(P, LAYER[f.state], 1); key = f.state; fade = f.state === 'guard' || f.state === 'dash' ? 0.09 : 0.18; }
+    else if (f.throwT > 0) { overlay(P, LAYER.throw, 1); key = 'throw'; fade = 0.06; }
+    else if (air) { overlay(P, LAYER.float, 1); key = 'float'; }
+    else if (f.won) { overlay(P, LAYER.win, 1); key = 'win'; fade = 0.4; }
+    if (f.state === 'charge') P.h.y -= 0.06;
+  }
+  // troca de movimento: parte da pose que estava na tela e chega na nova sem pulo
+  if (key !== model.key) {
+    model.key = key; model.fade = fade; model.fadeT = 0;
+    for (let b = 0; b < N; b++) model.from.q[b].copy(model.shown.q[b]);
+    model.from.h.copy(model.shown.h);
+  }
+  model.fadeT += dt;
+  blend(P, model.from, 1 - ease(model.fadeT / model.fade));
+  for (let b = 0; b < N; b++) model.shown.q[b].copy(P.q[b]);
+  model.shown.h.copy(P.h);
+  return P;
 }
 
-function targetPose(f) {
-  if (f.state === 'attack') return mix(strikePose(f), strikePose(f), 0);
-  let name = f.state;
-  if (f.state === 'beam') name = f.t < BEAM.windup ? 'wind' : 'beam';
-  else if (f.state === 'move') name = f.pos.y > 0.3 ? (f.moving > 0.3 ? 'fly' : 'float') : 'idle';
-  else if (f.throwT > 0 && (f.state === 'idle' || f.state === 'charge')) name = 'throw';
-  else if (f.state === 'idle') name = f.pos.y > 0.3 ? 'float' : 'idle';
-  return mix(POSES[name], POSES[name], 0);
-}
-
-// rigidez das juntas: golpes respondem rápido, o resto assenta com calma
-const STIFF = { attack: 1300, hurt: 700, dash: 500, guard: 650, launched: 260, ko: 120 };
-
-const foot = new THREE.Vector3();
+const point = new THREE.Vector3();
+const lowest = (model) => {
+  let low = Infinity;
+  for (const n of ['ftL', 'ftR']) for (const z of [-0.05, 0.14]) low = Math.min(low, point.set(0, -model.ankle, z).applyMatrix4(model.joints[n].matrixWorld).y);
+  return low;
+};
 
 export function animate(model, f, dt, time) {
-  const pose = targetPose(f);
-  const grounded = f.pos.y < 0.3 && f.state !== 'ko' && f.state !== 'launched';
+  if (!model.pose) Object.assign(model, { pose: newPose(), tmp: newPose(), tmp2: newPose(), from: newPose(), shown: newPose(), seed: Math.random() * 3, recoil: NAMES.map(() => ({ p: [0, 0, 0], v: [0, 0, 0] })), struck: f.struck?.n || 0, key: '' });
+  const { root, body, joints } = model;
 
-  // velocidade em relação ao próprio corpo, para a passada acompanhar o chão
+  // velocidade em relação ao próprio corpo
   const prev = model.prev || (model.prev = { x: f.pos.x, z: f.pos.z });
-  const vx = dt > 0 ? (f.pos.x - prev.x) / dt : 0, vz = dt > 0 ? (f.pos.z - prev.z) / dt : 0;
-  if (dt > 0) { prev.x = f.pos.x; prev.z = f.pos.z; }
-  const speed = Math.min(7, Math.hypot(vx, vz));
-  const fwd = speed ? (vx * f.face.x + vz * f.face.z) / Math.hypot(vx, vz) : 0;
-  const side = speed ? (vx * f.face.z - vz * f.face.x) / Math.hypot(vx, vz) : 0;
-  const want = grounded && f.state === 'move' ? Math.min(1, speed / 4) : 0;
-  model.gait = (model.gait || 0) + (want - (model.gait || 0)) * (1 - Math.exp(-dt * 9));
-  model.step = (model.step || 0) + dt * (4 + speed * 1.35);
-  const g = model.gait;
-  if (g > 0.01) {
-    for (const [s, phase] of [['L', 0], ['R', Math.PI]]) {
-      const a = model.step + phase, swing = Math.sin(a), lift = Math.max(0, Math.cos(a));
-      pose['hip' + s][0] += (-swing * 0.6 * fwd - lift * 0.25) * g;
-      pose['hip' + s][2] += swing * 0.28 * side * g;
-      pose['kn' + s][0] += lift * 1.0 * g;
-      pose['sh' + s][0] += swing * 0.22 * fwd * g;
-    }
-    pose.torso[0] += (0.2 * fwd + Math.abs(Math.sin(model.step)) * 0.04) * g;
-    pose.torso[2] += -0.12 * side * g;
-    pose.torso[1] += Math.sin(model.step) * 0.08 * g;
+  const free = f.state === 'move' || f.state === 'hurt' || f.state === 'guard';
+  if (dt > 0) {
+    const vx = (f.pos.x - prev.x) / dt, vz = (f.pos.z - prev.z) / dt, k = 1 - Math.exp(-dt * 14);
+    const speed = free ? Math.min(6, Math.hypot(vx, vz)) : 0;
+    model.vf = (model.vf || 0) + ((free ? clamp(vx * f.face.x + vz * f.face.z, -6, 6) : 0) - (model.vf || 0)) * k;
+    model.vs = (model.vs || 0) + ((free ? clamp(vx * f.face.z - vz * f.face.x, -6, 6) : 0) - (model.vs || 0)) * k;
+    model.vv = (model.vv || 0) + (speed - (model.vv || 0)) * k;
+    prev.x = f.pos.x; prev.z = f.pos.z;
   }
-  // respiração e peso trocando de perna quando parado
-  if (grounded && (f.state === 'idle' || f.state === 'guard')) {
-    const b = Math.sin(time * 2.6);
-    pose.torso[0] += b * 0.025; pose.shL[0] += b * 0.035; pose.shR[0] -= b * 0.03;
-    pose.knL[0] += (b * 0.5 + 0.5) * 0.09; pose.knR[0] += (b * 0.5 + 0.5) * 0.09;
-    pose.torso[1] += Math.sin(time * 1.1) * 0.05; pose.neck[1] -= Math.sin(time * 1.1) * 0.05;
+  const speed = model.vv || 0, fwd = (model.vf || 0) / (speed + 0.01), side = (model.vs || 0) / (speed + 0.01);
+  const P = choose(model, f, dt, time, { fwd, side, speed });
+
+  // pancada: empurra as juntas e elas voltam como mola
+  if (f.struck && f.struck.n !== model.struck) {
+    model.struck = f.struck.n;
+    for (const [n, x, y, z] of RECOIL[f.struck.move] || RECOIL['-1']) { const v = model.recoil[J[n]].v, w = f.struck.power * 1.5; v[0] += x * w; v[1] += y * w; v[2] += z * w; }
+  }
+  const steps = Math.ceil(dt / 0.008);
+  for (let b = 0; b < N; b++) {
+    const r = model.recoil[b];
+    for (let s = 0; s < steps; s++) for (let i = 0; i < 3; i++) { r.v[i] += (-150 * r.p[i] - 13 * r.v[i]) * (dt / steps); r.p[i] += r.v[i] * (dt / steps); }
+    joints[NAMES[b]].quaternion.copy(P.q[b]);
+    if (Math.abs(r.p[0]) + Math.abs(r.p[1]) + Math.abs(r.p[2]) > 1e-4) joints[NAMES[b]].quaternion.multiply(B.setFromEuler(E.set(r.p[0], r.p[1], r.p[2])));
   }
 
-  // juntas com mola amortecida: aceleram, freiam e passam um pouco do ponto
-  const vel = model.vel || (model.vel = Object.fromEntries(JOINTS.map((j) => [j, [0, 0, 0]])));
-  const k = STIFF[f.state] || 230, damp = 2 * Math.sqrt(k) * (f.state === 'attack' ? 0.9 : 0.78);
-  const steps = Math.max(1, Math.ceil(dt / 0.008)), h = dt / steps;
-  for (const j of JOINTS) {
-    const r = model.joints[j].rotation, v = vel[j], t = pose[j];
-    for (let n = 0; n < steps; n++) {
-      v[0] += ((t[0] - r.x) * k - v[0] * damp) * h; r.x += v[0] * h;
-      v[1] += ((t[1] - r.y) * k - v[1] * damp) * h; r.y += v[1] * h;
-      v[2] += ((t[2] - r.z) * k - v[2] * damp) * h; r.z += v[2] * h;
-    }
-  }
-
-  const { root, body } = model;
   root.position.set(f.pos.x, f.pos.y, f.pos.z);
-  const yaw = Math.atan2(f.face.x, f.face.z);
-  let turn = yaw - root.rotation.y;
+  let turn = Math.atan2(f.face.x, f.face.z) - root.rotation.y;
   turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-  root.rotation.y += turn * (dt ? 1 - Math.exp(-dt * 18) : 0);
+  if (!model.placed) { root.rotation.y += turn; model.placed = true; }
+  root.rotation.y += turn * (dt ? 1 - Math.exp(-dt * 16) : 0);
 
-  // inclinação do corpo inteiro: voo, arremesso e queda
-  const flying = f.state === 'dash' || f.state === 'beam';
-  const pitch = f.state === 'ko' ? -1.5 : f.state === 'launched' ? -1.1 : flying ? -Math.asin(Math.max(-1, Math.min(1, (f.state === 'dash' ? f.dashDir : f.aim).y))) : 0;
-  body.rotation.x += (pitch - body.rotation.x) * (1 - Math.exp(-dt * (f.state === 'ko' ? 5 : 9)));
+  // voo e arremesso inclinam o corpo todo
+  const pitch = f.state === 'launched' ? -0.9 : f.state === 'dash' ? -Math.asin(clamp(f.dashDir.y, -1, 1)) : 0;
+  body.rotation.x += (pitch - body.rotation.x) * (1 - Math.exp(-dt * 10));
 
-  // no chão, encosta o pé mais baixo no solo
-  model.hips.position.y = model.hipHeight;
+  joints.hips.position.set(P.h.x * model.leg, P.h.y * model.leg, P.h.z * model.leg);
   root.updateWorldMatrix(true, true);
-  let drop = 0;
-  if (grounded) {
-    const low = Math.min(...['knL', 'knR'].map((n) => foot.set(0, -model.shin, 0.03).applyMatrix4(model.joints[n].matrixWorld).y));
-    drop = low - f.pos.y;
-  }
-  model.drop = (model.drop || 0) + (drop - (model.drop || 0)) * (1 - Math.exp(-dt * 30));
-  model.hips.position.y = model.hipHeight - model.drop;
-  const lying = f.state === 'ko' ? (f.pos.y < 0.2 ? 0.16 : 0.5) : 0;
-  body.position.y += (lying - body.position.y) * (1 - Math.exp(-dt * 8));
+  const grounded = f.pos.y < 0.3 && f.state !== 'launched' && f.state !== 'dash';
+  const low = lowest(model) - f.pos.y;
+  const fix = f.state === 'ko' ? Math.max(0, -low) : grounded ? -low : Math.max(0, -low);
+  model.lift = (model.lift || 0) + (fix - (model.lift || 0)) * (1 - Math.exp(-dt * 35));
+  joints.hips.position.y += model.lift;
 
-  // capa balança e voa para trás com a velocidade
-  const flow = f.state === 'dash' ? 1 : f.state === 'charge' ? 0.5 : f.state === 'launched' ? 0.7 : 0.08 + Math.max(0, fwd) * g * 0.5;
-  model.flow = (model.flow || 0) + (flow - (model.flow || 0)) * (1 - Math.exp(-dt * 5));
-  const pos = model.cape.geometry.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = model.rest[i * 3], y = model.rest[i * 3 + 1], d = -y / 1.0;
-    const wave = Math.sin(time * (4 + model.flow * 12) - d * 5 + x * 9) * d * (0.02 + model.flow * 0.1);
-    const fold = Math.sin(x * 38) * 0.018 * d, wrap = (x * x) * 2.2 * (1 - d * 0.6); // dobras e curva nos ombros
-    pos.setXYZ(i, x * (1 + d * 0.3), y * (1 - model.flow * 0.3 * d), wrap - model.flow * d * 0.8 - d * d * 0.1 + wave + fold);
+  if (model.cape && root.parent) {
+    if (model.cape.mesh.parent !== root.parent) root.parent.add(model.cape.mesh);
+    root.updateWorldMatrix(false, true);
+    model.cape.update(joints, dt, time, point.set(-f.face.x, 0, -f.face.z).clone());
   }
-  pos.needsUpdate = true;
-  model.cape.geometry.computeVertexNormals();
 }

@@ -12,6 +12,19 @@ export function glowTexture() {
   return new THREE.CanvasTexture(c);
 }
 
+// Raio de energia: forte no meio, some nas bordas e corre para a frente.
+const beamMaterial = (color, power) => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { color: { value: new THREE.Color(color) }, power: { value: power }, time: { value: 0 }, len: { value: 1 } },
+  vertexShader: 'varying vec3 n, v; varying float d; uniform float len; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); n = normalize(normalMatrix * normal); v = normalize(-p.xyz); d = position.z * len; gl_Position = projectionMatrix * p; }',
+  fragmentShader: `varying vec3 n, v; varying float d; uniform vec3 color; uniform float power, time;
+    void main() {
+      float edge = pow(abs(dot(normalize(n), normalize(v))), 2.2);
+      float flow = 0.8 + 0.2 * sin(d * 5.0 - time * 70.0) * sin(d * 1.7 - time * 31.0);
+      gl_FragColor = vec4(color, edge * flow * power * smoothstep(0.0, 0.5, d));
+    }`,
+});
+
 export function createFx(scene) {
   const tex = glowTexture();
   const additive = (color, opacity = 1) => ({ color, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
@@ -32,18 +45,15 @@ export function createFx(scene) {
     for (let i = 0; i < n; i++) emit(pos, color, size * (0.5 + Math.random()), 0.25 + Math.random() * 0.25, new THREE.Vector3(rand(speed), rand(speed), rand(speed)), -size, 6);
   };
 
-  const rings = [];
-  const ring = (pos, color, to) => {
-    const m = new THREE.Mesh(new THREE.TorusGeometry(1, 0.05, 6, 40), new THREE.MeshBasicMaterial(additive(color)));
-    m.position.copy(pos); scene.add(m); rings.push({ m, t: 0, to });
-  };
+  // clarão curto no ponto do impacto
+  const flash = (pos, color, size) => { emit(pos, 0xffffff, size * 0.7, 0.1, new THREE.Vector3(), size * 2); emit(pos, color, size, 0.16, new THREE.Vector3(), size * 4); };
 
   const blasts = new Map();
   const beams = [0, 1].map((i) => {
     const g = new THREE.Group(); g.visible = false; scene.add(g);
     const tube = (r, color, o) => {
       const geo = new THREE.CylinderGeometry(r, r, 1, 20, 1, true); geo.rotateX(Math.PI / 2); geo.translate(0, 0, 0.5);
-      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial(additive(color, o))); g.add(m); return m;
+      const m = new THREE.Mesh(geo, beamMaterial(color, o)); g.add(m); return m;
     };
     return { g, parts: [tube(0.26, 0xffffff, 0.95), tube(0.55, COLORS[i], 0.6), tube(0.95, COLORS[i], 0.25)], head: sprite(COLORS[i], 3.5, 1), orb: sprite(COLORS[i], 1, 1) };
   });
@@ -54,7 +64,7 @@ export function createFx(scene) {
   const p = new THREE.Vector3(), q = new THREE.Vector3();
 
   return {
-    burst, ring,
+    burst, flash,
     update(world, dt, time) {
       world.fighters.forEach((f, i) => {
         const on = f.state === 'charge' || f.state === 'dash' || (f.state === 'beam' && f.t < BEAM.windup);
@@ -71,7 +81,8 @@ export function createFx(scene) {
         trails[i] += dt;
         if ((f.state === 'dash' || f.state === 'launched') && trails[i] > 0.02) {
           trails[i] = 0;
-          emit(p.set(f.pos.x, f.pos.y + 1, f.pos.z), f.state === 'dash' ? COLORS[i] : 0xc9a080, 1.2, 0.3, new THREE.Vector3(), -2);
+          const dash = f.state === 'dash';
+          emit(p.set(f.pos.x, f.pos.y + (dash ? 1 : 0.8), f.pos.z), dash ? COLORS[i] : 0x4a3626, dash ? 0.8 : 0.9, 0.22, new THREE.Vector3(), -2);
         }
 
         const b = beams[i];
@@ -88,7 +99,7 @@ export function createFx(scene) {
           b.g.position.set(f.pos.x, f.pos.y + 1.2, f.pos.z).addScaledVector(q, 0.7);
           b.g.lookAt(p.copy(b.g.position).add(q));
           const w = fade * (1 + Math.sin(time * 50) * 0.08);
-          b.parts.forEach((m) => m.scale.set(w, w, length));
+          b.parts.forEach((m) => { m.scale.set(w, w, length); m.material.uniforms.time.value = time; m.material.uniforms.len.value = length; });
           b.head.position.copy(b.g.position).addScaledVector(q, length);
           b.head.scale.setScalar(3.5 * fade);
         }
@@ -109,11 +120,6 @@ export function createFx(scene) {
         a.s.material.opacity = Math.max(0, a.life / a.max);
         a.s.scale.setScalar(Math.max(0.01, a.size + a.grow * (a.max - a.life)));
         if (a.life <= 0) { a.s.visible = false; pool.push(a.s); parts.splice(i, 1); }
-      }
-      for (let i = rings.length - 1; i >= 0; i--) {
-        const r = rings[i]; r.t += dt * 3.2;
-        r.m.scale.setScalar(0.2 + r.t * r.to); r.m.material.opacity = 1 - r.t;
-        if (r.t >= 1) { scene.remove(r.m); r.m.geometry.dispose(); r.m.material.dispose(); rings.splice(i, 1); }
       }
     },
   };

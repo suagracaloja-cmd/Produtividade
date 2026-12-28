@@ -1,17 +1,17 @@
 // Regras da luta em 3D, sem nada de desenho (dá para testar no Node).
 export const ARENA = 22;
 export const CEILING = 12;
-export const MIN_GAP = 1.1;
+export const MIN_GAP = 0.8;
 export const MAX_HP = 300;
 
 // Sequência de golpes: o quarto lança o adversário longe.
 export const COMBO = [
-  { start: 0.08, active: 0.07, recover: 0.15, dmg: 8,  stun: 0.40, push: 1.5,  anim: 'jab' },
-  { start: 0.09, active: 0.07, recover: 0.16, dmg: 9,  stun: 0.42, push: 1.5,  anim: 'cross' },
-  { start: 0.12, active: 0.08, recover: 0.18, dmg: 12, stun: 0.50, push: 2.0,  anim: 'kick' },
-  { start: 0.20, active: 0.10, recover: 0.34, dmg: 20, stun: 0.90, push: 17,   anim: 'smash' },
+  { start: 0.12, active: 0.06, recover: 0.17, dmg: 8,  stun: 0.42, push: 1.2, near: 0.92, anim: 'jab' },
+  { start: 0.13, active: 0.06, recover: 0.22, dmg: 9,  stun: 0.46, push: 1.2, near: 0.90, anim: 'cross' },
+  { start: 0.17, active: 0.07, recover: 0.24, dmg: 12, stun: 0.60, push: 1.6, near: 0.84, anim: 'hook' },
+  { start: 0.30, active: 0.08, recover: 0.36, dmg: 20, stun: 0.95, push: 15,  near: 1.05, anim: 'kick' },
 ];
-export const REACH = 1.9;
+export const REACH = 1.5;
 export const BLAST = { cost: 7, dmg: 6, speed: 26, cooldown: 0.22, life: 1.8, radius: 0.85 };
 export const BEAM = { cost: 60, dmg: 75, windup: 0.75, duration: 0.85, radius: 1.3 };
 export const DASH = { cost: 8, speed: 30, time: 0.42 };
@@ -83,8 +83,11 @@ export function control(world, i, input, dt) {
   const mz = flat.z * input.y + side.z * input.x;
   const up = input.up || 0;
   // acelera e freia aos poucos, em vez de ligar e desligar
-  const k = 1 - Math.exp(-dt * 11);
-  f.run.x += (mx * 6 - f.run.x) * k; f.run.y += (up * 6 - f.run.y) * k; f.run.z += (mz * 6 - f.run.z) * k;
+  const k = 1 - Math.exp(-dt * 10);
+  // corre para chegar perto; de perto, anda em guarda
+  const gap = len(sub(foe.pos, f.pos));
+  const pace = input.y > 0.3 ? 2.6 + 2.9 * Math.max(0, Math.min(1, (gap - 1.8) / 1.5)) : 2.3;
+  f.run.x += (mx * pace - f.run.x) * k; f.run.y += (up * 6 - f.run.y) * k; f.run.z += (mz * pace - f.run.z) * k;
   addScaled(f.pos, f.run, dt);
   const moving = mx || mz || up || len(f.run) > 0.6;
   f.state = moving ? 'move' : 'idle';
@@ -105,8 +108,9 @@ function damage(world, attacker, target, dmg, stun, push, dir, kind) {
   a.hits = blocked ? 0 : a.hits + 1;
   const type = b.hp <= 0 ? 'ko' : blocked ? 'block' : 'hit';
   world.events.push({ type, kind, who: attacker, pos: v(b.pos.x, b.pos.y + 1.2, b.pos.z), heavy: launch || kind === 'beam' });
-  if (b.hp <= 0) { set(b, 'ko'); addScaled(b.vel, dir, 8); return; }
+  if (b.hp <= 0) { set(b, 'ko'); addScaled(b.vel, dir, 3); return; }
   if (!blocked) { set(b, launch ? 'launched' : 'hurt'); b.stun = stun; b.hits = 0; }
+  b.struck = { n: (b.struck?.n || 0) + 1, move: kind === 'melee' ? a.combo : -1, power: blocked ? 0.35 : 1 };
 }
 
 function melee(world, i) {
@@ -114,7 +118,7 @@ function melee(world, i) {
   const m = COMBO[f.combo];
   const gap = sub(foe.pos, f.pos), dist = len(gap), dir = norm(gap);
   // antes de acertar, o golpe persegue o adversário próximo
-  if (f.t < m.start && dist < 5 && dist > 1.3) addScaled(f.pos, dir, Math.min(dist - 1.3, 16 / 60));
+  if (f.t < m.start && dist < 4 && dist > m.near) addScaled(f.pos, dir, Math.min(dist - m.near, 16 / 60));
   if (!f.hit && f.t >= m.start && f.t <= m.start + m.active && dist <= REACH && foe.state !== 'ko') {
     f.hit = true;
     // defesa apertada na hora certa: some e aparece nas costas
@@ -222,7 +226,7 @@ export function createAI(random = Math.random) {
       const r = random(), skill = level * 0.12;
       const danger = (foe.state === 'attack' && dist < 3) || foe.state === 'beam' || world.blasts.some((b) => b.owner !== i);
       if (foe.state === 'beam' && r < 0.25 + skill) plan = { dash: true, x: random() < 0.5 ? 1 : -1, y: 0 };
-      else if (danger && r < 0.2 + skill) plan = { guard: true, guardPressed: true };
+      else if (danger && r < 0.2 + skill) plan = { guard: true, guardPressed: level > 2 && random() < 0.25 }; // sumir é raro
       else if (me.ki >= BEAM.cost && dist > 6 && r < 0.4 + skill) plan = { special: true };
       else if (dist > 9) plan = r < 0.35 ? { charge: true } : r < 0.6 ? { blast: true } : { dash: true };
       else if (dist > REACH) plan = r < 0.55 ? { y: 1 } : r < 0.7 ? { dash: true } : r < 0.82 ? { blast: true } : { x: r < 0.91 ? 1 : -1 };

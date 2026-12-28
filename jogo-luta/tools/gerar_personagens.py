@@ -19,19 +19,22 @@ rig = json.load(open(D + 'rigs/standard/rig.game_engine.json'))
 rig = rig.get('bones', rig)
 WEIGHTS = json.load(open(D + 'rigs/standard/weights.game_engine.json'))['weights']
 
-BONES = ['hips', 'torso', 'neck', 'head', 'shL', 'elL', 'shR', 'elR', 'hipL', 'knL', 'hipR', 'knR']
-PARENT = [-1, 0, 1, 2, 1, 4, 1, 6, 0, 8, 0, 10]
+BONES = ['hips', 'torso', 'chest', 'neck', 'head', 'shL', 'elL', 'haL', 'shR', 'elR', 'haR', 'hipL', 'knL', 'ftL', 'hipR', 'knR', 'ftR']
+PARENT = [-1, 0, 1, 2, 3, 2, 5, 6, 2, 8, 9, 0, 11, 12, 0, 14, 15]
 
 def bone_of(name):
     s = 'L' if name.endswith('_l') else 'R'
     if name in ('Root', 'pelvis'): return 'hips'
-    if name.startswith(('spine', 'clavicle')): return 'torso'
+    if name == 'spine_01': return 'torso'
+    if name.startswith(('spine', 'clavicle')): return 'chest'
     if name.startswith('neck'): return 'neck'
     if name == 'head': return 'head'
     if name.startswith('upperarm'): return 'sh' + s
     if name.startswith('thigh'): return 'hip' + s
-    if name.startswith(('calf', 'foot', 'ball')): return 'kn' + s
-    return 'el' + s
+    if name.startswith('calf'): return 'kn' + s
+    if name.startswith(('foot', 'ball')): return 'ft' + s
+    if name.startswith('lowerarm'): return 'el' + s
+    return 'ha' + s
 
 def lin(h):
     return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
@@ -115,24 +118,27 @@ class Body:
             R2 = align(wr2 - el2, np.array([sx * 0.03, -1, 0]))
             P = turn(P, fore, el2, R2)
             head['lowerarm_' + s] = el2
+            head['hand_' + s] = (wr2 - el2) @ R2.T + el2
             leg = [f'thigh_{s}', f'calf_{s}', f'foot_{s}', f'ball_{s}']
             hp, kn, an = head['thigh_' + s], head['calf_' + s], head['foot_' + s]
             R3 = align(kn - hp, np.array([sx * 0.03, -1, 0]))
             P = turn(P, leg, hp, R3)
             kn2, an2 = (kn - hp) @ R3.T + hp, (an - hp) @ R3.T + hp
-            P = turn(P, leg[1:3], kn2, align(an2 - kn2, np.array([0, -1, 0])))
+            R4 = align(an2 - kn2, np.array([0, -1, 0]))
+            P = turn(P, leg[1:], kn2, R4)
             head['calf_' + s] = kn2
+            head['foot_' + s] = (an2 - kn2) @ R4.T + kn2
         body = sorted({i for f in FACES['body'] for i in f})
         floor = P[body, 1].min()
         scale = 1.8 / (P[body, 1].max() - floor)
         self.tf = lambda p: (p - np.array([0, floor, 0])) * scale
         self.V = self.tf(P)
         self.scale = scale
-        src = {'hips': 'pelvis', 'torso': 'spine_01', 'neck': 'neck_01', 'head': 'head',
-               'shL': 'upperarm_l', 'elL': 'lowerarm_l', 'shR': 'upperarm_r', 'elR': 'lowerarm_r',
+        src = {'hips': 'pelvis', 'torso': 'spine_01', 'chest': 'spine_02', 'neck': 'neck_01', 'head': 'head',
+               'shL': 'upperarm_l', 'elL': 'lowerarm_l', 'haL': 'hand_l', 'haR': 'hand_r', 'ftL': 'foot_l', 'ftR': 'foot_r', 'shR': 'upperarm_r', 'elR': 'lowerarm_r',
                'hipL': 'thigh_l', 'knL': 'calf_l', 'hipR': 'thigh_r', 'knR': 'calf_r'}
         self.joints = np.array([self.tf(head[src[b]]) for b in BONES])
-        self.joints[0, 1] = (self.joints[8, 1] + self.joints[10, 1]) / 2 + 0.03
+        self.joints[0, 1] = (self.joint_pos('hipL')[1] + self.joint_pos('hipR')[1]) / 2 + 0.03
         S = np.zeros((n, len(BONES)))
         for k, w in W.items(): S[:, BONES.index(bone_of(k))] += w
         # vértices de apoio (saia, roupa) copiam o peso do vértice do corpo mais próximo
@@ -328,11 +334,17 @@ def make(shape, kind):
     knee = J('knL')[1]
     arm = lambda p: np.abs(p[:, 0]) - abs(J('shL')[0])
     elbow_y = J('elL')[1]
-    arm_w = b.S[:, [BONES.index(n) for n in ('elL', 'elR')]].sum(1)
+    arm_w = b.S[:, [BONES.index(n) for n in ('elL', 'elR', 'haL', 'haR')]].sum(1)
     trunk = [f for f in body if knee < V[f, 1].mean() < neck_y + 0.09 and arm_w[f].mean() < 0.97]
 
     def skirt(color, hem, offset):
-        s = Piece.shell(b, FACES['helper-skirt'], color, offset)
+        s = Piece.shell(b, FACES['helper-skirt'], color, offset).split()
+        # pregas: rasas na cintura e fundas na barra
+        c = np.array([0, 0, J('hips')[2]]); d = (s.pos - c) * [1, 0, 1]
+        deep = np.clip((hipy - s.pos[:, 1]) / (hipy - hem), 0, 1)[:, None]
+        wave = np.sin(np.arctan2(d[:, 0], d[:, 2]) * 22 + s.pos[:, 1] * 3)[:, None]
+        s.pos = s.pos + unit(d) * wave * 0.011 * deep
+        s.col = s.col * (1 + 0.28 * wave * (0.25 + 0.75 * deep))
         return s.clip(lambda p: p[:, 1] - hem)
 
     if kind == 'caesar':
@@ -370,11 +382,11 @@ def make(shape, kind):
         chest = V[sorted({i for f in trunk for i in f})]
         near = chest[(np.abs(chest[:, 0] - 0.11) < 0.03) & (np.abs(chest[:, 1] - (sh[1] - 0.07)) < 0.03)]
         spot = np.array([0.11, sh[1] - 0.07, near[:, 2].max() + 0.04])
-        pieces['metal'].append(ellipsoid(spot, np.array([0.036, 0.036, 0.012]), gold, 'torso', nu=20, nv=10))
-        pieces['metal'].append(ellipsoid(spot + [0, 0, 0.008], np.array([0.02, 0.02, 0.012]), lin('ffd978'), 'torso'))
+        pieces['metal'].append(ellipsoid(spot, np.array([0.036, 0.036, 0.012]), gold, 'chest', nu=20, nv=10))
+        pieces['metal'].append(ellipsoid(spot + [0, 0, 0.008], np.array([0.02, 0.02, 0.012]), lin('ffd978'), 'chest'))
         for k in range(14):
             t = 2 * math.pi * k / 14
-            pieces['metal'].append(ellipsoid(spot + [0.031 * math.cos(t), 0.031 * math.sin(t), 0.012], np.array([0.005] * 3), lin('ffe39a'), 'torso', nu=6, nv=4))
+            pieces['metal'].append(ellipsoid(spot + [0.031 * math.cos(t), 0.031 * math.sin(t), 0.012], np.array([0.005] * 3), lin('ffe39a'), 'chest', nu=6, nv=4))
     else:
         pieces['cloth'].append(skirt(lin('6b3d22'), knee + 0.09, 0.016))
         pieces['cloth'].append(Piece.shell(b, trunk, lin('22456e'), 0.012).clip(lambda p: np.minimum(hipy + 0.02 - p[:, 1], p[:, 1] - hipy + 0.16)))

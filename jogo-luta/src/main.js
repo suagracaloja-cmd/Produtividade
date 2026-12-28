@@ -47,7 +47,7 @@ function setPlace(next) {
 const resize = () => {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
-  camera.fov = camera.aspect < 1 ? 66 : 42;
+  camera.fov = lens = camera.aspect < 1 ? 66 : 42;
   camera.updateProjectionMatrix();
 };
 addEventListener('resize', resize); resize();
@@ -60,7 +60,7 @@ function setView(next) {
   view = next;
   try { localStorage.setItem('camera', view); } catch {}
   for (const b of document.querySelectorAll('[data-view]')) b.classList.toggle('sel', b.dataset.view === view);
-  $('camera').textContent = view === 'lado' ? 'CÂMERA: LADO' : 'CÂMERA: COSTAS';
+  $('camera').textContent = view === 'lado' ? 'CÂM. LADO' : 'CÂM. COSTAS';
 }
 for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click', () => setView(b.dataset.view));
 $('camera').addEventListener('click', () => setView(view === 'lado' ? 'costas' : 'lado'));
@@ -71,15 +71,19 @@ function steer(input) {
   const [a, b] = world.fighters;
   const rise = input.up || Math.max(-1, Math.min(1, (b.pos.y - a.pos.y) * 1.5));
   const out = { ...input, up: Math.abs(rise) < 0.15 ? 0 : rise };
-  if (view === 'lado') { out.x = -input.y; out.y = input.x; }
+  if (view === 'lado') {
+    // o analógico segue a tela, mesmo quando os dois trocam de lado
+    const side = (b.pos.x - a.pos.x) * heading.x + (b.pos.z - a.pos.z) * heading.z >= 0 ? 1 : -1;
+    out.x = -input.y * side; out.y = input.x * side;
+  }
   return out;
 }
-const before = [];
+const before = [], heading = new THREE.Vector3(0, 0, 1);
 let world, ai, level = 1, running = false, paused = false, over = 0, shake = 0, freeze = 0, time = 0, textT = 0;
 
 function reset() {
   world = createWorld(createFighter(0, -arena.start), createFighter(0, arena.start), arena.radius);
-  ai = createAI(); over = 0; freeze = 0; shake = 0; before.length = 0;
+  heading.set(0, 0, 1); ai = createAI(); over = 0; freeze = 0; shake = 0; before.length = 0;
 }
 reset();
 for (const b of document.querySelectorAll('[data-place]')) b.addEventListener('click', () => {
@@ -107,38 +111,39 @@ const v3 = (p, dy = 0) => new THREE.Vector3(p.x, p.y + dy, p.z);
 function handle(e) {
   if (e.type === 'hit' || e.type === 'block' || e.type === 'ko') {
     const pos = v3(e.pos), blocked = e.type === 'block';
-    fx.burst(pos, blocked ? 0x9fd8ff : 0xffd27a, e.heavy ? 22 : 8, e.heavy ? 11 : 6, e.heavy ? 0.55 : 0.3);
-    fx.ring(pos, blocked ? 0x9fd8ff : 0xffffff, e.heavy ? 3.2 : 1);
     const small = e.kind === 'blast';
+    // o clarão sai do punho ou do pé que acertou
+    if (e.kind === 'melee') models[e.who].joints[['haL', 'haR', 'haL', 'ftR'][world.fighters[e.who].combo]].getWorldPosition(pos);
+    fx.flash(pos, blocked ? 0x9fd8ff : 0xffe2b0, e.heavy ? 0.75 : small ? 0.35 : 0.4);
+    fx.burst(pos, blocked ? 0x9fd8ff : 0xffc46a, e.heavy ? 26 : 10, e.heavy ? 11 : 7, e.heavy ? 0.16 : 0.1);
     play(e.type === 'ko' ? 'ko' : blocked ? 'block' : e.heavy ? 'heavy' : 'hit');
     shake = Math.max(shake, e.heavy ? 0.4 : small ? 0.05 : 0.12);
     freeze = e.type === 'ko' ? 0.25 : e.heavy ? 0.11 : small ? 0 : 0.045;
-    if (e.type === 'ko') { over = 0.001; say('NOCAUTE', 2.5); }
+    if (e.type === 'ko') { over = 0.001; world.fighters[e.who].won = true; say('NOCAUTE', 2.5); }
   } else if (e.type === 'vanish') {
-    for (const p of [e.from, e.to]) fx.ring(v3(p, 1), COLORS[e.who], 1.6);
+    for (const p of [e.from, e.to]) fx.flash(v3(p, 1), COLORS[e.who], 2.2);
     play('vanish'); if (e.who === 0) say('ESQUIVA!', 0.7);
   } else {
     play(e.type);
     if (e.type === 'windup') say(e.who === 0 ? 'JUÍZO DO IMPÉRIO' : 'FÚRIA DA ARENA', 1);
     if (e.type === 'beam') shake = 0.35;
-    if (e.type === 'dash') fx.ring(v3(world.fighters[e.who].pos, 1), COLORS[e.who], 1.4);
   }
 }
 
 const eye = new THREE.Vector3(0, 4, -12), look = new THREE.Vector3(), wantEye = new THREE.Vector3(), wantLook = new THREE.Vector3();
-let heading = new THREE.Vector3(0, 0, 1);
 function moveCamera(dt) {
   const [a, b] = world.fighters;
   const flat = new THREE.Vector3(b.pos.x - a.pos.x, 0, b.pos.z - a.pos.z);
+  if (view === 'lado' && flat.dot(heading) < 0) flat.negate(); // trocar de lado não gira a câmera
   if (flat.lengthSq() > 0.4) heading.lerp(flat.normalize(), 1 - Math.exp(-dt * (view === 'lado' ? 6 : 3))).normalize();
   const right = new THREE.Vector3(-heading.z, 0, heading.x);
   const portrait = camera.aspect < 1;
   if (view === 'lado') {
-    // os dois sempre enquadrados; o jogador fica à esquerda
+    // os dois sempre enquadrados
     const mid = v3(a.pos).add(v3(b.pos)).multiplyScalar(0.5);
     const sep = v3(a.pos).distanceTo(v3(b.pos));
-    const half = Math.tan((camera.fov * Math.PI) / 360) * camera.aspect;
-    const dist = Math.max(portrait ? 4.8 : 4.0, (sep * 1.25 + 2.2) / (2 * half));
+    const half = Math.tan((lens * Math.PI) / 360) * camera.aspect;
+    const dist = Math.max(portrait ? 4.4 : 3.5, (sep * (portrait ? 1.3 : 1.65) + 2.2) / (2 * half));
     wantEye.copy(mid).addScaledVector(right, dist);
     wantEye.y = mid.y + 1.15 + dist * 0.06;
     wantLook.copy(mid); wantLook.y += portrait ? 0.7 : 0.95;
@@ -155,8 +160,21 @@ function moveCamera(dt) {
   }
   const out = Math.hypot(wantEye.x, wantEye.z) / arena.camera;
   if (out > 1) { wantEye.x /= out; wantEye.z /= out; }
-  const k = 1 - Math.exp(-dt * 7);
+  // abre rápido quando alguém é arremessado e fecha devagar
+  const opening = view === 'lado' && running && wantEye.distanceTo(wantLook) > eye.distanceTo(look) + 0.3;
+  const k = 1 - Math.exp(-dt * (opening ? 15 : 7));
   eye.lerp(wantEye, k); look.lerp(wantLook, k);
+  // se ainda assim alguém ficaria de fora, abre a lente na hora
+  let fov = lens;
+  if (view === 'lado' && running) {
+    const ahead = look.clone().sub(eye).normalize(), side = new THREE.Vector3(-ahead.z, 0, ahead.x).normalize();
+    for (const f of [a, b]) {
+      const d = v3(f.pos, 1).sub(eye), need = (Math.abs(d.dot(side)) + 0.9) * (portrait ? 1 : 1.3) / Math.max(1, d.dot(ahead)) / camera.aspect;
+      fov = Math.max(fov, Math.min(75, (Math.atan(need) * 360) / Math.PI));
+    }
+  }
+  const next = fov > camera.fov ? fov : camera.fov + (fov - camera.fov) * (1 - Math.exp(-dt * 4));
+  if (Math.abs(next - camera.fov) > 0.01) { camera.fov = next; camera.updateProjectionMatrix(); }
   camera.position.copy(eye);
   camera.position.x += (Math.random() - 0.5) * shake * 0.5; camera.position.y += (Math.random() - 0.5) * shake * 0.5;
   camera.lookAt(look);
@@ -176,16 +194,34 @@ function hud() {
   put('special', 'r', world.fighters[0].ki >= BEAM.cost, (v) => document.querySelector('[data-btn=special]').classList.toggle('ready', v));
 }
 
+let lens = 45; // abertura normal da câmera
 const STEP = 1 / 60;
+// Memória de botões: um toque um pouco adiantado vale assim que o lutador puder agir.
+const memory = { melee: 0, dash: 0, special: 0, guardPressed: 0 };
+function remember(input) {
+  const f = world.fighters[0];
+  for (const k of Object.keys(memory)) {
+    memory[k] = input[k] ? 0.25 : Math.max(0, memory[k] - STEP);
+    if (k !== 'guardPressed') input[k] = memory[k] > 0;
+  }
+  if (input.meleeHeld && f.state === 'attack') input.melee = true;
+  return input;
+}
+function forget(f) {
+  if (f.state === 'attack' && (f.t === 0 || f.queued)) memory.melee = 0;
+  if (f.state === 'dash' && f.t === 0) memory.dash = 0;
+  if (f.state === 'beam' && f.t === 0) memory.special = 0;
+}
 let last = performance.now(), acc = 0, slow = 0, frames = 0;
 function tick() {
   if (running) {
-    const input = readInput();
-    if (freeze > 0) { freeze -= STEP; return; }
+    if (freeze > 0) { freeze -= STEP; return; } // os toques ficam guardados até o próximo passo
+    const input = remember(readInput());
     // fim de luta em câmera lenta
     const dt = over && over < 1.2 ? STEP * 0.35 : STEP;
     control(world, 0, over ? { x: 0, y: 0 } : steer(input), dt);
     control(world, 1, over ? { x: 0, y: 0 } : ai(world, 1, dt, level), dt);
+    forget(world.fighters[0]);
     step(world, dt);
     world.events.splice(0).forEach(handle);
     if (over && (over += STEP) > 3) {
