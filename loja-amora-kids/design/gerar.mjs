@@ -49,7 +49,7 @@ const peca = (tipo, cor) => svg('0 0 200 210', PECAS[tipo](cor), 'peca');
 const V = (t = '') => `<span class="vazio">R$ __,__</span>${t}`;
 const cartao = (tipo, cor, fundo, nome, tam) => `<a class="cartao" href="produto.html">
   <div class="foto" style="--f:${fundo}">${peca(tipo, cor)}<span class="exemplo">Exemplo</span></div>
-  <h3>${nome}</h3><p class="tam">${tam}</p><p class="preco">${V()}</p><p class="pix">__% off no Pix</p></a>`;
+  <h3>${nome}</h3><p class="tam">${tam}</p><p class="preco">${V()}</p></a>`;
 
 const topo = `<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="cab"><button class="bt-ico" aria-label="Abrir menu">${iMenu}</button>
@@ -82,7 +82,6 @@ const home = `${topo}<main id="conteudo">
 </div></section>
 
 <ul class="vantagens">
-  ${vant(ico('<path d="M12 3l9 9-9 9-9-9z"/><path d="M9 12l2 2 4-4"/>'), '#99D8D0', 'Desconto no Pix', '__% de desconto')}
   ${vant(iTroca, '#FCDD46', '7 dias', 'para se arrepender')}
   ${vant(iZap, '#FDBD7B', 'WhatsApp', 'para tirar dúvidas')}
 </ul>
@@ -133,7 +132,7 @@ const produto = `${topo}<main id="conteudo" class="produto">
 <section class="info">
   <h1>Vestido florido</h1>
   <p class="preco grande">${V()}</p>
-  <p class="pix">__% de desconto no Pix, ou em até __x no cartão</p>
+  <p class="parcela">Em até __x no cartão</p>
   <fieldset><legend>Cor: lilás</legend><div class="cores">${[['#C380F1','Lilás'],['#FE9EDB','Rosa'],['#99D8D0','Verde água'],['#FDBD7B','Laranja']].map(([c, n], i) => `<label><input type="radio" name="cor"${i ? '' : ' checked'}><span style="--c:${c}"></span><em>${n}</em></label>`).join('')}</div></fieldset>
   <fieldset><legend>Tamanho (idade)</legend><div class="tamanhos">${[['2',''],['3',''],['4','ultimas'],['6',''],['8','esgotado']].map(([t, e]) => `<label class="${e}"><input type="radio" name="t"${t === '4' ? ' checked' : ''}${e === 'esgotado' ? ' disabled' : ''}><span>${t}</span></label>`).join('')}</div>
     <p class="estoque">Tamanho 4: restam __ peças. Tamanho 8: esgotado.</p><a class="link" href="#medidas">Ver tabela de medidas</a></fieldset>
@@ -190,7 +189,7 @@ a{color:inherit;text-decoration:none}ul{list-style:none}
 .foto .peca{width:82%}
 .exemplo{position:absolute;top:8px;left:8px;background:#fff;border:1.500px solid var(--roxo);border-radius:99px;font-size:12px;font-weight:800;padding:0 9px}
 .cartao h3{font-size:17px;margin:9px 5px 0}.cartao p{margin:2px 5px 0;font-size:14px}.cartao .preco{font-size:19px}
-.pix{font-weight:600}
+.parcela{font-weight:600}
 .selo{position:absolute;top:-22px;right:10px;width:74px;height:74px;border-radius:50%;background:var(--amarelo);display:grid;place-items:center;outline:2px dashed var(--roxo);outline-offset:-7px;rotate:10deg;font-size:16px}
 .d-coroa{display:block;width:46px;margin:0 auto 4px;rotate:-6deg}
 .d-traco{display:block;width:150px;height:28px;margin:4px auto}
@@ -269,7 +268,7 @@ details{border-top:2px dashed var(--borda);padding:14px 0;margin-top:8px}summary
 
  .banner-in{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:end;text-align:left;padding:30px 24px 0}
  .chamada{align-self:center;margin-bottom:30px;padding:26px 36px 34px}.chamada h1{font-size:54px}.d-coroa,.d-traco{margin-left:0}.botoes{justify-content:flex-start}.chamada p{margin-left:0}
- .vantagens{grid-template-columns:repeat(3,1fr)}.cats{grid-template-columns:repeat(4,1fr)}
+ .vantagens{grid-template-columns:repeat(2,1fr);justify-items:center}.cats{grid-template-columns:repeat(4,1fr)}
  .promos{grid-template-columns:1fr 1fr}.promo{flex-direction:row;align-items:center;text-align:left}.promo>div{flex:1}
  .faixa-in{grid-template-columns:1fr 1fr;align-items:center;text-align:left}.faixa .pilha .peca{max-width:170px}
  .cols{grid-template-columns:1.4fr 1fr 1fr 1fr}.sobre{grid-column:auto}

@@ -32,7 +32,7 @@ a{color:inherit;text-decoration:none}ul{list-style:none}
 .foto .peca{width:82%}
 .exemplo{position:absolute;top:8px;left:8px;background:#fff;border:1.500px solid var(--roxo);border-radius:99px;font-size:12px;font-weight:800;padding:0 9px}
 .cartao h3{font-size:17px;margin:9px 5px 0}.cartao p{margin:2px 5px 0;font-size:14px}.cartao .preco{font-size:19px}
-.pix{font-weight:600}
+.parcela{font-weight:600}
 .selo{position:absolute;top:-22px;right:10px;width:74px;height:74px;border-radius:50%;background:var(--amarelo);display:grid;place-items:center;outline:2px dashed var(--roxo);outline-offset:-7px;rotate:10deg;font-size:16px}
 .d-coroa{display:block;width:46px;margin:0 auto 4px;rotate:-6deg}
 .d-traco{display:block;width:150px;height:28px;margin:4px auto}
@@ -111,7 +111,7 @@ details{border-top:2px dashed var(--borda);padding:14px 0;margin-top:8px}summary
 
  .banner-in{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:end;text-align:left;padding:30px 24px 0}
  .chamada{align-self:center;margin-bottom:30px;padding:26px 36px 34px}.chamada h1{font-size:54px}.d-coroa,.d-traco{margin-left:0}.botoes{justify-content:flex-start}.chamada p{margin-left:0}
- .vantagens{grid-template-columns:repeat(3,1fr)}.cats{grid-template-columns:repeat(4,1fr)}
+ .vantagens{grid-template-columns:repeat(2,1fr);justify-items:center}.cats{grid-template-columns:repeat(4,1fr)}
  .promos{grid-template-columns:1fr 1fr}.promo{flex-direction:row;align-items:center;text-align:left}.promo>div{flex:1}
  .faixa-in{grid-template-columns:1fr 1fr;align-items:center;text-align:left}.faixa .pilha .peca{max-width:170px}
  .cols{grid-template-columns:1.4fr 1fr 1fr 1fr}.sobre{grid-column:auto}
@@ -138,7 +138,6 @@ details{border-top:2px dashed var(--borda);padding:14px 0;margin-top:8px}summary
 </div></section>
 
 <ul class="vantagens">
-  <li><span style="--c:#99D8D0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 3l9 9-9 9-9-9z"/><path d="M9 12l2 2 4-4"/></g></svg></span><div><b>Desconto no Pix</b><p>__% de desconto</p></div></li>
   <li><span style="--c:#FCDD46"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 8h13l-3-3M20 16H7l3 3"/></g></svg></span><div><b>7 dias</b><p>para se arrepender</p></div></li>
   <li><span style="--c:#FDBD7B"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 20l1.300-4A8.500 8.500 0 1 1 8.500 19z"/><path d="M9 8.500c0 4 2.500 6.500 6.500 6.500l1-1.800-2.200-1-1 1c-1.200-.5-2.200-1.500-2.700-2.700l1-1-1-2.200z"/></g></svg></span><div><b>WhatsApp</b><p>para tirar dúvidas</p></div></li>
 </ul>
@@ -160,28 +159,28 @@ details{border-top:2px dashed var(--borda);padding:14px 0;margin-top:8px}summary
   <div class="grade">
     <a class="cartao" href="produto.html">
   <div class="foto" style="--f:#FCE2EF"><svg class="peca" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><path d="M76 40q24 16 48 0l24 12-10 26-14-6-2 22 38 78q-60 22-120 0l38-78-2-22-14 6-10-26z" fill="#C380F1" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M78 94h44" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round" fill="none"/><g transform="translate(75 142)"><g fill="#fff"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g><g transform="translate(112 125)"><g fill="#FE9EDB"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g><g transform="translate(135 160)"><g fill="#fff"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g><g transform="translate(98 166)"><g fill="#99D8D0"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g></svg><span class="exemplo">Exemplo</span></div>
-  <h3>Vestido florido</h3><p class="tam">2 ao 8</p><p class="preco"><span class="vazio">R$ __,__</span></p><p class="pix">__% off no Pix</p></a>
+  <h3>Vestido florido</h3><p class="tam">2 ao 8</p><p class="preco"><span class="vazio">R$ __,__</span></p></a>
     <a class="cartao" href="produto.html">
   <div class="foto" style="--f:#FDE7F4"><svg class="peca" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><path d="M68 30q32 18 64 0l34 20-12 30-18-8v42H64V72l-18 8-12-30z" fill="#99D8D0" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M66 120h68l8 66h-32l-10-46-10 46H58z" fill="#99D8D0" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><g transform="translate(82 70)"><g fill="#fff"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g><g transform="translate(116 92)"><g fill="#FCDD46"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g><g transform="translate(76 160)"><g fill="#fff"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g><g transform="translate(126 168)"><g fill="#fff"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g></svg><span class="exemplo">Exemplo</span></div>
-  <h3>Pijama de algodão</h3><p class="tam">1 ao 10</p><p class="preco"><span class="vazio">R$ __,__</span></p><p class="pix">__% off no Pix</p></a>
+  <h3>Pijama de algodão</h3><p class="tam">1 ao 10</p><p class="preco"><span class="vazio">R$ __,__</span></p></a>
     <a class="cartao" href="produto.html">
   <div class="foto" style="--f:#FDE7F4"><svg class="peca" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><path d="M70 32q30 18 60 0l32 18-12 28-16-7v43H66V71l-16 7-12-28z" fill="#FE9EDB" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M66 122h68l10 50h-34l-10-22-10 22H56z" fill="#FDBD7B" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M100 98c-10-7-15-12-12-18 3-5 9-4 12 1 3-5 9-6 12-1 3 6-2 11-12 18z" fill="#fff" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/></svg><span class="exemplo">Exemplo</span></div>
-  <h3>Conjunto coração</h3><p class="tam">4 ao 12</p><p class="preco"><span class="vazio">R$ __,__</span></p><p class="pix">__% off no Pix</p></a>
+  <h3>Conjunto coração</h3><p class="tam">4 ao 12</p><p class="preco"><span class="vazio">R$ __,__</span></p></a>
     <a class="cartao" href="produto.html">
   <div class="foto" style="--f:#FCE2EF"><svg class="peca" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><path d="M74 44q26-34 52 0l28 16 22 86-24 7-16-62v66H64V91l-16 62-24-7 22-86z" fill="#FDBD7B" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M74 44q26 34 52 0M80 124h40l8 24H72zM90 66v22M110 66v22" fill="none" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M64 157h72v14H64z" fill="#FDBD7B" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/></svg><span class="exemplo">Exemplo</span></div>
-  <h3>Moletom com capuz</h3><p class="tam">6 ao 16</p><p class="preco"><span class="vazio">R$ __,__</span></p><p class="pix">__% off no Pix</p></a>
+  <h3>Moletom com capuz</h3><p class="tam">6 ao 16</p><p class="preco"><span class="vazio">R$ __,__</span></p></a>
     <a class="cartao" href="produto.html">
   <div class="foto" style="--f:#FDE7F4"><svg class="peca" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><path d="M72 44q28 20 56 0l32 18-12 28-16-8v48q-4 34-22 40H90q-18-6-22-40V82l-16 8-12-28z" fill="#fff" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><circle cx="92" cy="160" r="3" fill="#4B2466"/><circle cx="108" cy="160" r="3" fill="#4B2466"/><g transform="translate(100 100)"><g fill="#FE9EDB"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g></svg><span class="exemplo">Exemplo</span></div>
-  <h3>Body manga curta</h3><p class="tam">RN ao G</p><p class="preco"><span class="vazio">R$ __,__</span></p><p class="pix">__% off no Pix</p></a>
+  <h3>Body manga curta</h3><p class="tam">RN ao G</p><p class="preco"><span class="vazio">R$ __,__</span></p></a>
     <a class="cartao" href="produto.html">
   <div class="foto" style="--f:#FCE2EF"><svg class="peca" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><path d="M76 40q24 16 48 0l24 12-10 26-14-6-2 22 38 78q-60 22-120 0l38-78-2-22-14 6-10-26z" fill="#FE9EDB" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M78 94h44" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round" fill="none"/><g transform="translate(75 142)"><g fill="#fff"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g><g transform="translate(112 125)"><g fill="#FE9EDB"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g><g transform="translate(135 160)"><g fill="#fff"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g><g transform="translate(98 166)"><g fill="#99D8D0"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g></svg><span class="exemplo">Exemplo</span></div>
-  <h3>Vestido de festa</h3><p class="tam">4 ao 10</p><p class="preco"><span class="vazio">R$ __,__</span></p><p class="pix">__% off no Pix</p></a>
+  <h3>Vestido de festa</h3><p class="tam">4 ao 10</p><p class="preco"><span class="vazio">R$ __,__</span></p></a>
     <a class="cartao" href="produto.html">
   <div class="foto" style="--f:#FCE2EF"><svg class="peca" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><path d="M70 32q30 18 60 0l32 18-12 28-16-7v43H66V71l-16 7-12-28z" fill="#99D8D0" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M66 122h68l10 50h-34l-10-22-10 22H56z" fill="#FDBD7B" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M100 98c-10-7-15-12-12-18 3-5 9-4 12 1 3-5 9-6 12-1 3 6-2 11-12 18z" fill="#fff" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/></svg><span class="exemplo">Exemplo</span></div>
-  <h3>Conjunto verão</h3><p class="tam">1 ao 6</p><p class="preco"><span class="vazio">R$ __,__</span></p><p class="pix">__% off no Pix</p></a>
+  <h3>Conjunto verão</h3><p class="tam">1 ao 6</p><p class="preco"><span class="vazio">R$ __,__</span></p></a>
     <a class="cartao" href="produto.html">
   <div class="foto" style="--f:#FDE7F4"><svg class="peca" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><path d="M74 44q26-34 52 0l28 16 22 86-24 7-16-62v66H64V91l-16 62-24-7 22-86z" fill="#C380F1" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M74 44q26 34 52 0M80 124h40l8 24H72zM90 66v22M110 66v22" fill="none" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M64 157h72v14H64z" fill="#C380F1" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/></svg><span class="exemplo">Exemplo</span></div>
-  <h3>Moletom lilás</h3><p class="tam">2 ao 12</p><p class="preco"><span class="vazio">R$ __,__</span></p><p class="pix">__% off no Pix</p></a>
+  <h3>Moletom lilás</h3><p class="tam">2 ao 12</p><p class="preco"><span class="vazio">R$ __,__</span></p></a>
   </div></section>
 
 <section class="faixa"><div class="faixa-in"><span class="selo">Oferta</span>

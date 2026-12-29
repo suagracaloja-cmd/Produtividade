@@ -32,7 +32,7 @@ a{color:inherit;text-decoration:none}ul{list-style:none}
 .foto .peca{width:82%}
 .exemplo{position:absolute;top:8px;left:8px;background:#fff;border:1.500px solid var(--roxo);border-radius:99px;font-size:12px;font-weight:800;padding:0 9px}
 .cartao h3{font-size:17px;margin:9px 5px 0}.cartao p{margin:2px 5px 0;font-size:14px}.cartao .preco{font-size:19px}
-.pix{font-weight:600}
+.parcela{font-weight:600}
 .selo{position:absolute;top:-22px;right:10px;width:74px;height:74px;border-radius:50%;background:var(--amarelo);display:grid;place-items:center;outline:2px dashed var(--roxo);outline-offset:-7px;rotate:10deg;font-size:16px}
 .d-coroa{display:block;width:46px;margin:0 auto 4px;rotate:-6deg}
 .d-traco{display:block;width:150px;height:28px;margin:4px auto}
@@ -111,7 +111,7 @@ details{border-top:2px dashed var(--borda);padding:14px 0;margin-top:8px}summary
 
  .banner-in{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:end;text-align:left;padding:30px 24px 0}
  .chamada{align-self:center;margin-bottom:30px;padding:26px 36px 34px}.chamada h1{font-size:54px}.d-coroa,.d-traco{margin-left:0}.botoes{justify-content:flex-start}.chamada p{margin-left:0}
- .vantagens{grid-template-columns:repeat(3,1fr)}.cats{grid-template-columns:repeat(4,1fr)}
+ .vantagens{grid-template-columns:repeat(2,1fr);justify-items:center}.cats{grid-template-columns:repeat(4,1fr)}
  .promos{grid-template-columns:1fr 1fr}.promo{flex-direction:row;align-items:center;text-align:left}.promo>div{flex:1}
  .faixa-in{grid-template-columns:1fr 1fr;align-items:center;text-align:left}.faixa .pilha .peca{max-width:170px}
  .cols{grid-template-columns:1.4fr 1fr 1fr 1fr}.sobre{grid-column:auto}
@@ -133,7 +133,7 @@ details{border-top:2px dashed var(--borda);padding:14px 0;margin-top:8px}summary
 <section class="info">
   <h1>Vestido florido</h1>
   <p class="preco grande"><span class="vazio">R$ __,__</span></p>
-  <p class="pix">__% de desconto no Pix, ou em até __x no cartão</p>
+  <p class="parcela">Em até __x no cartão</p>
   <fieldset><legend>Cor: lilás</legend><div class="cores"><label><input type="radio" name="cor" checked><span style="--c:#C380F1"></span><em>Lilás</em></label><label><input type="radio" name="cor"><span style="--c:#FE9EDB"></span><em>Rosa</em></label><label><input type="radio" name="cor"><span style="--c:#99D8D0"></span><em>Verde água</em></label><label><input type="radio" name="cor"><span style="--c:#FDBD7B"></span><em>Laranja</em></label></div></fieldset>
   <fieldset><legend>Tamanho (idade)</legend><div class="tamanhos"><label class=""><input type="radio" name="t"><span>2</span></label><label class=""><input type="radio" name="t"><span>3</span></label><label class="ultimas"><input type="radio" name="t" checked><span>4</span></label><label class=""><input type="radio" name="t"><span>6</span></label><label class="esgotado"><input type="radio" name="t" disabled><span>8</span></label></div>
     <p class="estoque">Tamanho 4: restam __ peças. Tamanho 8: esgotado.</p><a class="link" href="#medidas">Ver tabela de medidas</a></fieldset>
@@ -156,14 +156,14 @@ details{border-top:2px dashed var(--borda);padding:14px 0;margin-top:8px}summary
 <section class="bloco"><h2 class="adesivo">Combina com</h2><div class="grade">
   <a class="cartao" href="produto.html">
   <div class="foto" style="--f:#FDE7F4"><svg class="peca" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><path d="M70 32q30 18 60 0l32 18-12 28-16-7v43H66V71l-16 7-12-28z" fill="#FE9EDB" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M66 122h68l10 50h-34l-10-22-10 22H56z" fill="#FDBD7B" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M100 98c-10-7-15-12-12-18 3-5 9-4 12 1 3-5 9-6 12-1 3 6-2 11-12 18z" fill="#fff" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/></svg><span class="exemplo">Exemplo</span></div>
-  <h3>Conjunto coração</h3><p class="tam">4 ao 12</p><p class="preco"><span class="vazio">R$ __,__</span></p><p class="pix">__% off no Pix</p></a><a class="cartao" href="produto.html">
+  <h3>Conjunto coração</h3><p class="tam">4 ao 12</p><p class="preco"><span class="vazio">R$ __,__</span></p></a><a class="cartao" href="produto.html">
   <div class="foto" style="--f:#FCE2EF"><svg class="peca" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><path d="M68 30q32 18 64 0l34 20-12 30-18-8v42H64V72l-18 8-12-30z" fill="#99D8D0" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M66 120h68l8 66h-32l-10-46-10 46H58z" fill="#99D8D0" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><g transform="translate(82 70)"><g fill="#fff"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g><g transform="translate(116 92)"><g fill="#FCDD46"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g><g transform="translate(76 160)"><g fill="#fff"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g><g transform="translate(126 168)"><g fill="#fff"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g></svg><span class="exemplo">Exemplo</span></div>
-  <h3>Pijama de algodão</h3><p class="tam">1 ao 10</p><p class="preco"><span class="vazio">R$ __,__</span></p><p class="pix">__% off no Pix</p></a>
+  <h3>Pijama de algodão</h3><p class="tam">1 ao 10</p><p class="preco"><span class="vazio">R$ __,__</span></p></a>
   <a class="cartao" href="produto.html">
   <div class="foto" style="--f:#FDE7F4"><svg class="peca" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><path d="M74 44q26-34 52 0l28 16 22 86-24 7-16-62v66H64V91l-16 62-24-7 22-86z" fill="#FDBD7B" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M74 44q26 34 52 0M80 124h40l8 24H72zM90 66v22M110 66v22" fill="none" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><path d="M64 157h72v14H64z" fill="#FDBD7B" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/></svg><span class="exemplo">Exemplo</span></div>
-  <h3>Moletom com capuz</h3><p class="tam">6 ao 16</p><p class="preco"><span class="vazio">R$ __,__</span></p><p class="pix">__% off no Pix</p></a><a class="cartao" href="produto.html">
+  <h3>Moletom com capuz</h3><p class="tam">6 ao 16</p><p class="preco"><span class="vazio">R$ __,__</span></p></a><a class="cartao" href="produto.html">
   <div class="foto" style="--f:#FCE2EF"><svg class="peca" viewBox="0 0 200 210" aria-hidden="true" focusable="false"><path d="M72 44q28 20 56 0l32 18-12 28-16-8v48q-4 34-22 40H90q-18-6-22-40V82l-16 8-12-28z" fill="#fff" stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"/><circle cx="92" cy="160" r="3" fill="#4B2466"/><circle cx="108" cy="160" r="3" fill="#4B2466"/><g transform="translate(100 100)"><g fill="#FE9EDB"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g></svg><span class="exemplo">Exemplo</span></div>
-  <h3>Body manga curta</h3><p class="tam">RN ao G</p><p class="preco"><span class="vazio">R$ __,__</span></p><p class="pix">__% off no Pix</p></a></div></section>
+  <h3>Body manga curta</h3><p class="tam">RN ao G</p><p class="preco"><span class="vazio">R$ __,__</span></p></a></div></section>
 </main><footer class="rodape"><div class="cols">
   <div class="sobre"><svg class="amora pisca" viewBox="0 0 120 124" aria-hidden="true" focusable="false"><path d="M61 30C60 18 66 9 76 5" fill="none" stroke="#7A45AD" stroke-width="7" stroke-linecap="round"/>
     <path d="M57 26C44 6 24 6 12 14c8 17 28 23 45 12z" fill="#C2C863" stroke="#7F8A34" stroke-width="2"/><circle cx="38" cy="46" r="16" fill="#C380F1" stroke="#8E52C4" stroke-width="2"/><circle cx="60" cy="42" r="16" fill="#C380F1" stroke="#8E52C4" stroke-width="2"/><circle cx="82" cy="46" r="16" fill="#C380F1" stroke="#8E52C4" stroke-width="2"/><circle cx="30" cy="66" r="16" fill="#C380F1" stroke="#8E52C4" stroke-width="2"/><circle cx="52" cy="63" r="16" fill="#C380F1" stroke="#8E52C4" stroke-width="2"/><circle cx="74" cy="63" r="16" fill="#C380F1" stroke="#8E52C4" stroke-width="2"/><circle cx="91" cy="67" r="16" fill="#C380F1" stroke="#8E52C4" stroke-width="2"/><circle cx="39" cy="86" r="16" fill="#C380F1" stroke="#8E52C4" stroke-width="2"/><circle cx="62" cy="84" r="16" fill="#C380F1" stroke="#8E52C4" stroke-width="2"/><circle cx="82" cy="87" r="16" fill="#C380F1" stroke="#8E52C4" stroke-width="2"/><circle cx="52" cy="102" r="16" fill="#C380F1" stroke="#8E52C4" stroke-width="2"/><circle cx="72" cy="103" r="16" fill="#C380F1" stroke="#8E52C4" stroke-width="2"/>
