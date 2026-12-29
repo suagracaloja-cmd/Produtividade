@@ -5,7 +5,6 @@ Nada disso foi inventado. Onde aparece "PREENCHER" ou "__" nos desenhos, é um d
 ## Preços e regras de venda
 - [ ] Preço de cada produto
 - [ ] Kits: quais existem, quantas peças e preço de cada um
-- [ ] Valor mínimo para frete grátis (e para quais regiões vale)
 - [ ] Desconto no Pix (%)
 - [ ] Parcelamento: máximo de parcelas, parcela mínima, com ou sem juros
 - [ ] Limite da oferta "tudo até R$ __"

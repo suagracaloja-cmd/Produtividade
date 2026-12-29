@@ -33,7 +33,6 @@ const iBusca = ico('<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.5
 const iSacola = ico('<path d="M5 8h14l-1 12H6z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>');
 const iZap = ico('<path d="M4 20l1.300-4A8.500 8.500 0 1 1 8.500 19z"/><path d="M9 8.500c0 4 2.500 6.500 6.500 6.500l1-1.800-2.200-1-1 1c-1.200-.5-2.200-1.500-2.700-2.700l1-1-1-2.200z"/>');
 const iTroca = ico('<path d="M4 8h13l-3-3M20 16H7l3 3"/>');
-const iCaminhao = ico('<path d="M3 6h11v10H3zM14 9h4l3 4v3h-7"/><circle cx="7" cy="17.500" r="1.700"/><circle cx="17" cy="17.500" r="1.700"/>');
 
 const flor = (x, y, c) => `<g transform="translate(${x} ${y})"><g fill="${c}"><circle cy="-5" r="4.500"/><circle cx="5" r="4.500"/><circle cy="5" r="4.500"/><circle cx="-5" r="4.500"/></g><circle r="3" fill="#FCDD46"/></g>`;
 const st = 'stroke="#4B2466" stroke-width="2.500" stroke-linejoin="round"';
@@ -53,7 +52,6 @@ const cartao = (tipo, cor, fundo, nome, tam) => `<a class="cartao" href="produto
   <h3>${nome}</h3><p class="tam">${tam}</p><p class="preco">${V()}</p><p class="pix">__% off no Pix</p></a>`;
 
 const topo = `<a class="pular" href="#conteudo">Pular para o conteúdo</a>
-<div class="frete">${iCaminhao}<span>Frete grátis a partir de <b>R$ __,__</b></span></div>
 <header class="cab"><button class="bt-ico" aria-label="Abrir menu">${iMenu}</button>
   <a class="marca" href="home.html"><span class="selo-logo"><img src="${logo}" alt="Amora Kids"></span></a>
   <form class="busca" role="search"><input aria-label="Buscar roupas" placeholder="Buscar vestido, pijama, moletom"><button type="button" aria-label="Buscar">${iBusca}</button></form>
@@ -84,7 +82,6 @@ const home = `${topo}<main id="conteudo">
 </div></section>
 
 <ul class="vantagens">
-  ${vant(iCaminhao, '#FEC5E8', 'Frete grátis', 'acima de R$ __')}
   ${vant(ico('<path d="M12 3l9 9-9 9-9-9z"/><path d="M9 12l2 2 4-4"/>'), '#99D8D0', 'Desconto no Pix', '__% de desconto')}
   ${vant(iTroca, '#FCDD46', '7 dias', 'para se arrepender')}
   ${vant(iZap, '#FDBD7B', 'WhatsApp', 'para tirar dúvidas')}
@@ -142,8 +139,7 @@ const produto = `${topo}<main id="conteudo" class="produto">
     <p class="estoque">Tamanho 4: restam __ peças. Tamanho 8: esgotado.</p><a class="link" href="#medidas">Ver tabela de medidas</a></fieldset>
   <button class="botao cheio">Colocar no carrinho</button>
   <a class="botao claro cheio" href="#">${iZap} Perguntar no WhatsApp</a>
-  <div class="cep"><label for="cep">Calcular frete</label><div><input id="cep" inputmode="numeric" placeholder="00000-000"><button class="botao claro">Calcular</button></div>
-    <p>${iCaminhao} Faltam <b>R$ __,__</b> para o frete grátis.</p><div class="barra" aria-hidden="true"><i></i></div></div>
+  <div class="cep"><label for="cep">Calcular frete</label><div><input id="cep" inputmode="numeric" placeholder="00000-000"><button class="botao claro">Calcular</button></div></div>
   <a class="vira-kit" href="#">${amora()}<span><b>Leve em kit</b><br>3 vestidos por R$ __,__</span></a>
   <div id="medidas" class="medidas"><h2>Medidas por idade</h2>
     <table><thead><tr><th>Idade</th><th>Altura</th><th>Peito</th><th>Comprimento</th></tr></thead>
@@ -171,8 +167,6 @@ a{color:inherit;text-decoration:none}ul{list-style:none}
 .pular{position:absolute;left:-999px}.pular:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
 .ico{width:24px;height:24px;flex:none}
 .listras{background:repeating-linear-gradient(to bottom,var(--rosa) 0 28px,var(--rosa2) 28px 56px)}
-.frete{background:var(--roxo);color:#fff;display:flex;gap:8px;justify-content:center;align-items:center;padding:7px 12px;font-size:14px}
-.frete .ico{width:20px}
 .cab{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px;border-bottom:2px dashed var(--borda);background:var(--suave)}
 .bt-ico{background:none;border:0;color:var(--roxo);width:44px;height:44px;display:grid;place-items:center;cursor:pointer;position:relative}
 .sacola i{position:absolute;top:4px;right:2px;background:var(--roxo);color:#fff;border-radius:99px;font:600 11px/18px Nunito;min-width:18px;font-style:normal}
@@ -214,7 +208,7 @@ a{color:inherit;text-decoration:none}ul{list-style:none}
 .disco{position:absolute;inset:8% 6% 0;background:var(--agua);border-radius:50% 50% 0 0;outline:2px dashed #fff;outline-offset:-12px}
 .arte svg{position:absolute}.h1{width:40px;left:8%;top:18%;rotate:-14deg}.h2{width:28px;right:8%;top:12%;rotate:12deg}.h3{width:22px;left:13%;top:52%}
 .arte .amora{width:68px;right:5%;bottom:12%;rotate:10deg}
-.vantagens{display:grid;grid-template-columns:1fr 1fr;gap:14px 8px;max-width:1088px;margin:16px auto;padding:16px 12px;border:2px dashed var(--borda);border-radius:24px;width:calc(100% - 32px)}
+.vantagens{display:grid;grid-template-columns:1fr;gap:14px 8px;max-width:1088px;margin:16px auto;padding:16px 12px;border:2px dashed var(--borda);border-radius:24px;width:calc(100% - 32px)}
 .vantagens li{display:flex;gap:9px;align-items:center;font-size:13px;line-height:1.3}.vantagens b{font:600 15px Fredoka}
 .vantagens span{flex:none;width:44px;height:44px;border-radius:50%;background:var(--c);display:grid;place-items:center}
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:1120px;margin:auto;padding:0 16px}
@@ -259,10 +253,9 @@ input:focus-visible+span{outline:3px solid var(--roxo);outline-offset:5px}
 .estoque{font-size:14px;margin:8px 0 2px}.link{text-decoration:underline;font-weight:800;display:inline-block;padding:8px 0}
 .info>.cheio{margin-top:12px}
 .cep{margin-top:22px;border-block:2px dashed var(--borda);padding:16px 0}
-.cep label{font-weight:800}.cep>div:not(.barra){display:flex;gap:8px;margin:8px 0}
+.cep label{font-weight:800}.cep>div{display:flex;gap:8px;margin:8px 0}
 .cep input{flex:1;min-width:0;border:2px solid var(--borda);border-radius:99px;padding:0 18px;font:600 16px Nunito;color:var(--roxo)}
-.cep p{display:flex;gap:8px;align-items:center;font-size:15px}
-.barra{height:12px;background:var(--rosa2);border-radius:99px;margin-top:8px;overflow:hidden}.barra i{display:block;height:100%;width:55%;background:var(--roxo);border-radius:99px}
+
 .vira-kit{display:flex;gap:12px;align-items:center;background:var(--amarelo);border-radius:22px;padding:14px;margin-top:18px;outline:2px dashed var(--roxo);outline-offset:-7px}
 .vira-kit .amora{width:58px;flex:none;margin-left:6px}
 .medidas{margin-top:28px;scroll-margin-top:12px}.medidas h2{font-size:22px;margin-bottom:10px}
@@ -276,7 +269,7 @@ details{border-top:2px dashed var(--borda);padding:14px 0;margin-top:8px}summary
 
  .banner-in{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:end;text-align:left;padding:30px 24px 0}
  .chamada{align-self:center;margin-bottom:30px;padding:26px 36px 34px}.chamada h1{font-size:54px}.d-coroa,.d-traco{margin-left:0}.botoes{justify-content:flex-start}.chamada p{margin-left:0}
- .vantagens{grid-template-columns:repeat(4,1fr)}.cats{grid-template-columns:repeat(4,1fr)}
+ .vantagens{grid-template-columns:repeat(3,1fr)}.cats{grid-template-columns:repeat(4,1fr)}
  .promos{grid-template-columns:1fr 1fr}.promo{flex-direction:row;align-items:center;text-align:left}.promo>div{flex:1}
  .faixa-in{grid-template-columns:1fr 1fr;align-items:center;text-align:left}.faixa .pilha .peca{max-width:170px}
  .cols{grid-template-columns:1.4fr 1fr 1fr 1fr}.sobre{grid-column:auto}
