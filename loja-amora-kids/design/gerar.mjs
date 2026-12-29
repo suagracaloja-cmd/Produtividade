@@ -8,6 +8,7 @@ const b64 = (p) => readFileSync(p).toString('base64');
 const fonte = (familia, pacote, peso) =>
   `@font-face{font-family:${familia};font-weight:${peso};font-display:swap;src:url(data:font/woff2;base64,${b64(`${mods}/@fontsource/${pacote}/files/${pacote}-latin-${peso}-normal.woff2`)}) format('woff2')}`;
 const logo = `data:image/jpeg;base64,${b64(`${aqui}../logo-amora-kids.jpg`)}`;
+const menina = `data:image/webp;base64,${b64(`${aqui}../menina.webp`)}`;
 
 /* ---------- desenhos em SVG ---------- */
 const svg = (vb, corpo, cls = '') => `<svg class="${cls}" viewBox="${vb}" aria-hidden="true" focusable="false">${corpo}</svg>`;
@@ -55,59 +56,72 @@ const topo = `<a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <div class="frete">${iCaminhao}<span>Frete grátis a partir de <b>R$ __,__</b></span></div>
 <header class="cab"><button class="bt-ico" aria-label="Abrir menu">${iMenu}</button>
   <a class="marca" href="home.html"><span class="selo-logo"><img src="${logo}" alt="Amora Kids"></span></a>
+  <form class="busca" role="search"><input aria-label="Buscar roupas" placeholder="Buscar vestido, pijama, moletom"><button type="button" aria-label="Buscar">${iBusca}</button></form>
   <nav class="menu"><a href="#">Menina</a><a href="#">Menino</a><a href="#">Bebê</a><a href="#">Kits</a><a href="#">Ofertas</a></nav>
-  <div class="acoes"><button class="bt-ico" aria-label="Buscar">${iBusca}</button><button class="bt-ico sacola" aria-label="Carrinho, 0 itens">${iSacola}<i>0</i></button></div></header>`;
+  <div class="acoes"><button class="bt-ico sacola" aria-label="Carrinho, 0 itens">${iSacola}<i>0</i></button></div></header>`;
 
-const rodape = `<footer class="rodape listras"><div class="papel">${amora('pisca')}
-  <p class="ft">Amora Kids</p>
-  <ul><li><a href="#">Trocas e devoluções</a></li><li><a href="#">Privacidade</a></li><li><a href="#">Contato</a></li><li><a href="#">Minha conta</a></li></ul>
-  <p class="min">Arrependimento em até 7 dias após o recebimento.<br>CNPJ: PREENCHER. Endereço: PREENCHER.</p></div></footer>`;
+const col = (t, itens) => `<div><h2>${t}</h2><ul>${itens.map((i) => `<li><a href="#">${i}</a></li>`).join('')}</ul></div>`;
+const rodape = `<footer class="rodape"><div class="cols">
+  <div class="sobre">${amora('pisca')}<p class="ft">Amora Kids</p><p>Roupas infantis do RN ao 16.</p></div>
+  ${col('Loja', ['Menina','Menino','Bebê','Kits','Ofertas'])}
+  ${col('Ajuda', ['Trocas e devoluções','Tabela de medidas','Contato','Minha conta'])}
+  ${col('Loja segura', ['Privacidade','Direito de arrependimento'])}</div>
+  <p class="min">CNPJ: PREENCHER. Endereço: PREENCHER.</p></footer>`;
 
 const zap = (msg) => `<a class="zap" href="https://wa.me/PREENCHER?text=${encodeURIComponent(msg)}" aria-label="Falar no WhatsApp">${iZap}</a>`;
 
 /* ---------- home ---------- */
+const vant = (i, c, t, d) => `<li><span style="--c:${c}">${i}</span><div><b>${t}</b><p>${d}</p></div></li>`;
+const catg = (nome, cor, tipo, corPeca, txt) => `<a class="cat" style="--c:${cor}" href="#"><b>${nome}</b><span>${txt}</span>${peca(tipo, corPeca)}</a>`;
+const promo = (cor, titulo, txt, botao, pecas) => `<article class="promo" style="--c:${cor}"><div><h3>${titulo}</h3><p>${txt}</p><a class="botao" href="#">${botao}</a></div><div class="pilha">${pecas}</div></article>`;
 const home = `${topo}<main id="conteudo">
-<section class="abre listras"><div class="roda">
-    ${coroa('d-coroa')}${coracao('d-c1')}${coracao('d-c2')}
-    <h1 class="adesivo">Roupa boa de brincar e de sonhar</h1>
-    ${traco('d-traco')}
-    <p>Do RN ao 16. Monte um kit ou escolha peça por peça.</p>
-    <a class="botao" href="#kits">Montar meu kit</a>
-  </div></section>
+<section class="banner listras"><div class="banner-in">
+  <div class="chamada">${coroa('d-coroa')}<h1 class="adesivo">Roupa boa de brincar e de sonhar</h1>
+    ${traco('d-traco')}<p>Do RN ao 16. Monte um kit ou escolha peça por peça.</p>
+    <div class="botoes"><a class="botao" href="#kits">Montar meu kit</a><a class="botao claro" href="#novidades">Ver novidades</a></div></div>
+  <div class="arte"><div class="disco"></div>${coracao('h1')}${coracao('h2')}${coracao('h3')}
+    <img src="${menina}" alt="Menina da logo Amora Kids abraçando um ursinho">${amora('pisca flutua')}</div>
+</div></section>
 
-<section class="varal" aria-label="Categorias">
-  ${svg('0 0 400 40', '<path d="M0 8Q200 46 400 8" fill="none" stroke="#C380F1" stroke-width="3" vector-effect="non-scaling-stroke"/>', 'corda').replace('<svg ', '<svg preserveAspectRatio="none" ')}
-  <ul>
-    <li><a class="etiqueta" style="--e:#FEC5E8" href="#">${peca('vestido', '#C380F1')}<b>Menina</b></a></li>
-    <li><a class="etiqueta" style="--e:#99D8D0" href="#">${peca('conjunto', '#fff')}<b>Menino</b></a></li>
-    <li><a class="etiqueta" style="--e:#FDBD7B" href="#">${peca('body', '#fff')}<b>Bebê</b></a></li>
-  </ul></section>
+<ul class="vantagens">
+  ${vant(iCaminhao, '#FEC5E8', 'Frete grátis', 'acima de R$ __')}
+  ${vant(ico('<path d="M12 3l9 9-9 9-9-9z"/><path d="M9 12l2 2 4-4"/>'), '#99D8D0', 'Desconto no Pix', '__% de desconto')}
+  ${vant(iTroca, '#FCDD46', '7 dias', 'para se arrepender')}
+  ${vant(iZap, '#FDBD7B', 'WhatsApp', 'para tirar dúvidas')}
+</ul>
 
-<section class="bloco"><h2 class="adesivo">Qual é o tamanho?</h2>
-  <div class="fita" role="list">${['RN','P','M','G','1','2','3','4','6','8','10','12','14','16'].map((t) => `<a role="listitem" href="#">${t}</a>`).join('')}</div>
-  <p class="nota">Deslize a fita métrica para ver todos.</p></section>
+<section class="cats" aria-label="Categorias">
+  ${catg('Menina', '#FEC5E8', 'vestido', '#C380F1', 'Vestidos e conjuntos')}
+  ${catg('Menino', '#99D8D0', 'conjunto', '#fff', 'Conjuntos e moletom')}
+  ${catg('Bebê', '#FDBD7B', 'body', '#fff', 'Do RN ao G')}
+  ${catg('Pijamas', '#C380F1', 'pijama', '#FCE2EF', 'Para dormir gostoso')}
+</section>
 
-<section class="bloco listras" id="kits"><h2 class="adesivo">Kits de preço redondo</h2>
-  <div class="kits">
-    <article class="kit"><div class="pilha">${peca('pijama','#99D8D0')}${peca('pijama','#FEC5E8')}${peca('pijama','#C380F1')}</div>
-      <h3>3 pijamas por ${V()}</h3><p>Você escolhe cor e tamanho de cada um.</p><a class="botao" href="#">Escolher pijamas</a></article>
-    <article class="kit"><div class="pilha">${peca('conjunto','#FE9EDB')}${peca('conjunto','#99D8D0')}${peca('conjunto','#fff')}${peca('conjunto','#C380F1')}</div>
-      <h3>4 conjuntos por ${V()}</h3><p>Pode misturar tamanhos para irmãos.</p><a class="botao" href="#">Escolher conjuntos</a></article>
-  </div></section>
+<section class="promos" id="kits" aria-label="Kits de preço redondo">
+  ${promo('#FCE2EF', `3 pijamas por ${V()}`, 'Você escolhe cor e tamanho de cada um.', 'Escolher pijamas', peca('pijama','#99D8D0')+peca('pijama','#C380F1')+peca('pijama','#FE9EDB'))}
+  ${promo('#D9F1EE', `4 conjuntos por ${V()}`, 'Pode misturar tamanhos para irmãos.', 'Escolher conjuntos', peca('conjunto','#FE9EDB')+peca('conjunto','#fff')+peca('conjunto','#C380F1'))}
+</section>
 
-<section class="bloco"><h2 class="adesivo">Novidades</h2>
+<section class="vitrine" id="novidades"><h2 class="adesivo">Novidades</h2>
+  <nav class="abas" aria-label="Filtrar novidades"><a aria-current="true" href="#">Tudo</a><a href="#">Menina</a><a href="#">Menino</a><a href="#">Bebê</a></nav>
   <div class="grade">
     ${cartao('vestido','#C380F1','#FCE2EF','Vestido florido','2 ao 8')}
     ${cartao('pijama','#99D8D0','#FDE7F4','Pijama de algodão','1 ao 10')}
     ${cartao('conjunto','#FE9EDB','#FDE7F4','Conjunto coração','4 ao 12')}
     ${cartao('moletom','#FDBD7B','#FCE2EF','Moletom com capuz','6 ao 16')}
+    ${cartao('body','#fff','#FDE7F4','Body manga curta','RN ao G')}
+    ${cartao('vestido','#FE9EDB','#FCE2EF','Vestido de festa','4 ao 10')}
+    ${cartao('conjunto','#99D8D0','#FCE2EF','Conjunto verão','1 ao 6')}
+    ${cartao('moletom','#C380F1','#FDE7F4','Moletom lilás','2 ao 12')}
   </div></section>
 
-<section class="bloco"><div class="oferta"><span class="selo">Oferta</span>
-  <h2>Tudo até R$ __</h2><p>Peças separadas com preço fixo máximo.</p><a class="botao" href="#">Ver ofertas</a></div></section>
+<section class="faixa"><div class="faixa-in"><span class="selo">Oferta</span>
+  <div class="pilha">${peca('vestido','#FE9EDB')}${peca('moletom','#FDBD7B')}${peca('body','#fff')}</div>
+  <div><h2>Tudo até R$ __</h2><p>Peças separadas com preço fixo máximo.</p><a class="botao" href="#">Ver ofertas</a></div></div></section>
 
-<section class="bloco listras"><h2 class="adesivo">Para cada estação</h2>
-  <ul class="tipos">${[['conjunto','Conjuntos'],['pijama','Pijamas'],['vestido','Vestidos'],['moletom','Moletom']].map(([t, n]) => `<li><a href="#">${peca(t, '#fff')}<span>${n}</span></a></li>`).join('')}</ul></section>
+<section class="bloco"><h2 class="adesivo">Qual é o tamanho?</h2>
+  <div class="fita" role="list">${['RN','P','M','G','1','2','3','4','6','8','10','12','14','16'].map((t) => `<a role="listitem" href="#">${t}</a>`).join('')}</div>
+  <p class="nota">Deslize a fita métrica para ver todos.</p></section>
 </main>${rodape}${zap('Oi, Amora Kids! Quero ajuda para escolher uma roupa.')}`;
 
 /* ---------- produto ---------- */
@@ -165,39 +179,16 @@ a{color:inherit;text-decoration:none}ul{list-style:none}
 .acoes{display:flex}.menu{display:none}
 .selo-logo{display:block;width:80px;height:80px;border-radius:50%;overflow:hidden}
 .selo-logo img{width:111%;height:111%;margin:-5.5%;display:block}
-.marca{margin-left:44px}
 .botao{display:inline-flex;gap:8px;align-items:center;justify-content:center;background:var(--roxo);color:#fff;border:2px solid var(--roxo);border-radius:99px;padding:13px 24px;font-size:17px;cursor:pointer;min-height:48px}
 .botao.claro{background:#fff;color:var(--roxo)}.cheio{width:100%}
 .adesivo{color:var(--lilas);-webkit-text-stroke:7px #fff;paint-order:stroke fill;text-wrap:balance}
-.abre{padding:22px 16px 30px}
-.roda{position:relative;background:var(--suave);border:5px solid var(--borda);border-radius:50%;aspect-ratio:1;max-width:460px;margin:auto;outline:2px dashed var(--borda);outline-offset:-15px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
-.roda h1{font-size:clamp(30px,9.4vw,46px);font-weight:700;max-width:9.5em}
-.roda p{max-width:17em;margin:2px 0 14px;font-weight:600;font-size:15px}
-.d-traco{width:150px;height:28px;margin:4px 0}
-.d-coroa{width:46px;margin:-6px 0 2px;rotate:-6deg}
-.d-c1{position:absolute;width:28px;top:11%;right:20%;rotate:12deg}
-.d-c2{position:absolute;width:20px;bottom:11%;left:19%;rotate:-14deg}
-.varal{position:relative;max-width:720px;margin:0 auto;padding:18px 8px 6px}
-.corda{position:absolute;top:18px;left:0;width:100%;height:40px}
-.varal ul{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.varal li{padding-top:42px;position:relative}
-.varal li:nth-child(2){padding-top:54px}
-.varal li::before{content:'';position:absolute;left:50%;top:22px;height:36px;border-left:2px solid var(--roxo)}
-.varal li:nth-child(2)::before{top:28px;height:42px}
-.etiqueta{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--e);padding:30px 6px 12px;clip-path:polygon(22% 0,78% 0,100% 16%,100% 100%,0 100%,0 16%)}
-.etiqueta::before{content:'';position:absolute;top:9px;left:calc(50% - 7px);width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--roxo)}
-.etiqueta::after{content:'';position:absolute;inset:28px 6px 6px;border:2px dashed var(--roxo);opacity:.45;border-radius:6px}
-.etiqueta .peca{width:80%;max-width:130px}.etiqueta b{font-size:19px}
 .bloco{padding:34px 16px;text-align:center}
 .bloco>h2{font-size:30px;margin-bottom:18px}
 .fita{display:flex;overflow-x:auto;max-width:900px;margin:auto;background:var(--amarelo);border-block:2px solid var(--roxo);scrollbar-width:none;background-image:repeating-linear-gradient(90deg,var(--roxo) 0 2px,transparent 2px 11px);background-size:100% 10px;background-repeat:no-repeat}
 .fita a{flex:1 0 60px;padding:20px 0 12px;font-size:21px;border-right:2px solid var(--roxo)}
 .nota{font-size:14px;margin-top:8px}
-.kits{display:grid;gap:18px;max-width:900px;margin:auto}
-.kit{background:#fff;border-radius:28px;padding:18px;outline:2px dashed var(--borda);outline-offset:-9px}
-.kit h3{font-size:24px;margin:6px 0}.kit p{margin-bottom:14px}
-.pilha{display:flex;justify-content:center}.pilha .peca{width:36%;max-width:120px;margin:0 -5%}
-.pilha .peca:nth-child(odd){rotate:-6deg}.pilha .peca:nth-child(even){rotate:6deg}
+.pilha{display:flex;justify-content:center;align-items:center}.pilha .peca{width:40%;max-width:130px;margin:0 -6%}
+.pilha .peca:nth-child(odd){rotate:-7deg}.pilha .peca:nth-child(even){rotate:7deg}
 .vazio{white-space:nowrap;background:linear-gradient(transparent 62%,var(--amarelo) 62%)}
 .grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:1040px;margin:auto;text-align:left}
 .cartao{background:#fff;border:2px dashed var(--borda);border-radius:22px;padding:7px 7px 12px}
@@ -206,20 +197,45 @@ a{color:inherit;text-decoration:none}ul{list-style:none}
 .exemplo{position:absolute;top:8px;left:8px;background:#fff;border:1.500px solid var(--roxo);border-radius:99px;font-size:12px;font-weight:800;padding:0 9px}
 .cartao h3{font-size:17px;margin:9px 5px 0}.cartao p{margin:2px 5px 0;font-size:14px}.cartao .preco{font-size:19px}
 .pix{font-weight:600}
-.oferta{position:relative;max-width:900px;margin:auto;background:var(--agua);border-radius:30px;padding:36px 20px 26px;outline:2px dashed var(--roxo);outline-offset:-10px}
-.oferta h2{font-size:34px}.oferta p{margin:6px 0 16px}
 .selo{position:absolute;top:-22px;right:10px;width:74px;height:74px;border-radius:50%;background:var(--amarelo);display:grid;place-items:center;outline:2px dashed var(--roxo);outline-offset:-7px;rotate:10deg;font-size:16px}
-.tipos{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:900px;margin:auto}
-.tipos a{display:flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:6px 14px 6px 8px;font:600 17px Fredoka;border:2px solid var(--borda)}
-.tipos .peca{width:48px;flex:none}
-.rodape{padding:28px 16px 96px}
-.papel{background:#fff;border-radius:28px;max-width:560px;margin:auto;padding:20px;text-align:center;outline:2px dashed var(--borda);outline-offset:-9px}
-.papel .amora{width:56px}.ft{font-size:24px;color:var(--lilas)}
-.papel ul{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:10px 0}
-.papel li a{display:inline-block;padding:8px 0;text-decoration:underline}.min{font-size:13px}
+.d-coroa{display:block;width:46px;margin:0 auto 4px;rotate:-6deg}
+.d-traco{display:block;width:150px;height:28px;margin:4px auto}
+.cab{flex-wrap:wrap}
+.busca{display:flex;order:3;width:100%;border:2px solid var(--borda);border-radius:99px;background:#fff;overflow:hidden;margin-bottom:4px}
+.busca input{flex:1;min-width:0;border:0;padding:0 18px;height:44px;font:600 15px Nunito;color:var(--roxo)}
+.busca button{border:0;width:58px;background:var(--roxo);color:#fff;display:grid;place-items:center}
+.banner-in{max-width:1120px;margin:auto;text-align:center;padding:14px 16px 0}
+.chamada{background:var(--suave);border-radius:32px;padding:14px 16px 20px;outline:2px dashed var(--borda);outline-offset:-9px}
+.chamada h1{font-size:clamp(31px,9vw,58px);font-weight:700}
+.chamada p{font-weight:600;margin:0 auto 14px;max-width:22em}
+.botoes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.botoes .botao{padding:11px 18px;font-size:16px}
+.arte{position:relative;max-width:420px;margin:auto;padding-top:14px}
+.arte img{position:relative;display:block;width:78%;margin:auto}
+.disco{position:absolute;inset:8% 6% 0;background:var(--agua);border-radius:50% 50% 0 0;outline:2px dashed #fff;outline-offset:-12px}
+.arte svg{position:absolute}.h1{width:40px;left:8%;top:18%;rotate:-14deg}.h2{width:28px;right:8%;top:12%;rotate:12deg}.h3{width:22px;left:13%;top:52%}
+.arte .amora{width:68px;right:5%;bottom:12%;rotate:10deg}
+.vantagens{display:grid;grid-template-columns:1fr 1fr;gap:14px 8px;max-width:1088px;margin:16px auto;padding:16px 12px;border:2px dashed var(--borda);border-radius:24px;width:calc(100% - 32px)}
+.vantagens li{display:flex;gap:9px;align-items:center;font-size:13px;line-height:1.3}.vantagens b{font:600 15px Fredoka}
+.vantagens span{flex:none;width:44px;height:44px;border-radius:50%;background:var(--c);display:grid;place-items:center}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:1120px;margin:auto;padding:0 16px}
+.cat{position:relative;display:flex;flex-direction:column;align-items:center;background:var(--c);border-radius:24px;padding:16px 10px 8px;text-align:center;outline:2px dashed var(--roxo);outline-offset:-8px}
+.cat b{font:700 24px Fredoka}.cat span{font-size:12px;font-weight:800;line-height:1.3}.cat .peca{width:82%;max-width:190px}
+.promos{display:grid;gap:12px;max-width:1120px;margin:14px auto 0;padding:0 16px}
+.promo{display:flex;flex-direction:column-reverse;gap:6px;background:var(--c);border-radius:28px;padding:18px;text-align:center;outline:2px dashed var(--borda);outline-offset:-9px}
+.promo h3{font-size:27px}.promo p{margin:6px 0 12px}
+.vitrine{margin-top:30px;background:var(--suave);padding:28px 16px;text-align:center}.vitrine h2{font-size:32px}
+.abas{display:flex;justify-content:center;gap:6px;margin:8px 0 16px}.abas a{padding:9px 15px;border-radius:99px;font-weight:800;font-size:14px;background:#fff}.abas a[aria-current]{background:var(--roxo);color:#fff}
+.faixa{padding:40px 16px 0}
+.faixa-in{position:relative;max-width:1088px;margin:auto;display:grid;gap:8px;text-align:center;background:var(--agua);border-radius:30px;padding:28px 18px;outline:2px dashed var(--roxo);outline-offset:-10px}
+.faixa h2{font-size:36px}.faixa p{margin:6px 0 14px;font-weight:600}
+.rodape{margin-top:20px;padding:30px 18px 96px;border-top:2px dashed var(--borda);background:var(--suave)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;max-width:1088px;margin:auto}
+.sobre{grid-column:1/-1}.sobre .amora{width:52px}.ft{font-size:24px;color:var(--lilas)}
+.rodape h2{font-size:18px;margin-bottom:4px}.rodape li a{display:inline-block;padding:5px 0;font-size:15px}
+.min{font-size:13px;text-align:center;margin-top:20px}
 .zap{position:fixed;right:14px;bottom:16px;width:56px;height:56px;border-radius:50%;background:var(--roxo);color:#fff;display:grid;place-items:center;border:3px solid #fff;z-index:5}
 .zap .ico{width:30px;height:30px}
-@media(prefers-reduced-motion:no-preference){.pisca .olhos{animation:pisca 5s infinite;transform-origin:60px 72px}@keyframes pisca{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.15)}}}
+@media(prefers-reduced-motion:no-preference){.flutua{animation:flutua 4s ease-in-out infinite}@keyframes flutua{50%{translate:0 -8px}}.pisca .olhos{animation:pisca 5s infinite;transform-origin:60px 72px}@keyframes pisca{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.15)}}}
 .trilha{padding:10px 16px;font-size:14px;max-width:1040px;margin:auto}
 .colunas{max-width:1040px;margin:auto}
 .principal{padding:18px}
@@ -256,8 +272,14 @@ details{border-top:2px dashed var(--borda);padding:14px 0;margin-top:8px}summary
 .compra-fixa div{display:flex;flex-direction:column;font-size:13px}.compra-fixa b{font:600 20px Fredoka}
 .compra-fixa~.zap{bottom:92px}
 @media(min-width:820px){
- .menu{display:flex;gap:28px;font:600 18px Fredoka}.cab{padding:8px 40px}.cab>.bt-ico{display:none}.marca{margin:0}.selo-logo{width:92px;height:92px}
- .abre{padding:36px}.roda{max-width:540px}.roda h1{font-size:52px}
+ .cab{flex-wrap:wrap;justify-content:space-between;padding:10px 40px 0}.busca{order:0;width:auto;flex:1;max-width:560px;margin:0}.menu{display:flex;order:4;width:100%;justify-content:center;gap:36px;padding:6px 0 10px;font:600 18px Fredoka}.cab>.bt-ico{display:none}.marca{margin:0}.selo-logo{width:92px;height:92px}
+
+ .banner-in{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:end;text-align:left;padding:30px 24px 0}
+ .chamada{align-self:center;margin-bottom:30px;padding:26px 36px 34px}.chamada h1{font-size:54px}.d-coroa,.d-traco{margin-left:0}.botoes{justify-content:flex-start}.chamada p{margin-left:0}
+ .vantagens{grid-template-columns:repeat(4,1fr)}.cats{grid-template-columns:repeat(4,1fr)}
+ .promos{grid-template-columns:1fr 1fr}.promo{flex-direction:row;align-items:center;text-align:left}.promo>div{flex:1}
+ .faixa-in{grid-template-columns:1fr 1fr;align-items:center;text-align:left}.faixa .pilha .peca{max-width:170px}
+ .cols{grid-template-columns:1.4fr 1fr 1fr 1fr}.sobre{grid-column:auto}
  .fita+.nota{display:none}.kits{grid-template-columns:1fr 1fr}.grade{grid-template-columns:repeat(4,minmax(0,1fr))}.tipos{grid-template-columns:repeat(4,1fr)}
  .colunas{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start;padding:0 16px}.galeria{position:sticky;top:12px}
  .principal{border-radius:36px}.compra-fixa{display:none}.compra-fixa~.zap{bottom:16px}
